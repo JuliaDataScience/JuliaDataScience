@@ -4,6 +4,15 @@ function dep_version(depname)
     "$depname: v$version"
 end
 
+"The footer of a cheat sheet: where to learn more, the versions that drew it and the date."
+function cheatsheet_footer(packages)
+    versions = join([dep_version(x) for x in packages], ", ")
+    rich("Learn more at ",
+        rich("juliadatascience.github.io/JuliaDataScience", color=:dodgerblue, font=:bold),
+        " and docs.makie.org. Drawn with $versions on $(today()).";
+        fontsize=14)
+end
+
 function cheatsheet_cairomakie()
     packages = ["Makie", "CairoMakie"]
     seed!(123)
@@ -25,7 +34,7 @@ function cheatsheet_cairomakie()
         stem!(axs[4], x, sin.(x); color=x)
         axs[4].title = "stem(x, y)"
 
-        linesegments!(axs[5], Point2.(x, sin.(x)); color=1:length(x)/2, colormap=:gnuplot)
+        linesegments!(axs[5], Point2.(x, sin.(x)); color=1:(length(x)/2), colormap=:gnuplot)
         axs[5].title = "linesegments(points)"
 
         series!(axs[6], rand(10, 5); color=resample_cmap(:plasma, 10))
@@ -38,10 +47,10 @@ function cheatsheet_cairomakie()
         axs[8].title = "stairs(x, y)"
 
         vlines!(axs[9], [pi, 2pi, 3pi]; color=:orangered)
-        axs[9].title = "vlines(x, y)"
+        axs[9].title = "vlines(x)"
 
         hlines!(axs[10], [pi, 2pi, 3pi]; color=:black)
-        axs[10].title = "hlines(x, y)"
+        axs[10].title = "hlines(y)"
 
         vspan!(axs[11], [0, 2pi, 4pi], [pi, 3pi, 5pi];
             color=1:3, colormap=(:blues, 0.5))
@@ -165,10 +174,10 @@ function cheatsheet_cairomakie()
         axs[35].title = "waterfall(x, y)"
         hidedecorations!.(axs, grid=false, ticks=false)
 
-        Label(fig[end+1, :], rich("Learn more at ", rich("https://juliadatascience.github.io/JuliaDataScience,", fontsize=18, color=:dodgerblue, font=:bold), " https://docs.makie.org, " * join([dep_version(x) for x in packages], " ") * ", Updated: $(today())"))
+        Label(fig[end+1, :], cheatsheet_footer(packages))
         Label(fig[0, :], rich("Plotting Functions in Makie.jl ::", rich(" CHEAT SHEET", fontsize=32, font=:bold, color=:black), fontsize=32))
         ax0 = Axis(fig[0, 1], aspect=1, height=60)
-        image!(ax0, rotr90(load(joinpath("images", "logoMakie.png"))))
+        image!(ax0, rotr90(load(joinpath(dirname(@__DIR__), "images", "logoMakie.png"))))
         lines!(fig.scene, [22, 978], [1520, 1520], linestyle=:dash)
         lines!(fig.scene, [22, 978], [37, 37], linestyle=:dot, color=:grey)
         hidedecorations!(ax0)
@@ -176,8 +185,5 @@ function cheatsheet_cairomakie()
         rowgap!(fig.layout, 8)
         fig
     end
-    caption = "Plotting functions: CHEAT SHEET. Output given by CairoMakie." # hide
-    label = "cheat_sheet_cairo" # hide
-    link_attributes = "width=100%" # hide
-    Options(fig; caption, label, link_attributes) # hide
+    fig
 end

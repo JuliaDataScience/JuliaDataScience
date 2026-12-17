@@ -1,62 +1,47 @@
 ## Column Selection {#sec:dataframesmeta_select}
 
-Let's revisit our example `all_grades()` data defined in Chapter -@sec:dataframes:
+```julia (editor=false, output=false)
+using DataFramesMeta
+import JDS
+using JDS: all_grades
+```
 
-```jl
-sco("""
-# dfm grades # hide
+Let's revisit our example `all_grades()` data defined in @sec:groupby_combine:
+
+```julia
 df = all_grades()
-"""; process=without_caption_label
-)
 ```
 
 The `DataFramesMeta.jl` `@select` macro is similar to the `select` `DataFrames.jl` function.
 It performs **column selection**:
 
-```jl
-sco("""
+```julia
 @select df :name
-"""; process=without_caption_label
-)
 ```
 
 We can add as many columns as we want to `@select`:
 
-```jl
-sco("""
+```julia
 @select df :name :grade
-"""; process=without_caption_label
-)
 ```
 
-To use the column selectors (@sec:select), you need to wrap them inside `$()`:
+`@select` also accepts column selectors (@sec:select) such as `Not`:
 
-```jl
-sco("""
-@select df \$(Not(:grade))
-"""; process=without_caption_label
-)
+```julia
+@select df Not(:grade)
 ```
 
-The `DataFramesMeta.jl` syntax, for some users, is easier and more intuitive than the `DataFrames.jl`'s minilanguage `source => transformation => target`.
-The minilanguage is replaced by `target = transformation(source)`.
+The `DataFramesMeta.jl` syntax, for some users, is easier and more intuitive than the `DataFrames.jl` mini-language `source => transformation => target`.
+The mini-language is replaced by `target = transformation(source)`.
 
 Suppose that you want to represent the grades as a number between 0 and 100:
 
-```jl
-sco("""
-# select times 10 # hide
+```julia
 @select df :grade_100 = :grade .* 10
-"""; process=without_caption_label
-)
 ```
 
-Of course, the `.*` can be omitted by using the vectorized form of the macro, `@rselect`:
+Of course, the `.*` can be omitted by using the row-wise form of the macro, `@rselect`:
 
-```jl
-sco("""
-# rselect times 10 # hide
+```julia
 @rselect df :grade_100 = :grade * 10
-"""; process=without_caption_label
-)
 ```

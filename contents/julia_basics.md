@@ -1,5 +1,10 @@
 # Julia Basics {#sec:julia_basics}
 
+```julia (editor=false, output=false)
+using InteractiveUtils
+import JDS
+```
+
 > **_NOTE:_**
 > In this chapter we cover the basics of Julia as a programming language.
 > Please note that this is not _strictly necessary_ for you to use Julia as a tool for data manipulation and data visualization.
@@ -9,12 +14,12 @@
 This is going to be a very brief and _not_ an in-depth overview of the Julia language.
 If you are already familiar and comfortable with other programming languages, we highly encourage you to read Julia's documentation (<https://docs.julialang.org/>).
 The docs are an excellent resource for taking a deep dive into Julia.
-It covers all the basics and corner cases, but it can be cumbersome, especially if you aren't familiar with software documentation.
+They cover all the basics and corner cases, but they can be cumbersome, especially if you aren't familiar with software documentation.
 
 We'll cover the basics of Julia.
 Imagine that Julia is a fancy feature-loaded car, such as a brand-new Tesla.
-We'll just explain to you how to "drive the car, park it, and how to navigate in traffic".
-If you want to know what "all the buttons in the steering wheel and dashboard do", this is not the resource you are looking for.
+We'll just explain to you how to "drive the car, park it, and navigate in traffic".
+If you want to know what "all the buttons on the steering wheel and dashboard do", this is not the resource you are looking for.
 
 ## Development Environments {#sec:ide}
 
@@ -34,11 +39,11 @@ julia> x + 1
 3
 ```
 
-This works all very well, but what if we want to save the code that we wrote?
-To save our code, one can write ".jl" files such as "script.jl" and load these into Julia.
-Say, that "script.jl" contains:
+This all works very well, but what if we want to save the code that we wrote?
+To save our code, we can write `.jl` files such as `script.jl` and load these into Julia.
+Say that `script.jl` contains:
 
-```julia
+```julia (eval=false)
 x = 3
 y = 4
 ```
@@ -47,6 +52,7 @@ We can load this into Julia:
 
 ```julia-repl
 julia> include("script.jl")
+4
 
 julia> y
 4
@@ -54,17 +60,18 @@ julia> y
 
 Now the problem becomes that we would like Julia to re-read our script every time before executing code.
 This can be done via [Revise.jl](https://github.com/timholy/Revise.jl).
-Because compilation time in Julia is often long, `Revise.jl` is a must-have for Julia development.
+`Revise.jl` lets you change your code and use the changes without restarting Julia, so you don't have to wait for packages to load and code to compile again.
+That makes `Revise.jl` a must-have for Julia development.
 For more information, see the `Revise.jl` documentation or simply Google a bit if you have specific questions.
 
-We are aware that `Revise.jl` and the REPL requires some manual actions which aren't super clearly documented.
-Luckily, there is [Pluto.jl](https://github.com/fonsp/Pluto.jl).
+We are aware that `Revise.jl` and the REPL require some manual actions which aren't super clearly documented.
+Luckily, there is [Pluto.jl](https://github.com/JuliaPluto/Pluto.jl).
 `Pluto.jl` automatically manages dependencies, runs code, and **reacts** to changes.
 For people who are new to programming, `Pluto.jl` is by far the easiest way to get started.
 The main drawback of the package is that it is less suitable for larger projects.
 
-Other options are to use Visual Studio Code with various Julia extensions or manage your own IDE.
-If you **don't** know what an IDE is, but do want to manage large projects choose Visual Studio Code.
+Other options are to use Visual Studio Code with the Julia extension or manage your own integrated development environment (IDE).
+If you **don't** know what an IDE is, but do want to manage large projects, choose Visual Studio Code.
 If you **do** know what an IDE is, then you might like building your own IDE with Vim or Emacs and the REPL.
 
 So, to summarize:
@@ -75,24 +82,24 @@ So, to summarize:
 
 ## Language Syntax {#sec:syntax}
 
-Julia is a **dynamic-typed language** with a just-in-time compiler.
-This means that you don't need to compile your program before you run it, like you would do in C++ or FORTRAN.
+Julia is a **dynamically typed language** with a just-in-time compiler.
+This means that you don't need to compile your program before you run it, like you would do in C++ or Fortran.
 Instead, Julia will take your code, guess types where necessary, and compile parts of code just before running it.
 Also, you don't need to explicitly specify each type.
 Julia will guess types for you on the go.
 
 The main differences between Julia and other dynamic languages such as R and Python are the following.
 First, Julia **allows the user to specify type declarations**.
-You already saw some types declarations in _Why Julia?_ (@sec:why_julia): they are those double colons `::` that sometimes come after variables.
+You already saw some type declarations in _Why Julia?_ (@sec:why_julia): they are those double colons `::` that sometimes come after variables.
 However, if you don't want to specify the type of your variables or functions, Julia will gladly infer (guess) them for you.
 
 Second, Julia allows users to define function behavior across many combinations of argument types via multiple dispatch.
-We also covered multiple dispatch in @sec:julia_accomplish.
-We defined a different type behavior by defining new function signatures for argument types while using the same function name.
+We also covered multiple dispatch in @sec:multiple_dispatch.
+There, we gave one function name different behaviors for different argument types by defining new methods.
 
 ### Variables {#sec:variable}
 
-Variables are values that you tell the computer to store with a specific name, so that you can later recover or change its value.
+Variables are names that you give to values, so that you can later recover or change those values.
 Julia has several types of variables but, in data science, we mostly use:
 
 - Integers: `Int64`
@@ -101,110 +108,94 @@ Julia has several types of variables but, in data science, we mostly use:
 - Strings: `String`
 
 Integers and real numbers are stored by using 64 bits by default, that's why they have the `64` suffix in the name of the type.
-If you need more or less precision, there are `Int8` or `Int128` types, for example, where higher means more precision.
+If you need a different range or precision, there are other types such as `Int8`, `Int128` or `Float32`, where more bits means a larger range for integers and more precision for floats.
 Most of the time, this won't be an issue so you can just stick to the defaults.
 
-We create new variables by writing the variable name on the left and its value in the right, and in the middle we use the `=` assignment operator.
-For example:
+We create new variables by writing the variable name on the left and its value on the right, and in the middle we use the `=` assignment operator.
+For example, here are Julia's name and its age in 2027, counting from its first release in 2012:
 
-```jl
-s = """
-    name = "Julia"
-    age = 9
-    """
-scob(s)
+```julia (output=text)
+name = "Julia"
+age = 15
 ```
 
 Note that the return output of the last statement (`age`) was printed to the console.
 Here, we are defining two new variables: `name` and `age`.
 We can recover their values by typing the names given in the assignment:
 
-```jl
-scob("name")
+```julia (output=text)
+name
 ```
 
 If you want to define new values for an existing variable, you can repeat the steps in the assignment.
-Note that Julia will now override the previous value with the new one.
-Supposed, Julia's birthday has passed and now it has turned 10:
+Note that Julia will now overwrite the previous value with the new one.
+Suppose Julia's birthday has passed and now it has turned 16:
 
-```jl
-scob("age = 10")
+```julia (output=text)
+age = 16
 ```
 
 We can do the same with its `name`. Suppose that Julia has earned some titles due to its blazing speed.
 We would change the variable `name` to the new value:
 
-```jl
-s = """
-    name = "Julia Rapidus"
-    """
-scob(s)
+```julia (output=text)
+name = "Julia Rapidus"
 ```
 
 We can also do operations on variables such as addition or division.
 Let's see how old Julia is, in months, by multiplying `age` by 12:
 
-```jl
-s = "12 * age"
-scob(s)
+```julia (output=text)
+12 * age
 ```
 
 We can inspect the types of variables by using the `typeof` function:
 
-```jl
-sco("typeof(age)")
+```julia
+typeof(age)
 ```
 
 The next question then becomes:
 "What else can I do with integers?"
-There is a nice handy function `methodswith` that spits out every function available, along with its signature, for a certain type.
+There is a nice handy function `methodswith` that spits out every method available, along with its signature, for a certain type.
 Here, we will restrict the output to the first 5 rows:
 
-```jl
-s = """
-    first(methodswith(Int64), 5)
-    """
-sco(s; process=catch_show)
+```julia (output=text)
+first(methodswith(Int64), 5)
 ```
 
-### User-defined Types {#sec:struct}
+### User-Defined Types {#sec:struct}
 
 Having variables around without any sort of hierarchy or relationships is not ideal.
 In Julia, we can define that kind of structured data with a `struct` (also known as a composite type).
 Inside each `struct`, you can specify a set of fields.
-They differ from the primitive types (e.g. integer and floats) that are by default defined already inside the core of Julia language.
+They differ from the primitive types (e.g., integers and floats) that are already defined in Julia's core.
 Since most `struct`s are user-defined, they are known as user-defined types.
 
 For example, let's create a `struct` to represent scientific open source programming languages.
 We'll also define a set of fields along with the corresponding types inside the `struct`:
 
-```jl
-s = """
-    struct Language
-        name::String
-        title::String
-        year_of_birth::Int64
-        fast::Bool
-    end
-    """
-sco(s; post=x -> "")
+```julia (output=false)
+struct Language
+    name::String
+    title::String
+    year_of_birth::Int64
+    fast::Bool
+end
 ```
 
-To inspect the field names you can use the `fieldnames` and pass the desired `struct` as an argument:
+To inspect the field names you can use the `fieldnames` function and pass the desired `struct` as an argument:
 
-```jl
-sco("fieldnames(Language)")
+```julia
+fieldnames(Language)
 ```
 
 To use `struct`s, we must instantiate individual instances (or "objects"), each with its own specific values for the fields defined inside the `struct`.
 Let's instantiate two instances, one for Julia and one for Python:
 
-```jl
-s = """
-    julia = Language("Julia", "Rapidus", 2012, true)
-    python = Language("Python", "Letargicus", 1991, false)
-    """
-sco(s)
+```julia
+julia = Language("Julia", "Rapidus", 2012, true)
+python = Language("Python", "Letargicus", 1991, false)
 ```
 
 One thing to note with `struct`s is that we can't change their values once they are instantiated.
@@ -213,37 +204,31 @@ Also, note that mutable objects will, generally, be slower and more error prone.
 Whenever possible, make everything _immutable_.
 Let's create a `mutable struct`.
 
-```jl
-s = """
-    mutable struct MutableLanguage
-        name::String
-        title::String
-        year_of_birth::Int64
-        fast::Bool
-    end
+```julia
+mutable struct MutableLanguage
+    name::String
+    title::String
+    year_of_birth::Int64
+    fast::Bool
+end
 
-    julia_mutable = MutableLanguage("Julia", "Rapidus", 2012, true)
-    """
-sco(s)
+julia_mutable = MutableLanguage("Julia", "Rapidus", 2012, true)
 ```
 
 Suppose that we want to change `julia_mutable`'s title.
 Now, we can do this since `julia_mutable` is an instantiated `mutable struct`:
 
-```jl
-s = """
-    julia_mutable.title = "Python Obliteratus"
+```julia
+julia_mutable.title = "Python Obliteratus"
 
-    julia_mutable
-    """
-sco(s)
+julia_mutable
 ```
 
 ### Boolean Operators and Numeric Comparisons
 
 Now that we've covered types, we can move to boolean operators and numeric comparison.
 
-We have three boolean operators in Julia:
+We have three main boolean operators in Julia:
 
 - `!`: **NOT**
 - `&&`: **AND**
@@ -251,59 +236,59 @@ We have three boolean operators in Julia:
 
 Here are a few examples with some of them:
 
-```jl
-scob("!true")
+```julia (output=text)
+!true
 ```
 
-```jl
-scob("(false && true) || (!false)")
+```julia (output=text)
+(false && true) || (!false)
 ```
 
-```jl
-scob("(6 isa Int64) && (6 isa Real)")
+```julia (output=text)
+(6 isa Int64) && (6 isa Real)
 ```
 
 Regarding numeric comparison, Julia has three major types of comparisons:
 
-1. **Equality**: either something is _equal_ or _not equal_ another
-    - == "equal"
-    - != or ≠ "not equal"
+1. **Equality**: either something is _equal to_ or _not equal to_ another
+    - `==` "equal"
+    - `!=` or `≠` "not equal"
 1. **Less than**: either something is _less than_ or _less than or equal to_
-    - <  "less than"
-    - <= or ≤ "less than or equal to"
+    - `<` "less than"
+    - `<=` or `≤` "less than or equal to"
 1. **Greater than**: either something is _greater than_ or _greater than or equal to_
-    - \> "greater than"
-    - \>= or ≥ "greater than or equal to"
+    - `>` "greater than"
+    - `>=` or `≥` "greater than or equal to"
 
 Here are some examples:
 
-```jl
-scob("1 == 1")
+```julia (output=text)
+1 == 1
 ```
 
-```jl
-scob("1 >= 10")
+```julia (output=text)
+1 >= 10
 ```
 
-It evens works between different types:
+It even works between different types:
 
-```jl
-scob("1 == 1.0")
+```julia (output=text)
+1 == 1.0
 ```
 
 We can also mix and match boolean operators with numeric comparisons:
 
-```jl
-scob("(1 != 10) || (3.14 <= 2.71)")
+```julia (output=text)
+(1 != 10) || (3.14 <= 2.71)
 ```
 
 ### Functions {#sec:function}
 
 Now that we already know how to define variables and custom types as `struct`s, let's turn our attention to **functions**.
-In Julia, a function **maps argument's values to one or more return values**.
+In Julia, a function **maps argument values to one or more return values**.
 The basic syntax goes like this:
 
-```julia
+```julia (eval=false)
 function function_name(arg1, arg2)
     result = stuff with the arg1 and arg2
     return result
@@ -312,14 +297,15 @@ end
 
 The function declaration begins with the keyword `function` followed by the function name.
 Then, inside parentheses `()`, we define the arguments separated by a comma `,`.
-Inside the function, we specify what we want Julia to do with the parameters that we supplied.
-All variables that we define inside a function are deleted after the function returns. This is nice because it is like an automatic cleanup.
+Inside the function, we specify what we want Julia to do with the arguments that we supplied.
+Variables that we define inside a function exist only inside it and are discarded after the function returns.
+This is nice because it is like an automatic cleanup.
 After all the operations in the function body are finished, we instruct Julia to return the final result with the `return` statement.
 Finally, we let Julia know that the function definition is finished with the `end` keyword.
 
 There is also the compact **assignment form**:
 
-```julia
+```julia (eval=false)
 f_name(arg1, arg2) = stuff with the arg1 and arg2
 ```
 
@@ -328,177 +314,150 @@ As a rule of thumb, when your code can fit easily on one line of up to 92 charac
 Otherwise, just use the longer form with the `function` keyword.
 Let's dive into some examples.
 
-#### Creating new Functions {#sec:function_example}
+#### Creating New Functions {#sec:function_example}
 
 Let's create a new function that adds numbers together:
 
-```jl
-s = """
-    function add_numbers(x, y)
-        return x + y
-    end
-    """
-sco(s)
+```julia
+function add_numbers(x, y)
+    return x + y
+end
 ```
 
 Now, we can use our `add_numbers` function:
 
-```jl
-scob("add_numbers(17, 29)")
+```julia (output=text)
+add_numbers(17, 29)
 ```
 
-And it works also with floats:
+And it also works with floats:
 
-```jl
-scob("add_numbers(3.14, 2.72)")
+```julia (output=text)
+add_numbers(3.14, 2.72)
 ```
 
 Also, we can define custom behavior by specifying type declarations.
 Suppose that we want to have a `round_number` function that behaves differently if its argument is either a `Float64` or `Int64`:
 
-```jl
-s = """
-    function round_number(x::Float64)
-        return round(x)
-    end
+```julia
+function round_number(x::Float64)
+    return round(x)
+end
 
-    function round_number(x::Int64)
-        return x
-    end
-    """
-sco(s)
+function round_number(x::Int64)
+    return x
+end
 ```
 
 We can see that it is a function with multiple methods:
 
-```jl
-sco("methods(round_number)")
+```julia (output=text)
+methods(round_number)
 ```
 
 There is one issue: what happens if we want to round a 32-bit float `Float32`?
-Or a 8-bit integer `Int8`?
+Or an 8-bit integer `Int8`?
 
 If you want something to function on all float and integer types, you can use an **abstract type** as the type signature, such as `AbstractFloat` or `Integer`:
 
-```jl
-s = """
-    function round_number(x::AbstractFloat)
-        return round(x)
-    end
-    """
-sco(s)
+```julia
+function round_number(x::AbstractFloat)
+    return round(x)
+end
 ```
 
 Now, it works as expected with any float type:
 
-```jl
-s = """
-    x_32 = Float32(1.1)
-    round_number(x_32)
-    """
-sco(s; process=(x -> sprint(show, x)), post=output_block)
+```julia (output=text)
+x_32 = Float32(1.1)
+round_number(x_32)
 ```
 
 > **_NOTE:_**
 > We can inspect types with the `supertypes` and `subtypes` functions.
 
 Let's go back to our `Language` `struct` that we defined above.
+We will extend `Base.show`, the function that prints the output of instantiated types and `struct`s, with a new method for `Language`.
 This is an example of multiple dispatch.
-We will extend the `Base.show` function that prints the output of instantiated types and `struct`s.
 
 By default, a `struct` has a basic output, which you saw above in the `python` case.
-We can define a new `Base.show` method to our `Language` type, so that we have some nice printing for our programming languages instances.
+We can define a new `Base.show` method for our `Language` type, so that we have some nice printing for our programming language instances.
 We want to clearly communicate programming languages' names, titles, and ages in years.
-The function `Base.show` accepts as arguments a `IO` type named `io` followed by the type you want to define custom behavior:
+The function `Base.show` accepts as arguments an `IO` object named `io`, followed by the type for which you want to define custom behavior.
+To compute the ages, we load two functions from the `Dates` module (@sec:dates) that give us the current year:
 
-```jl
-s = """
-    Base.show(io::IO, l::Language) = print(
-        io, l.name, ", ",
-        2021 - l.year_of_birth, " years old, ",
-        "has the following titles: ", l.title
-    )
-    """
-sco(s; post=x -> "")
+```julia (output=false)
+using Dates: today, year
+
+Base.show(io::IO, l::Language) = print(
+    io, l.name, ", ",
+    year(today()) - l.year_of_birth, " years old, ",
+    "has the following titles: ", l.title
+)
 ```
 
 Now, let's see how `python` will output:
 
-```jl
-sco("python")
+```julia
+python
 ```
 
 #### Multiple Return Values {#sec:function_multiple}
 
-A function can, also, return two or more values.
+A function can also return two or more values.
 See the new function `add_multiply` below:
 
-```jl
-s = """
-    function add_multiply(x, y)
-        addition = x + y
-        multiplication = x * y
-        return addition, multiplication
-    end
-    """
-sco(s)
+```julia
+function add_multiply(x, y)
+    addition = x + y
+    multiplication = x * y
+    return addition, multiplication
+end
 ```
 
 In that case, we can do two things:
 
-1. We can, analogously as the return values, define two variables to hold the function return values, one for each return value:
+1. Just as the function returns two values, we can define two variables to hold them, one for each return value:
 
-   ```jl
-   s = """
-       return_1, return_2 = add_multiply(1, 2)
-       return_2
-       """
-   scob(s)
+   ```julia (list=true, output=text)
+   return_1, return_2 = add_multiply(1, 2)
+   return_2
    ```
 
 1. Or we can define just one variable to hold the function's return values and access them with either `first` or `last`:
 
-   ```jl
-   s = """
-       all_returns = add_multiply(1, 2)
-       last(all_returns)
-       """
-   scob(s)
+   ```julia (list=true, output=text)
+   all_returns = add_multiply(1, 2)
+   last(all_returns)
    ```
 
 #### Keyword Arguments {#sec:function_keyword_arguments}
 
 Some functions can accept keyword arguments instead of positional arguments.
-These arguments are just like regular arguments, except that they are defined after the regular function's arguments and separated by a semicolon `;`.
-For example, let's define a `logarithm` function that by default uses base $e$ (2.718281828459045) as a keyword argument.
-Note that, here, we are using the abstract type `Real` so that we cover all types derived from `Integer` and `AbstractFloat`, being both themselves subtypes of `Real`:
+These arguments are just like regular arguments, except that they are defined after the positional arguments and separated by a semicolon `;`.
+For example, let's define a `logarithm` function that by default uses base $e$ (2.718281828459045, written `ℯ` in Julia) as a keyword argument.
+Note that, here, we are using the abstract type `Real` so that we cover all types derived from `Integer` and `AbstractFloat`, both of which are subtypes of `Real` (`<:` means "is a subtype of"):
 
-```jl
-scob("AbstractFloat <: Real && Integer <: Real")
+```julia (output=text)
+AbstractFloat <: Real && Integer <: Real
 ```
 
-```jl
-s = """
-    function logarithm(x::Real; base::Real=2.7182818284590)
-        return log(base, x)
-    end
-    """
-sco(s)
+```julia
+function logarithm(x::Real; base::Real=ℯ)
+    return log(base, x)
+end
 ```
 
 It works without specifying the `base` argument as we supplied a **default argument value** in the function declaration:
 
-```jl
-scob("logarithm(10)")
+```julia (output=text)
+logarithm(10)
 ```
 
 And also with the keyword argument `base` different from its default value:
 
-```jl
-s = """
-    logarithm(10; base=2)
-    """
-scob(s)
+```julia (output=text)
+logarithm(10; base=2)
 ```
 
 #### Anonymous Functions {#sec:function_anonymous}
@@ -508,7 +467,7 @@ What we need are **anonymous functions**.
 They are used a lot in Julia's data science workflow.
 For example, when using `DataFrames.jl` (@sec:dataframes) or `Makie.jl` (@sec:DataVisualizationMakie), sometimes we need a temporary function to filter data or format plot labels.
 That's when we use anonymous functions.
-They are especially useful when we don't want to create a function, and a simple in-place statement would be enough.
+They are especially useful when we don't want to create a function, and a short inline expression would be enough.
 
 The syntax is simple.
 We use the `->` operator.
@@ -517,14 +476,14 @@ And on the right of `->` we define what operations we want to perform on the par
 Here is an example.
 Suppose that we want to undo the log transformation by using an exponentiation:
 
-```jl
-scob("map(x -> 2.7182818284590^x, logarithm(2))")
+```julia (output=text)
+map(x -> ℯ^x, logarithm(2))
 ```
 
 Here, we are using the `map` function to conveniently map the anonymous function (first argument) to `logarithm(2)` (the second argument).
-As a result, we get back the same number, because logarithm and exponentiation are inverse (at least in the base that we've chosen -- 2.7182818284590)
+As a result, we get back the same number, because logarithm and exponentiation with the same base undo each other.
 
-### Conditional If-Else-Elseif {#sec:conditionals}
+### Conditional If-Elseif-Else {#sec:conditionals}
 
 In most programming languages, the user is allowed to control the computer's flow of execution.
 Depending on the situation, we want the computer to do one thing or another.
@@ -533,17 +492,29 @@ These are known as conditional statements.
 
 The `if` keyword prompts Julia to evaluate an expression and, depending on whether it's `true` or `false`, execute certain portions of code.
 We can compound several `if` conditions with the `elseif` keyword for complex control flow.
-Finally, we can define an alternative portion to be executed if anything inside the `if` or `elseif`s is evaluated to `true`.
+Finally, we can define an alternative portion to be executed if none of the `if` or `elseif` conditions evaluates to `true`.
 This is the purpose of the `else` keyword.
-Finally, like all the previous keyword operators that we saw, we must tell Julia when the conditional statement is finished with the `end` keyword.
+As with the other blocks that we saw, we must tell Julia when the conditional statement is finished with the `end` keyword.
 
 Here's an example with all the `if`-`elseif`-`else` keywords:
 
-```jl
-s = """
-    a = 1
-    b = 2
+```julia (output=text)
+a = 1
+b = 2
 
+if a < b
+    "a is less than b"
+elseif a > b
+    "a is greater than b"
+else
+    "a is equal to b"
+end
+```
+
+We can even wrap this in a function called `compare`:
+
+```julia
+function compare(a, b)
     if a < b
         "a is less than b"
     elseif a > b
@@ -551,75 +522,51 @@ s = """
     else
         "a is equal to b"
     end
-    """
-scob(s)
-```
+end
 
-We can even wrap this in a function called `compare`:
-
-```jl
-s = """
-    function compare(a, b)
-        if a < b
-            "a is less than b"
-        elseif a > b
-            "a is greater than b"
-        else
-            "a is equal to b"
-        end
-    end
-
-    compare(3.14, 3.14)
-    """
-sco(s)
+compare(3.14, 3.14)
 ```
 
 ### For Loop {#sec:for}
 
-The classical for loop in Julia follows a similar syntax as the conditional statements.
+The classical for loop in Julia follows a syntax similar to that of the conditional statements.
 You begin with a keyword, in this case `for`.
-Then, you specify what Julia should "loop" for, i.e., a sequence.
+Then, you specify what Julia should "loop" over, i.e., a sequence.
 Also, like everything else, you must finish with the `end` keyword.
 
 So, to make Julia print every number from 1 to 10, you can use the following for loop:
 
-```jl
-s = """
-    for i in 1:10
-        println(i)
-    end
-    """
-sco(s; post=x -> "")
+```julia (output=text)
+for i in 1:10
+    println(i)
+end
 ```
 
 ### While Loop {#sec:while}
 
 The while loop is a mix of the previous conditional statements and for loops.
-Here, the loop is executed every time the condition is `true`.
+Here, the loop runs as long as the condition is `true`.
 The syntax follows the same form as the previous one.
 We begin with the keyword `while`, followed by a statement that evaluates to `true` or `false`.
 As usual, you must end with the `end` keyword.
 
 Here's an example:
 
-```jl
-s = """
-    n = 0
+```julia (output=text)
+n = 0
 
-    while n < 3
-        global n += 1
-    end
+while n < 3
+    global n += 1
+end
 
-    n
-    """
-scob(s)
+n
 ```
 
-As you can see, we have to use the `global` keyword.
+As you can see, we have to use the `global` keyword (in the REPL, Julia lets you leave it out).
 This is because of **variable scope**.
-Variables defined inside conditional statements, loops, and functions exist only inside them.
+Variables defined inside loops and functions exist only inside them.
 This is known as the _scope_ of the variable.
-Here, we had to tell Julia that the `n` inside `while` loop is in the global scope with the `global` keyword.
+Here, we had to tell Julia that the `n` inside the `while` loop is the `n` from the global scope with the `global` keyword.
 
 Finally, we also used the `+=` operator which is a nice shorthand for `n = n + 1`.
 
@@ -629,9 +576,9 @@ Julia has several native data structures.
 They are abstractions of data that represent some form of structured data.
 We will cover the most used ones.
 They hold homogeneous or heterogeneous data.
-Since they are collections, they can be _looped_ over with the `for` loops.
+Since most of them are collections, they can be _looped_ over with `for` loops.
 
-We will cover `String`, `Tuple`, `NamedTuple`, `UnitRange`, `Arrays`, `Pair`, `Dict`, `Symbol`.
+We will cover `String`, `Tuple`, `NamedTuple`, `UnitRange`, `Array`, `Pair`, `Dict` and `Symbol`.
 
 When you stumble across a data structure in Julia, you can find methods that accept it as an argument with the `methodswith` function.
 In Julia, the distinction between methods and functions is as follows.
@@ -639,9 +586,8 @@ Every function can have multiple methods like we have shown earlier.
 The `methodswith` function is nice to have in your bag of tricks.
 Let's see what we can do with a `String` for example:
 
-```jl
-s = "first(methodswith(String), 5)"
-sco(s; process=catch_show)
+```julia (output=text)
+first(methodswith(String), 5)
 ```
 
 ### Broadcasting Operators and Functions {#sec:broadcasting}
@@ -651,23 +597,19 @@ Before we dive into data structures, we need to talk about broadcasting (also kn
 We can broadcast mathematical operations like `*` (multiplication) or `+` (addition) using the dot operator.
 For example, broadcasted addition would imply a change from `+` to `.+`:
 
-```jl
-sco(
-"""
+```julia
 [1, 2, 3] .+ 1
-"""
-)
 ```
 
 It also works automatically with functions.
 (Technically, the mathematical operations, or infix operators, are also functions, but that is not so important to know.)
 Remember our `logarithm` function?
 
-```jl
-sco("logarithm.([1, 2, 3])")
+```julia
+logarithm.([1, 2, 3])
 ```
 
-### Functions with a bang `!` {#sec:function_bang}
+### Functions with a Bang `!` {#sec:function_bang}
 
 It is a Julia convention to append a bang `!` to names of functions that modify one or more of their arguments.
 This convention warns the user that the function is **not pure**, i.e., that it has _side effects_.
@@ -675,66 +617,52 @@ A function with side effects is useful when you want to update a large data stru
 
 For example, we can create a function that adds 1 to each element in a vector `V`:
 
-```jl
-s = """
-    function add_one!(V)
-        for i in eachindex(V)
-            V[i] += 1
-        end
-        return nothing
+```julia (output=false)
+function add_one!(V)
+    for i in eachindex(V)
+        V[i] += 1
     end
-    """
-sc(s)
+    return nothing
+end
 ```
 
-```jl
-s = """
-    my_data = [1, 2, 3]
+```julia
+my_data = [1, 2, 3]
 
-    add_one!(my_data)
+add_one!(my_data)
 
-    my_data
-    """
-sco(s)
+my_data
 ```
 
 ### String {#sec:string}
 
-**Strings** are represented delimited by double quotes:
+**Strings** are delimited by double quotes:
 
-```jl
-s = """
-    typeof("This is a string")
-    """
-sco(s)
+```julia
+typeof("This is a string")
 ```
 
 We can also write a multiline string:
 
-```jl
-s = """
-    text = "
-    This is a big multiline string.
-    As you can see.
-    It is still a String to Julia.
-    "
-    """
-sco(s; post=output_block)
+```julia (output=text)
+text = "
+This is a big multiline string.
+As you can see.
+It is still a String to Julia.
+"
 ```
 
 But it is usually clearer to use triple quotation marks:
 
-```jl
-sco("""
-s = \"\"\"
+```julia (output=text)
+s = """
     This is a big multiline string with a nested "quotation".
     As you can see.
     It is still a String to Julia.
-    \"\"\"
-"""; post=output_block)
+    """
 ```
 
-When using triple-backticks, the indentation and newline at the start is ignored by Julia.
+When using triple quotes, Julia removes the newline right after the opening quotes and the indentation that all lines share.
 This improves code readability because you can indent the block in your source code without those spaces ending up in your string.
 
 #### String Concatenation {#sec:string_concatenation}
@@ -742,28 +670,25 @@ This improves code readability because you can indent the block in your source c
 A common string operation is **string concatenation**.
 Suppose that you want to construct a new string that is the concatenation of two or more strings.
 This is accomplished in Julia either with the `*` operator or the `join` function.
-This symbol might sound like a weird choice and it actually is.
+The `*` symbol might sound like a weird choice and it actually is.
 For now, many Julia codebases are using this symbol, so it will stay in the language.
 If you're interested, you can read a discussion from 2015 about it at
 <https://github.com/JuliaLang/julia/issues/11030>.
 
-```jl
-s = """
-    hello = "Hello"
-    goodbye = "Goodbye"
+```julia (output=text)
+hello = "Hello"
+goodbye = "Goodbye"
 
-    hello * goodbye
-    """
-scob(s)
+hello * goodbye
 ```
 
 As you can see, we are missing a space between `hello` and `goodbye`.
 We could concatenate an additional `" "` string with the `*`, but that would be cumbersome for more than two strings.
 That's where the `join` function comes in handy.
-We just pass as arguments the strings inside the brackets `[]` and the separator:
+We just pass the strings inside square brackets `[]` (a vector, see @sec:array) and the separator:
 
-```jl
-scob("""join([hello, goodbye], " ")""")
+```julia (output=text)
+join([hello, goodbye], " ")
 ```
 
 #### String Interpolation {#sec:string_interpolation}
@@ -771,98 +696,89 @@ scob("""join([hello, goodbye], " ")""")
 Concatenating strings can be convoluted.
 We can be much more expressive with **string interpolation**.
 It works like this: you specify whatever you want to be included in your string with the dollar sign `$`.
-Here's the example before but now using interpolation:
+Here's the previous example, now using interpolation:
 
-```jl
-s = """
-    "\$hello \$goodbye"
-    """
-scob(s)
+```julia (output=text)
+"$hello $goodbye"
 ```
 
 It even works inside functions.
-Let's revisit our `test` function from @sec:conditionals:
+Let's revisit our `compare` function from @sec:conditionals:
 
-```jl
-s = """
-    function test_interpolated(a, b)
-        if a < b
-            "\$a is less than \$b"
-        elseif a > b
-            "\$a is greater than \$b"
-        else
-            "\$a is equal to \$b"
-        end
+```julia (output=text)
+function test_interpolated(a, b)
+    if a < b
+        "$a is less than $b"
+    elseif a > b
+        "$a is greater than $b"
+    else
+        "$a is equal to $b"
     end
+end
 
-    test_interpolated(3.14, 3.14)
-    """
-scob(s)
+test_interpolated(3.14, 3.14)
 ```
 
 #### String Manipulations {#sec:string_manipulations}
 
 There are several functions to manipulate strings in Julia.
 We will demonstrate the most common ones.
-Also, note that most of these functions accept a [Regular Expression (regex)](https://docs.julialang.org/en/v1/manual/strings/#Regular-Expressions) as arguments.
-We won't cover Regular Expressions in this book, but you are encouraged to learn about them, especially if most of your work uses textual data.
+Also, note that most of these functions accept a [regular expression (regex)](https://docs.julialang.org/en/v1/manual/strings/#Regular-Expressions) as an argument.
+We won't cover regular expressions in this book, but you are encouraged to learn about them, especially if most of your work uses textual data.
 
 First, let us define a string for us to play around with:
 
-```jl
-s = """
-    julia_string = "Julia is an amazing open source programming language"
-    """
-scob(s)
+```julia (output=text)
+julia_string = "Julia is an amazing open source programming language"
 ```
 
-1. `contains`, `startswith` and `endswith`: A conditional (returns either `true` or `false`) if the second argument is a:
+1. `contains`, `startswith` and `endswith`: return `true` if the second argument is a:
     - **substring** of the first argument
 
-       ```jl
-       scob("""contains(julia_string, "Julia")""")
+       ```julia (list=true, output=text)
+       contains(julia_string, "Julia")
        ```
 
     - **prefix** of the first argument
 
-       ```jl
-       scob("""startswith(julia_string, "Julia")""")
+       ```julia (list=true, output=text)
+       startswith(julia_string, "Julia")
        ```
 
     - **suffix** of the first argument
 
-       ```jl
-       scob("""endswith(julia_string, "Julia")""")
+       ```julia (list=true, output=text)
+       endswith(julia_string, "Julia")
        ```
 
 1. `lowercase`, `uppercase`, `titlecase` and `lowercasefirst`:
 
-     ```jl
-     scob("lowercase(julia_string)")
+     ```julia (list=true, output=text)
+     lowercase(julia_string)
      ```
 
-     ```jl
-     scob("uppercase(julia_string)")
+     ```julia (list=true, output=text)
+     uppercase(julia_string)
      ```
 
-     ```jl
-     scob("titlecase(julia_string)")
+     ```julia (list=true, output=text)
+     titlecase(julia_string)
      ```
 
-     ```jl
-     scob("lowercasefirst(julia_string)")
+     ```julia (list=true, output=text)
+     lowercasefirst(julia_string)
      ```
 
-1. `replace`: introduces a new syntax, called the `Pair`
+1. `replace`: uses the `=>` syntax, which creates a `Pair` (@sec:pair):
 
-     ```jl
-     scob("""replace(julia_string, "amazing" => "awesome")""")
+     ```julia (list=true, output=text)
+     replace(julia_string, "amazing" => "awesome")
      ```
 
 1. `split`: breaks up a string by a delimiter:
 
-     ```jl
-     sco("""split(julia_string, " ")""")
+     ```julia (list=true)
+     split(julia_string, " ")
      ```
 
 #### String Conversions {#sec:string_conversions}
@@ -870,43 +786,40 @@ scob(s)
 Often, we need to **convert** between types in Julia.
 To convert a number to a string we can use the `string` function:
 
-```jl
-s = """
-    my_number = 123
-    typeof(string(my_number))
-    """
-sco(s)
+```julia
+my_number = 123
+typeof(string(my_number))
 ```
 
 Sometimes, we want the opposite: convert a string to a number.
 Julia has a handy function for that: `parse`.
 
-```jl
-sco("""typeof(parse(Int64, "123"))""")
+```julia
+typeof(parse(Int64, "123"))
 ```
 
 Sometimes, we want to play safe with these conversions.
-That's when `tryparse` function steps in.
+That's when the `tryparse` function steps in.
 It has the same functionality as `parse` but returns either a value of the requested type, or `nothing`.
 That makes `tryparse` handy when we want to avoid errors.
 Of course, you would need to deal with all those `nothing` values afterwards.
 
-```jl
-sco("""tryparse(Int64, "A very non-numeric string")""")
+```julia (output=text)
+tryparse(Int64, "A very non-numeric string")
 ```
 
 ### Tuple {#sec:tuple}
 
-Julia has a data structure called **tuple**.
-They are really _special_ in Julia because they are often used in relation to functions.
+Julia has a data structure called a **tuple**.
+Tuples are really _special_ in Julia because they are often used in relation to functions.
 Since functions are an important feature in Julia, every Julia user should know the basics of tuples.
 
 A tuple is a **fixed-length container that can hold multiple different types**.
 A tuple is an **immutable object**, meaning that it cannot be modified after instantiation.
 To construct a tuple, use parentheses `()` to delimit the beginning and end, along with commas `,` as delimiters between values:
 
-```jl
-sco("""my_tuple = (1, 3.14, "Julia")""")
+```julia
+my_tuple = (1, 3.14, "Julia")
 ```
 
 Here, we are creating a tuple with three values.
@@ -914,8 +827,8 @@ Each one of the values is a different type.
 We can access them via indexing.
 Like this:
 
-```jl
-scob("my_tuple[2]")
+```julia (output=text)
+my_tuple[2]
 ```
 
 We can also loop over tuples with the `for` keyword.
@@ -925,70 +838,64 @@ But we can **never change any value of a tuple** since they are **immutable**.
 Remember functions that return multiple values back in @sec:function_multiple?
 Let's inspect what our `add_multiply` function returns:
 
-```jl
-s = """
-    return_multiple = add_multiply(1, 2)
-    typeof(return_multiple)
-    """
-sco(s)
+```julia
+return_multiple = add_multiply(1, 2)
+typeof(return_multiple)
 ```
 
 This is because `return a, b` is the same as `return (a, b)`:
 
-```jl
-sco("1, 2")
+```julia
+1, 2
 ```
 
 So, now you can see why they are often related.
 
 One more thing about tuples.
-**When you want to pass more than one variable to an anonymous function, guess what you would need to use? Once again: tuples!**
+When an anonymous function takes more than one argument, we write the arguments inside parentheses, which looks just like a tuple:
 
-```jl
-scob("map((x, y) -> x^y, 2, 3)")
+```julia (output=text)
+map((x, y) -> x^y, 2, 3)
 ```
 
 Or, even more than two arguments:
 
-```jl
-scob("map((x, y, z) -> x^y + z, 2, 3, 1)")
+```julia (output=text)
+map((x, y, z) -> x^y + z, 2, 3, 1)
 ```
 
 ### Named Tuple {#sec:namedtuple}
 
 Sometimes, you want to name the values in tuples.
-That's when **named tuples** comes in.
-Their functionality is pretty much same as tuples:
+That's when **named tuples** come in.
+Their functionality is pretty much the same as that of tuples:
 they are **immutable** and can hold **any type of value**.
 
 The construction of named tuples is slightly different from that of tuples.
 You have the familiar parentheses `()` and the comma `,` value separator.
 But now you **name the values**:
 
-```jl
-sco("""my_namedtuple = (i=1, f=3.14, s="Julia")""")
+```julia
+my_namedtuple = (i=1, f=3.14, s="Julia")
 ```
 
-We can access named tuple's values via indexing like regular tuples or, alternatively, **access by their names** with the `.`:
+We can access a named tuple's values via indexing like regular tuples or, alternatively, **access by their names** with the `.`:
 
-```jl
-scob("my_namedtuple.s")
+```julia (output=text)
+my_namedtuple.s
 ```
 
 To finish our discussion of named tuples, there is one important _quick_ syntax that you'll see a lot in Julia code.
-Often Julia users create a named tuple by using the familiar parenthesis `()` and commas `,`, but without naming the values.
-To do so you **begin the named tuple construction by specifying first a semicolon `;` before the values**.
+Often Julia users create a named tuple by using the familiar parentheses `()` and commas `,`, but without writing the names, which are then taken from the variable names.
+To do so, you **begin the named tuple construction with a semicolon `;` before the values**.
 This is especially useful when the values that would compose the named tuple are already defined in variables or when you want to avoid long lines:
 
-```jl
-s = """
-    i = 1
-    f = 3.14
-    s = "Julia"
+```julia
+i = 1
+f = 3.14
+s = "Julia"
 
-    my_quick_namedtuple = (; i, f, s)
-    """
-sco(s)
+my_quick_namedtuple = (; i, f, s)
 ```
 
 ### Ranges {#sec:ranges}
@@ -996,63 +903,63 @@ sco(s)
 A **range** in Julia represents an interval between start and stop boundaries.
 The syntax is `start:stop`:
 
-```jl
-sco("1:10")
+```julia
+1:10
 ```
 
 As you can see, our instantiated range is of type `UnitRange{T}` where `T` is the type inside the `UnitRange`:
 
-```jl
-sco("typeof(1:10)")
+```julia
+typeof(1:10)
 ```
 
 And, if we gather all the values, we get:
 
-```jl
-sco("[x for x in 1:10]")
+```julia
+[x for x in 1:10]
 ```
 
 We can also construct ranges for other types:
 
-```jl
-sco("typeof(1.0:10.0)")
+```julia
+typeof(1.0:10.0)
 ```
 
 Sometimes, we want to change the default interval step size behavior.
 We can do that by adding a step size in the range syntax `start:step:stop`.
 For example, suppose we want a range of `Float64` from 0 to 1 with steps of size 0.2:
 
-```jl
-sco("0.0:0.2:1.0")
+```julia
+0.0:0.2:1.0
 ```
 
 If you want to "materialize" a range into a collection, you can use the function `collect`:
 
-```jl
-sco("collect(1:10)")
+```julia
+collect(1:10)
 ```
 
-We have an array of the type specified in the range between the boundaries that we've set.
+The result is a vector with all the values of the range.
 Speaking of arrays, let's talk about them.
 
 ### Array {#sec:array}
 
-In its most basic form, **array**s hold multiple objects.
-For example, they can hold multiple numbers in one-dimension:
+In its most basic form, **arrays** hold multiple objects.
+For example, they can hold multiple numbers in one dimension:
 
-```jl
-sco("myarray = [1, 2, 3]")
+```julia
+myarray = [1, 2, 3]
 ```
 
-Most of the time you would want **arrays of a single type for performance issues**, but note that they can also hold objects of different types:
+Most of the time you would want **arrays of a single type for performance reasons**, but note that they can also hold objects of different types:
 
-```jl
-sco("myarray = [\"text\", 1, :symbol]"; process=output_block)
+```julia (output=text)
+myarray = ["text", 1, :symbol]
 ```
 
-They are the "bread and butter" of data scientist, because arrays are what underlies most of **data manipulation** and **data visualization** workflows.
+They are the "bread and butter" of data scientists, because arrays are what underlies most of **data manipulation** and **data visualization** workflows.
 
-Therefore, **Arrays are an essential data structure**.
+Therefore, **arrays are an essential data structure**.
 
 #### Array Types {#sec:array_types}
 
@@ -1062,8 +969,8 @@ There are several, but we will focus on the two most used in data science:
 - `Vector{T}`: **one-dimensional** array. Alias for `Array{T, 1}`.
 - `Matrix{T}`: **two-dimensional** array. Alias for `Array{T, 2}`.
 
-Note here that `T` is the type of the underlying array.
-So, for example, `Vector{Int64}` is a `Vector` in which all elements are `Int64`s, and `Matrix{AbstractFloat}` is a `Matrix` in which all elements are subtypes of `AbstractFloat`.
+Note here that `T` is the type of the elements of the array.
+So, for example, `Vector{Int64}` is a `Vector` in which all elements are `Int64`s, and `Matrix{AbstractFloat}` is a `Matrix` in which all elements are of some subtype of `AbstractFloat`.
 
 Most of the time, especially when dealing with tabular data, we are using either one- or two-dimensional arrays.
 They are both `Array` types for Julia.
@@ -1073,132 +980,93 @@ But, we can use the handy aliases `Vector` and `Matrix` for clear and concise sy
 
 How do we **construct** an array?
 In this section, we start by constructing arrays in a low-level way.
-This can be necessary to write high performing code in some situations.
+This can be necessary to write high-performance code in some situations.
 However, in most situations, this is not necessary, and we can safely use more convenient methods to create arrays.
 These more convenient methods will be described later in this section.
 
 The low-level constructor for Julia arrays is the **default constructor**.
-It accepts the element type as the type parameter inside the `{}` brackets and inside the constructor you'll pass the element type followed by the desired dimensions.
-It is common to initialize vector and matrices with undefined elements by using the `undef` argument for type.
+It accepts the element type as the type parameter inside the `{}` brackets and inside the parentheses you'll pass an initializer followed by the desired dimensions.
+It is common to create vectors and matrices with uninitialized elements by passing `undef` as the initializer.
 A vector of 10 `undef` `Float64` elements can be constructed as:
 
-```jl
-s = """
-    my_vector = Vector{Float64}(undef, 10)
-    """
-sco(s)
+```julia
+my_vector = Vector{Float64}(undef, 10)
 ```
 
 For matrices, since we are dealing with two-dimensional objects, we need to pass two dimension arguments inside the constructor: one for **rows** and another for **columns**.
 For example, a matrix with 10 rows and 2 columns of `undef` elements can be instantiated as:
 
-```jl
-s = """
-    my_matrix = Matrix{Float64}(undef, 10, 2)
-    """
-sco(s)
+```julia
+my_matrix = Matrix{Float64}(undef, 10, 2)
 ```
 
-We also have some **syntax aliases** for the most common elements in array construction:
+We also have some **convenience functions** for the most common elements in array construction:
 
 - `zeros` for all elements being initialized to zero.
   Note that the default type is `Float64` which can be changed if necessary:
 
-     ```jl
-     s = """
-         my_vector_zeros = zeros(10)
-         """
-     sco(s)
+     ```julia (list=true)
+     my_vector_zeros = zeros(10)
      ```
 
-     ```jl
-     s = """
-         my_matrix_zeros = zeros(Int64, 10, 2)
-         """
-     sco(s)
+     ```julia (list=true)
+     my_matrix_zeros = zeros(Int64, 10, 2)
      ```
 
 - `ones` for all elements being initialized to one:
 
-     ```jl
-     s = """
-         my_vector_ones = ones(Int64, 10)
-         """
-     sco(s)
+     ```julia (list=true)
+     my_vector_ones = ones(Int64, 10)
      ```
 
-     ```jl
-     s = """
-         my_matrix_ones = ones(10, 2)
-         """
-     sco(s)
+     ```julia (list=true)
+     my_matrix_ones = ones(10, 2)
      ```
 
 For other elements, we can first instantiate an array with `undef` elements and use the `fill!` function to fill all elements of an array with the desired element.
 Here's an example with `3.14` ($\pi$):
 
-```jl
-s = """
-    my_matrix_π = Matrix{Float64}(undef, 2, 2)
-    fill!(my_matrix_π, 3.14)
-    """
-sco(s)
+```julia
+my_matrix_π = Matrix{Float64}(undef, 2, 2)
+fill!(my_matrix_π, 3.14)
 ```
 
 We can also create arrays with **array literals**.
 For example, here's a 2x2 matrix of integers:
 
-```jl
-s = """
-    [[1 2]
-     [3 4]]
-    """
-sco(s)
+```julia
+[[1 2]
+ [3 4]]
 ```
 
 Array literals also accept a type specification before the `[]` brackets.
 So, if we want the same 2x2 array as before but now as floats, we can do so:
 
-```jl
-s = """
-    Float64[[1 2]
-            [3 4]]
-    """
-sco(s)
+```julia
+Float64[[1 2]
+        [3 4]]
 ```
 
 It also works for vectors:
 
-```jl
-s = """
-    Bool[0, 1, 0, 1]
-    """
-sco(s)
+```julia
+Bool[0, 1, 0, 1]
 ```
 
 You can even **mix and match** array literals with the constructors:
 
-```jl
-s = """
-    [ones(Int, 2, 2) zeros(Int, 2, 2)]
-    """
-sco(s)
+```julia
+[ones(Int, 2, 2) zeros(Int, 2, 2)]
 ```
 
-```jl
-s = """
-    [zeros(Int, 2, 2)
-     ones(Int, 2, 2)]
-    """
-sco(s)
+```julia
+[zeros(Int, 2, 2)
+ ones(Int, 2, 2)]
 ```
 
-```jl
-s = """
-    [ones(Int, 2, 2) [1; 2]
-     [3 4]            5]
-    """
-sco(s)
+```julia
+[ones(Int, 2, 2) [1; 2]
+ [3 4]            5]
 ```
 
 Another powerful way to create an array is to write an **array comprehension**.
@@ -1206,73 +1074,58 @@ This way of creating arrays is better in most cases: it avoids loops, indexing, 
 You specify what you want to do inside the `[]` brackets.
 For example, say we want to create a vector of squares from 1 to 10:
 
-```jl
-s = """
-    [x^2 for x in 1:10]
-    """
-sco(s)
+```julia
+[x^2 for x in 1:10]
 ```
 
 They also support multiple inputs:
 
-```jl
-s = """
-    [x*y for x in 1:10 for y in 1:2]
-    """
-sco(s)
+```julia
+[x*y for x in 1:10 for y in 1:2]
 ```
 
 And conditionals:
 
-```jl
-s = """
-    [x^2 for x in 1:10 if isodd(x)]
-    """
-sco(s)
+```julia
+[x^2 for x in 1:10 if isodd(x)]
 ```
 
 As with array literals, you can specify your desired type before the `[]` brackets:
 
-```jl
-s = """
-    Float64[x^2 for x in 1:10 if isodd(x)]
-    """
-sco(s)
+```julia
+Float64[x^2 for x in 1:10 if isodd(x)]
 ```
 
 Finally, we can also create arrays with **concatenation functions**.
 Concatenation is a standard term in computer programming and means "to chain together".
 For example, we can concatenate strings with "aa" and "bb" to get "aabb":
 
-```jl
-s = """
-    "aa" * "bb"
-    """
-sco(s)
+```julia
+"aa" * "bb"
 ```
 
 And, we can concatenate arrays to create new arrays:
 
 - `cat`: concatenate input arrays along a specific dimension `dims`
 
-     ```jl
-     sco("cat(ones(2), zeros(2), dims=1)")
+     ```julia (list=true)
+     cat(ones(2), zeros(2), dims=1)
      ```
 
-     ```jl
-     sco("cat(ones(2), zeros(2), dims=2)")
+     ```julia (list=true)
+     cat(ones(2), zeros(2), dims=2)
      ```
 
 - `vcat`: vertical concatenation, a shorthand for `cat(...; dims=1)`
 
-     ```jl
-     sco("vcat(ones(2), zeros(2))")
+     ```julia (list=true)
+     vcat(ones(2), zeros(2))
      ```
 
 - `hcat`: horizontal concatenation, a shorthand for `cat(...; dims=2)`
 
-     ```jl
-     sco("hcat(ones(2), zeros(2))")
+     ```julia (list=true)
+     hcat(ones(2), zeros(2))
      ```
 
 #### Array Inspection {#sec:array_inspection}
@@ -1283,37 +1136,37 @@ There are a lot of handy functions that allow the user to have an insight into a
 It is most useful to know what **type of elements** are inside an array.
 We can do this with `eltype`:
 
-```jl
-sco("eltype(my_matrix_π)")
+```julia
+eltype(my_matrix_π)
 ```
 
-After knowing its types, one might be interested in **array dimensions**.
+After knowing the element type, one might be interested in **array dimensions**.
 Julia has several functions to inspect array dimensions:
 
 - `length`: total number of elements
 
-     ```jl
-     scob("length(my_matrix_π)")
+     ```julia (list=true, output=text)
+     length(my_matrix_π)
      ```
 
 - `ndims`: number of dimensions
 
-     ```jl
-     scob("ndims(my_matrix_π)")
+     ```julia (list=true, output=text)
+     ndims(my_matrix_π)
      ```
 
 - `size`: this one is a little tricky.
     By default it will return a tuple containing the array's dimensions.
 
-     ```jl
-     sco("size(my_matrix_π)")
+     ```julia (list=true)
+     size(my_matrix_π)
      ```
 
     You can get a specific dimension with a second argument to `size`.
-    Here, the the second axis is columns
+    Here, the second axis is columns:
 
-     ```jl
-     scob("size(my_matrix_π, 2)")
+     ```julia (list=true, output=text)
+     size(my_matrix_π, 2)
      ```
 
 #### Array Indexing and Slicing {#sec:array_indexing}
@@ -1322,190 +1175,167 @@ Sometimes, we want to inspect only certain parts of an array.
 This is called **indexing** and **slicing**.
 If you want a particular observation of a vector, or a row or column of a matrix, you'll probably need to **index an array**.
 
-First, we will create an example vector and matrix to play around:
+First, we will create an example vector and matrix to play around with:
 
-```jl
-s = """
-    my_example_vector = [1, 2, 3, 4, 5]
+```julia (output=false)
+my_example_vector = [1, 2, 3, 4, 5]
 
-    my_example_matrix = [[1 2 3]
-                         [4 5 6]
-                         [7 8 9]]
-    """
-sc(s)
+my_example_matrix = [[1 2 3]
+                     [4 5 6]
+                     [7 8 9]]
 ```
 
 Let's start with vectors.
 Suppose that you want the second element of a vector.
 You append `[]` brackets with the desired **index** inside:
 
-```jl
-scob("my_example_vector[2]")
+```julia (output=text)
+my_example_vector[2]
 ```
 
 The same syntax follows with matrices.
-But, since matrices are 2-dimensional arrays, we have to specify _both_ rows and columns.
+But, since matrices are two-dimensional arrays, we have to specify _both_ rows and columns.
 Let's retrieve the element from the second row (first dimension) and first column (second dimension):
 
-```jl
-scob("my_example_matrix[2, 1]")
+```julia (output=text)
+my_example_matrix[2, 1]
 ```
 
 Julia also has conventional keywords for the **first** and **last** elements of an array: `begin` and `end`.
 For example, the second to last element of a vector can be retrieved as:
 
-```jl
-scob("my_example_vector[end-1]")
+```julia (output=text)
+my_example_vector[end-1]
 ```
 
 This also works for matrices.
 Let's retrieve the element of the last row and second column:
 
-```jl
-scob("my_example_matrix[end, begin+1]")
+```julia (output=text)
+my_example_matrix[end, begin+1]
 ```
 
 Often, we are not only interested in just one array element, but in a whole **subset of array elements**.
 We can accomplish this by **slicing** an array.
 It uses the same index syntax, but with the added colon `:` to denote the boundaries that we are slicing through the array.
-For example, suppose we want to get the 2nd to 4th element of a vector:
+For example, suppose we want to get the 2nd to 4th elements of a vector:
 
-```jl
-sco("my_example_vector[2:4]")
+```julia
+my_example_vector[2:4]
 ```
 
 We could do the same with matrices.
-Particularly with matrices if we want to select **all elements** in a following dimension we can do so with just a colon `:`.
+With matrices, if we want to select **all elements** along a dimension, we can do so with just a colon `:`.
 For example, to get all the elements in the second row:
 
-```jl
-sco("my_example_matrix[2, :]")
+```julia
+my_example_matrix[2, :]
 ```
 
 You can interpret this with something like "take the 2nd row and all the columns".
 
 It also supports `begin` and `end`:
 
-```jl
-sco("my_example_matrix[begin+1:end, end]")
+```julia
+my_example_matrix[begin+1:end, end]
 ```
 
 #### Array Manipulations {#sec:array_manipulation}
 
 There are several ways we could **manipulate** an array.
-The first would be to manipulate a **singular element of the array**.
+The first would be to manipulate a **single element of the array**.
 We just index the array by the desired element and proceed with an assignment `=`:
 
-```jl
-s = """
-    my_example_matrix[2, 2] = 42
-    my_example_matrix
-    """
-sco(s)
+```julia
+my_example_matrix[2, 2] = 42
+my_example_matrix
 ```
 
 Or, you can manipulate a certain **subset of elements of the array**.
 In this case, we need to slice the array and then assign with `=`:
 
-```jl
-s = """
-    my_example_matrix[3, :] = [17, 16, 15]
-    my_example_matrix
-    """
-sco(s)
+```julia
+my_example_matrix[3, :] = [17, 16, 15]
+my_example_matrix
 ```
 
 Note that we had to assign a vector because our sliced array is of type `Vector`:
 
-```jl
-s = """
-    typeof(my_example_matrix[3, :])
-    """
-sco(s)
+```julia
+typeof(my_example_matrix[3, :])
 ```
 
 The second way we could manipulate an array is to **alter its shape**.
 Suppose that you have a 6-element vector and you want to make it a 3x2 matrix.
 You can do this with `reshape`, by using the array as the first argument and a tuple of dimensions as the second argument:
 
-```jl
-s = """
-    six_vector = [1, 2, 3, 4, 5, 6]
-    three_two_matrix = reshape(six_vector, (3, 2))
-    three_two_matrix
-    """
-sco(s)
+```julia
+six_vector = [1, 2, 3, 4, 5, 6]
+three_two_matrix = reshape(six_vector, (3, 2))
+three_two_matrix
 ```
 
 You can convert it back to a vector by specifying a tuple with only one dimension as the second argument:
 
-```jl
-sco("reshape(three_two_matrix, (6, ))")
+```julia
+reshape(three_two_matrix, (6, ))
 ```
 
 The third way we could manipulate an array is to **apply a function over every array element**.
-This is where the "dot" operator `.`, also known as _broadcasting_, comes in.
+This is where _broadcasting_ with the "dot" operator `.` (@sec:broadcasting) comes in.
 
-```jl
-sco("logarithm.(my_example_matrix)")
+```julia
+logarithm.(my_example_matrix)
 ```
 
 The dot operator in Julia is extremely versatile.
 You can even use it to broadcast infix operators:
 
-```jl
-sco("my_example_matrix .+ 100")
+```julia
+my_example_matrix .+ 100
 ```
 
-An alternative to broadcasting a function over a vector is to use `map`:
+An alternative to broadcasting a function over an array is to use `map`:
 
-```jl
-sco("map(logarithm, my_example_matrix)")
+```julia
+map(logarithm, my_example_matrix)
 ```
 
 For anonymous functions, `map` is usually more readable.
 For example,
 
-```jl
-sco("map(x -> 3x, my_example_matrix)")
+```julia
+map(x -> 3x, my_example_matrix)
 ```
 
 is quite clear.
 However, the same broadcast looks as follows:
 
-```jl
-sco("(x -> 3x).(my_example_matrix)")
+```julia
+(x -> 3x).(my_example_matrix)
 ```
 
 Next, `map` works with slicing:
 
-```jl
-sco("map(x -> x + 100, my_example_matrix[:, 3])")
+```julia
+map(x -> x + 100, my_example_matrix[:, 3])
 ```
 
-Finally, sometimes, and specially when dealing with tabular data, we want to apply a **function over all elements in a specific array dimension**.
+Finally, sometimes, and especially when dealing with tabular data, we want to apply a **function over all elements in a specific array dimension**.
 This can be done with the `mapslices` function.
 Similar to `map`, the first argument is the function and the second argument is the array.
-The only change is that we need to specify the `dims` argument to flag what dimension we want to transform the elements.
+The only change is that we need to specify the `dims` argument to say along which dimension we want to apply the function.
 
-For example, let's use `mapslices` with the `sum` function on both rows (`dims=1`) and columns (`dims=2`):
+For example, let's use `mapslices` with the `sum` function along the first dimension (`dims=1`, which gives one sum per column) and along the second dimension (`dims=2`, which gives one sum per row):
 
-```jl
-sco(
-"""
-# rows
+```julia
+# one sum per column
 mapslices(sum, my_example_matrix; dims=1)
-"""
-)
 ```
 
-```jl
-sco(
-"""
-# columns
+```julia
+# one sum per row
 mapslices(sum, my_example_matrix; dims=2)
-"""
-)
 ```
 
 #### Array Iteration {#sec:array_iteration}
@@ -1515,9 +1345,7 @@ The **regular `for` loop over an array returns each element**.
 
 The simplest example is with a vector.
 
-```jl
-sco(
-"""
+```julia
 simple_vector = [1, 2, 3]
 
 empty_vector = Int64[]
@@ -1527,8 +1355,6 @@ for i in simple_vector
 end
 
 empty_vector
-"""
-)
 ```
 
 Sometimes, you don't want to loop over each element, but actually over each array index.
@@ -1536,9 +1362,7 @@ Sometimes, you don't want to loop over each element, but actually over each arra
 
 Again, let's show an example with a vector:
 
-```jl
-sco(
-"""
+```julia
 forty_twos = [42, 42, 42]
 
 empty_vector = Int64[]
@@ -1548,42 +1372,34 @@ for i in eachindex(forty_twos)
 end
 
 empty_vector
-"""
-)
 ```
 
-In this example, the `eachindex(forty_twos)` returns the indices of `forty_twos`, namely `[1, 2, 3]`.
+In this example, the `eachindex(forty_twos)` returns the indices of `forty_twos`, namely `1`, `2` and `3`.
 
 Similarly, we can iterate over matrices.
-The standard `for` loop goes first over columns then over rows.
+The standard `for` loop goes through a matrix column by column.
 It will first traverse all elements in column 1, from the first row to the last row, then it will move to column 2 in a similar fashion until it has covered all columns.
 
 For those familiar with other programming languages:
-Julia, like most scientific programming languages, is "column-major".
+Julia, like Fortran, MATLAB and R, is "column-major".
 Column-major means that the elements in the column are stored next to each other in memory[^pointers].
 This also means that iterating over elements in a column is much quicker than over elements in a row.
 
 [^pointers]: or, that the memory address pointers to the elements in the column are stored next to each other.
 
-Ok, let's show this in an example:
+OK, let's show this in an example:
 
-```jl
-sc(
-"""
+```julia (output=false)
 column_major = [[1 3]
                 [2 4]]
 
 row_major = [[1 2]
              [3 4]]
-"""
-)
 ```
 
-If we loop over the vector stored in column-major order, then the output is sorted:
+If we loop over `column_major`, whose values we wrote column by column, then the output is sorted:
 
-```jl
-sco(
-"""
+```julia
 indexes = Int64[]
 
 for i in column_major
@@ -1591,15 +1407,11 @@ for i in column_major
 end
 
 indexes
-"""
-)
 ```
 
 However, the output isn't sorted when looping over the other matrix:
 
-```jl
-sco(
-"""
+```julia
 indexes = Int64[]
 
 for i in row_major
@@ -1607,22 +1419,20 @@ for i in row_major
 end
 
 indexes
-"""
-)
 ```
 
 It is often better to use specialized functions for these loops:
 
-- `eachcol`: iterates over an array column first
+- `eachcol`: iterates over the columns of a matrix
 
-     ```jl
-     sco("first(eachcol(column_major))")
+     ```julia (list=true)
+     first(eachcol(column_major))
      ```
 
-- `eachrow`: iterates over an array row first
+- `eachrow`: iterates over the rows of a matrix
 
-     ```jl
-     sco("first(eachrow(column_major))")
+     ```julia (list=true)
+     first(eachrow(column_major))
      ```
 
 ### Pair {#sec:pair}
@@ -1631,33 +1441,33 @@ Compared to the huge section on arrays, this section on pairs will be brief.
 **`Pair` is a data structure that holds two objects** (which typically belong to each other).
 We construct a pair in Julia using the following syntax:
 
-```jl
-sco("""my_pair = "Julia" => 42""")
+```julia
+my_pair = "Julia" => 42
 ```
 
 The elements are stored in the fields `first` and `second`.
 
-```jl
-scob("my_pair.first")
+```julia (output=text)
+my_pair.first
 ```
 
-```jl
-scob("my_pair.second")
+```julia (output=text)
+my_pair.second
 ```
 
-But, in most cases, it's easier use `first` and `last`[^easier]:
-
-```jl
-scob("first(my_pair)")
-```
-
-```jl
-scob("last(my_pair)")
-```
+But, in most cases, it's easier to use `first` and `last`[^easier]:
 
 [^easier]: it is easier because `first` and `last` also work on many other collections, so you need to remember less.
 
-Pairs will be used a lot in data manipulation and data visualization since both `DataFrames.jl` (@sec:dataframes) or `Makie.jl` (@sec:DataVisualizationMakie) take objects of type `Pair` in their main functions.
+```julia (output=text)
+first(my_pair)
+```
+
+```julia (output=text)
+last(my_pair)
+```
+
+Pairs will be used a lot in data manipulation and data visualization since both `DataFrames.jl` (@sec:dataframes) and `AlgebraOfGraphics.jl` (@sec:aog) take objects of type `Pair` in their main functions.
 For example, with `DataFrames.jl` we're going to see that `:a => :b` can be used to rename the column `:a` to `:b`.
 
 ### Dict {#sec:dict}
@@ -1670,93 +1480,73 @@ By mapping, we mean that if you give a `Dict` some key, then the `Dict` can tell
 There are two ways to construct `Dict`s in Julia.
 The first is by passing a vector of tuples as `(key, value)` to the `Dict` constructor:
 
-```jl
-sco(
-"""
+```julia
 # tuples # hide
 name2number_map = Dict([("one", 1), ("two", 2)])
-"""
-)
 ```
 
 There is a more readable syntax based on the `Pair` type described above.
 You can also pass `Pair`s of `key => value`s to the `Dict` constructor:
 
-```jl
-sco(
-"""
+```julia
 # pairs # hide
 name2number_map = Dict("one" => 1, "two" => 2)
-"""
-)
 ```
 
 You can retrieve a `Dict`'s `value` by indexing it by the corresponding `key`:
 
-```jl
-scob("""name2number_map["one"]""")
+```julia (output=text)
+name2number_map["one"]
 ```
 
 To add a new entry, you index the `Dict` by the desired `key` and assign a `value` with the assignment `=` operator:
 
-```jl
-scob(
-"""
+```julia (output=text)
 name2number_map["three"] = 3
-"""
-)
 ```
 
 If you want to check if a `Dict` has a certain `key` you can use `keys` and `in`:
 
-```jl
-scob("\"two\" in keys(name2number_map)")
+```julia (output=text)
+"two" in keys(name2number_map)
 ```
 
 To delete a `key` you can use either the `delete!` function:
 
-```jl
-sco(
-"""
+```julia
 delete!(name2number_map, "three")
-"""
-)
 ```
 
 Or, to delete a key while returning its value, you can use `pop!`:
 
-```jl
-scob("""popped_value = pop!(name2number_map, "two")""")
+```julia (output=text)
+popped_value = pop!(name2number_map, "two")
 ```
 
 Now, our `name2number_map` has only one `key`:
 
-```jl
-sco("name2number_map")
+```julia
+name2number_map
 ```
 
-`Dict`s are also used for data manipulation by `DataFrames.jl` (@sec:dataframes) and for data visualization by `Makie.jl` (@sec:DataVisualizationMakie).
+`Dict`s are also handy for data manipulation, for example to look up values in a column of a `DataFrame` (@sec:dataframes).
 So, it is important to know their basic functionality.
 
 There is another useful way of constructing `Dict`s.
 Suppose that you have two vectors and you want to construct a `Dict` with one of them as `key`s and the other as `value`s.
 You can do that with the `zip` function which "glues" together two objects (just like a zipper):
 
-```jl
-sco(
-"""
+```julia
 A = ["one", "two", "three"]
 B = [1, 2, 3]
 
 name2number_map = Dict(zip(A, B))
-"""
-)
 ```
 
 For instance, we can now get the number 3 via:
 
-```jl
-scob("""name2number_map["three"]""")
+```julia (output=text)
+name2number_map["three"]
 ```
 
 ### Symbol {#sec:symbol}
@@ -1765,67 +1555,63 @@ scob("""name2number_map["three"]""")
 It is a type and behaves a lot like a string.
 Instead of surrounding the text by quotation marks, a symbol starts with a colon (:) and can contain underscores:
 
-```jl
-sco("sym = :some_text")
+```julia
+sym = :some_text
 ```
 
-We can easily convert a symbol to string and vice versa:
+We can easily convert a symbol to a string and vice versa:
 
-```jl
-scob("s = string(sym)")
+```julia (output=text)
+s = string(sym)
 ```
 
-```jl
-sco("sym = Symbol(s)")
+```julia
+sym = Symbol(s)
 ```
 
-One simple benefit of symbols is that you have to type one character less, that is, `:some_text` versus `"some text"`.
+One simple benefit of symbols is that you have to type one character less, that is, `:some_text` versus `"some_text"`.
 We use `Symbol`s a lot in data manipulations with the `DataFrames.jl` package (@sec:dataframes) and data visualizations with the `Makie.jl` package (@sec:DataVisualizationMakie).
 
 ### Splat Operator {#sec:splat}
 
-In Julia we have the "splat" operator `...` which is used in function calls as a **sequence of arguments**.
+In Julia we have the "splat" operator `...`, which turns a collection into a **sequence of arguments** in a function call.
 We will occasionally use splatting in some function calls in the **data manipulation** and **data visualization** chapters.
 
 The most intuitive way to learn about splatting is with an example.
 The `add_elements` function below takes three arguments to be added together:
 
-```jl
-sco("add_elements(a, b, c) = a + b + c")
+```julia
+add_elements(a, b, c) = a + b + c
 ```
 
 Now, suppose that we have a collection with three elements.
-The naïve way to this would be to supply the function with all three elements as function arguments like this:
+The naive way to do this would be to supply the function with all three elements as function arguments like this:
 
-```jl
-scob("""
+```julia (output=text)
 my_collection = [1, 2, 3]
 
 add_elements(my_collection[1], my_collection[2], my_collection[3])
-""")
 ```
 
-Here is where we use the "splat" operator `...` which takes a collection (often an array, vector, tuple, or range) and converts it into a sequence of arguments:
+Here is where we use the "splat" operator `...` which takes a collection (often an array, tuple, or range) and converts it into a sequence of arguments:
 
-```jl
-scob("add_elements(my_collection...)")
+```julia (output=text)
+add_elements(my_collection...)
 ```
 
 The `...` is included after the collection that we want to "splat" into a sequence of arguments.
 In the example above, the following are the same:
 
-```jl
-scob("""
+```julia (output=text)
 add_elements(my_collection...) == add_elements(my_collection[1], my_collection[2], my_collection[3])
-""")
 ```
 
-Anytime Julia sees a splatting operator inside a function call, it will be converted on a sequence of arguments for all elements of the collection separated by commas.
+Anytime Julia sees a splatting operator inside a function call, it converts the collection into a sequence of arguments, as if its elements were written out separated by commas.
 
 It also works for ranges:
 
-```jl
-scob("add_elements(1:3...)")
+```julia (output=text)
+add_elements(1:3...)
 ```
 
 ## Filesystem {#sec:filesystem}
@@ -1842,67 +1628,70 @@ Julia has native filesystem capabilities that **handle the differences between o
 They are located in the [`Filesystem`](https://docs.julialang.org/en/v1/base/file/) module from the core `Base` Julia library.
 
 Whenever you are dealing with files such as CSV, Excel files or other Julia scripts, make sure that your code **works on different OS filesystems**.
-This is easily accomplished with the `joinpath`, `@__FILE__` and `pkgdir` functions.
+This is easily accomplished with the `joinpath` and `pkgdir` functions and the `@__DIR__` macro.
 
 If you write your code in a package, you can use `pkgdir` to get the root directory of the package.
 For example, for the Julia Data Science (JDS) package that we use to produce this book, the root directory is:
 
-```jl
+```julia (editor=false)
 root = pkgdir(JDS)
 ```
 
 As you can see, the code to produce this book was running on a Linux computer.
-If you're using a script, you can get the location of the script file via
+If you're using a script, you can get the directory of the script file via:
 
-```julia
-root = dirname(@__FILE__)
+```julia (eval=false)
+root = @__DIR__
 ```
 
-The nice thing about these two commands is that they are independent of how the user started Julia.
-In other words, it doesn't matter whether the user started the program with `julia scripts/script.jl` or `julia script.jl`, in both cases the paths are the same.
+The nice thing about these two approaches is that they are independent of how the user started Julia.
+In other words, it doesn't matter whether the user started the program with `julia scripts/script.jl` or `julia script.jl`; in both cases the paths are the same.
 
 The next step would be to include the relative path from `root` to our desired file.
-Since different OS have different ways to construct relative paths with subfolders (some use forward slashes `/` while other might use backslashes `\`), we cannot simply concatenate the  file's relative path with the `root` string.
+Since different operating systems have different ways to construct relative paths with subfolders (some use forward slashes `/` while others might use backslashes `\`), we cannot simply concatenate the file's relative path with the `root` string.
 For that, we have the `joinpath` function, which will join different relative paths and filenames according to your specific OS filesystem implementation.
 
 Suppose that you have a script named `my_script.jl` inside your project's directory.
-You can have a robust representation of the filepath to `my_script.jl` as:
+You can have a robust representation of the file path to `my_script.jl` as:
 
-```jl
-scob("""joinpath(root, "my_script.jl")""")
+```julia (output=text)
+joinpath(root, "my_script.jl")
 ```
 
 `joinpath` also handles **subfolders**.
 Let's now imagine a common situation where you have a folder named `data/` in your project's directory.
 Inside this folder there is a CSV file named `my_data.csv`.
-You can have the same robust representation of the filepath to `my_data.csv` as:
+You can have the same robust representation of the file path to `my_data.csv` as:
 
-```jl
-scob("""joinpath(root, "data", "my_data.csv")""")
+```julia (output=text)
+joinpath(root, "data", "my_data.csv")
 ```
 
-It's a good habit to pick up, because it's very likely to save problems for you or other people later.
+It's a good habit to pick up, because it's very likely to save you or other people from problems later.
 
 ## Julia Standard Library {#sec:standardlibrary}
 
 Julia has a **rich standard library** that is available with _every_ Julia installation.
-Contrary to everything that we have seen so far, e.g. types, data structures and filesystem; you **must load standard library modules into your environment** to use a particular module or function.
+Contrary to everything that we have seen so far, e.g. types, data structures and filesystem, you **must load standard library modules into your environment** to use a particular module or function.
+The REPL makes one exception: it loads `InteractiveUtils`, which has `methodswith`, `subtypes` and `supertypes`, for you.
+In a script, you need `using InteractiveUtils` for those.
 
 This is done via `using` or `import`.
 In this book, we will load code via `using`:
 
-```julia
+```julia (eval=false)
 using ModuleName
 ```
 
-After doing this, you can access all functions and types inside `ModuleName`.
+After doing this, you can use the functions and types that `ModuleName` exports.
+Other names inside the module are still reachable as `ModuleName.name`.
 
 ### Dates {#sec:dates}
 
 Knowing how to handle dates and timestamps is important in data science.
-As we said in _Why Julia?_ (@sec:why_julia) section, Python's `pandas` uses its own `datetime` type to handle dates.
+As we said in _Why Julia?_ (@sec:why_julia), Python's `pandas` uses its own `datetime` type to handle dates.
 The same is true in the R tidyverse's `lubridate` package, which also defines its own `datetime` type to handle dates.
-In Julia packages don't need to write their own dates logic, because Julia has a dates module in its standard library called `Dates`.
+In Julia, packages don't need to write their own dates logic, because Julia has a dates module in its standard library called `Dates`.
 
 To begin, let's load the `Dates` module:
 
@@ -1917,72 +1706,52 @@ The `Dates` standard library module has **two types for working with dates**:
 1. `Date`: representing time in days and
 1. `DateTime`: representing time in millisecond precision.
 
-We can construct `Date` and `DateTime` with the default constructor either by specifying an integer to represent year, month, day, hours and so on:
+We can construct `Date` and `DateTime` with the default constructor by specifying integers for the year, month, day, hour and so on:
 
-```jl
-sco(
-"""
+```julia
 Date(1987) # year
-"""
-)
 ```
 
-```jl
-sco(
-"""
+```julia
 Date(1987, 9) # year, month
-"""
-)
 ```
 
-```jl
-sco(
-"""
+```julia
 Date(1987, 9, 13) # year, month, day
-"""
-)
 ```
 
-```jl
-sco(
-"""
+```julia
 DateTime(1987, 9, 13, 21) # year, month, day, hour
-"""
-)
 ```
 
-```jl
-sco(
-"""
+```julia
 DateTime(1987, 9, 13, 21, 21) # year, month, day, hour, minute
-"""
-)
 ```
 
 For the curious, September 13th 1987, 21:21 is the official time of birth of the first author, Jose.
 
 We can also pass `Period` types to the default constructor.
-**`Period` types are the human-equivalent representation of time** for the computer.
+**`Period` types represent spans of time the way people count them**, in years, days, hours and so on.
 Julia's `Dates` have the following `Period` abstract subtypes:
 
-```jl
-sco("subtypes(Period)")
+```julia
+subtypes(Period)
 ```
 
 which divide into the following concrete types, and they are pretty much self-explanatory:
 
-```jl
-sco("subtypes(DatePeriod)")
+```julia
+subtypes(DatePeriod)
 ```
 
-```jl
-sco("subtypes(TimePeriod)")
+```julia
+subtypes(TimePeriod)
 ```
 
 So, we could alternatively construct Jose's official time of birth as:
 
-```jl
-sco("DateTime(Year(1987), Month(9), Day(13), Hour(21), Minute(21))")
+```julia
+DateTime(Year(1987), Month(9), Day(13), Hour(21), Minute(21))
 ```
 
 #### Parsing Dates {#sec:dates_parsing}
@@ -1993,8 +1762,8 @@ Actually, we will probably be **parsing strings as `Date` or `DateTime` types**.
 The `Date` and `DateTime` constructors can be fed a string and a format string.
 For example, the string `"19870913"` representing September 13th 1987 can be parsed with:
 
-```jl
-sco("""Date("19870913", "yyyymmdd")""")
+```julia
+Date("19870913", "yyyymmdd")
 ```
 
 Notice that the second argument is a string representation of the format.
@@ -2002,29 +1771,26 @@ We have the first four digits representing year `y`, followed by two digits for 
 
 It also works for timestamps with `DateTime`:
 
-```jl
-sco("""DateTime("1987-09-13T21:21:00", "yyyy-mm-ddTHH:MM:SS")""")
+```julia
+DateTime("1987-09-13T21:21:00", "yyyy-mm-ddTHH:MM:SS")
 ```
 
 You can find more on how to specify different date formats in the [Julia `Dates`' documentation](https://docs.julialang.org/en/v1/stdlib/Dates/#Dates.DateFormat).
-Don't worry if you have to revisit it all the time, we ourselves do that too when working with dates and timestamps.
+Don't worry if you have to revisit it all the time; we ourselves do that too when working with dates and timestamps.
 
 According to [Julia `Dates`' documentation](https://docs.julialang.org/en/v1/stdlib/Dates/#Constructors), using the `Date(date_string, format_string)` method is fine if it's only called a few times.
-If there are many similarly formatted date strings to parse, however, it is much more efficient to first create a `DateFormat` type, and then pass it instead of a raw format string.
+If there are many similarly formatted date strings to parse, however, it is much more efficient to first create a `DateFormat` object, and then pass it instead of a raw format string.
 Then, our previous example becomes:
 
-```jl
-s = """
-    format = DateFormat("yyyymmdd")
-    Date("19870913", format)
-    """
-sco(s)
+```julia
+format = DateFormat("yyyymmdd")
+Date("19870913", format)
 ```
 
 Alternatively, without loss of performance, you can use the string literal prefix `dateformat"..."`:
 
-```jl
-sco("""Date("19870913", dateformat"yyyymmdd")""")
+```julia
+Date("19870913", dateformat"yyyymmdd")
 ```
 
 #### Extracting Date Information {#sec:dates_information}
@@ -2032,150 +1798,145 @@ sco("""Date("19870913", dateformat"yyyymmdd")""")
 It is easy to **extract desired information from `Date` and `DateTime` objects**.
 First, let's create an instance of a very special date:
 
-```jl
-sco("""my_birthday = Date("1987-09-13")""")
+```julia
+my_birthday = Date("1987-09-13")
 ```
 
 We can extract anything we want from `my_birthday`:
 
-```jl
-scob("year(my_birthday)")
+```julia (output=text)
+year(my_birthday)
 ```
 
-```jl
-scob("month(my_birthday)")
+```julia (output=text)
+month(my_birthday)
 ```
 
-```jl
-scob("day(my_birthday)")
+```julia (output=text)
+day(my_birthday)
 ```
 
 Julia's `Dates` module also has **compound functions that return a tuple of values**:
 
-```jl
-sco("yearmonth(my_birthday)")
+```julia
+yearmonth(my_birthday)
 ```
 
-```jl
-sco("monthday(my_birthday)")
+```julia
+monthday(my_birthday)
 ```
 
-```jl
-sco("yearmonthday(my_birthday)")
+```julia
+yearmonthday(my_birthday)
 ```
 
 We can also see the day of the week and other handy stuff:
 
-```jl
-scob("dayofweek(my_birthday)")
+```julia (output=text)
+dayofweek(my_birthday)
 ```
 
-```jl
-scob("dayname(my_birthday)")
+```julia (output=text)
+dayname(my_birthday)
 ```
 
-```jl
-scob("dayofweekofmonth(my_birthday)")
+```julia (output=text)
+dayofweekofmonth(my_birthday)
 ```
 
 Yep, Jose was born on the second Sunday of September.
 
 > **_NOTE:_**
-> Here's a handy tip to just recover weekdays from `Dates` instances.
+> Here's a handy tip to keep only the weekdays from `Dates` instances.
 > Just use a `filter` on `dayofweek(your_date) <= 5`.
-> For business day you can checkout the [`BusinessDays.jl`](https://github.com/JuliaFinance/BusinessDays.jl) package.
+> For business days you can check out the [`BusinessDays.jl`](https://github.com/JuliaFinance/BusinessDays.jl) package.
 
 #### Date Operations {#sec:dates_operations}
 
-We can perform **operations** in `Dates` instances.
+We can perform **operations** on `Dates` instances.
 For example, we can add days to a `Date` or `DateTime` instance.
 Notice that Julia's `Dates` will automatically perform the adjustments necessary for leap years, and for months with 30 or 31 days (this is known as _calendrical_ arithmetic).
 
-```jl
-sco("my_birthday + Day(90)")
+```julia
+my_birthday + Day(90)
 ```
 
 We can add as many as we like:
 
-```jl
-sco("my_birthday + Day(90) + Month(2) + Year(1)")
+```julia
+my_birthday + Day(90) + Month(2) + Year(1)
 ```
 
 In case you're ever wondering: "What can I do with dates again? What is available?", then you can use `methodswith` to check it out.
 We show only the first 20 results here:
 
-```jl
-s = "first(methodswith(Date), 20)"
-sco(s; process=catch_show)
+```julia (output=text)
+first(methodswith(Date), 20)
 ```
 
-From this, we can conclude that we can also use the plus `+` and minus `-` operator.
+From this, we can conclude that we can also use the plus `+` and minus `-` operators.
 Let's see how old Jose is, in days:
 
-```jl
-sco("today() - my_birthday")
+```julia
+today() - my_birthday
 ```
 
-The **default duration** of `Date` types is a `Day` instance.
-For the `DateTime`, the default duration is `Millisecond` instance:
+Subtracting two `Date`s gives a `Day` instance.
+For `DateTime`s, it gives a `Millisecond` instance:
 
-```jl
-sco("DateTime(today()) - DateTime(my_birthday)")
+```julia
+DateTime(today()) - DateTime(my_birthday)
 ```
 
 #### Date Intervals {#sec:dates_intervals}
 
-One nice thing about `Dates` module is that we can also easily construct **date and time intervals**.
-Julia is clever enough to not have to define the whole interval types and operations that we covered in @sec:ranges.
-It just extends the functions and operations defined for range to `Date`'s types.
-This is known as multiple dispatch and we already covered this in _Why Julia?_ (@sec:why_julia).
+One nice thing about the `Dates` module is that we can also easily construct **date and time intervals**.
+`Dates` does not need its own interval types for this: it reuses the ranges that we covered in @sec:ranges and extends their functions and operations to its own types.
+This is known as multiple dispatch and we already covered this in _Why Julia?_ (@sec:multiple_dispatch).
 
 For example, suppose that you want to create a `Day` interval.
-This is easy done with the colon `:` operator:
+This is easily done with the colon `:` operator:
 
-```jl
-sco("""Date("2021-01-01"):Day(1):Date("2021-01-07")""")
+```julia
+Date("2021-01-01"):Day(1):Date("2021-01-07")
 ```
 
-There is nothing special in using `Day(1)` as the interval, we can **use whatever `Period` type** as interval.
-For example, using 3 days as the interval:
+There is nothing special about using `Day(1)` as the step; we can **use whatever `Period` type** as the step.
+For example, using 3 days as the step:
 
-```jl
-sco("""Date("2021-01-01"):Day(3):Date("2021-01-07")""")
+```julia
+Date("2021-01-01"):Day(3):Date("2021-01-07")
 ```
 
 Or even months:
 
-```jl
-sco("""Date("2021-01-01"):Month(1):Date("2021-03-01")""")
+```julia
+Date("2021-01-01"):Month(1):Date("2021-03-01")
 ```
 
-Note that the **type of this interval is a `StepRange` with the `Date` and concrete `Period` type** we used as interval inside the colon `:` operator:
+Note that the **type of this interval is a `StepRange` with the `Date` and concrete `Period` type** we used as the step inside the colon `:` operator:
 
-```jl
-s = """
-    date_interval = Date("2021-01-01"):Month(1):Date("2021-03-01")
-    typeof(date_interval)
-    """
-sco(s)
+```julia
+date_interval = Date("2021-01-01"):Month(1):Date("2021-03-01")
+typeof(date_interval)
 ```
 
 We can convert this to a **vector** with the `collect` function:
 
-```jl
-sco("collected_date_interval = collect(date_interval)")
+```julia
+collected_date_interval = collect(date_interval)
 ```
 
 And have all the **array functionalities available**, like, for example, indexing:
 
-```jl
-sco("collected_date_interval[end]")
+```julia
+collected_date_interval[end]
 ```
 
 We can also **broadcast date operations** to our vector of `Date`s:
 
-```jl
-sco("collected_date_interval .+ Day(10)")
+```julia
+collected_date_interval .+ Day(10)
 ```
 
 Similarly, these examples work for `DateTime` types too.
@@ -2185,7 +1946,7 @@ Similarly, these examples work for `DateTime` types too.
 Another important module in Julia's standard library is the `Random` module.
 This module deals with **random number generation**.
 `Random` is a rich library and, if you're interested, you should consult [Julia's `Random` documentation](https://docs.julialang.org/en/v1/stdlib/Random/).
-We will cover _only_ three functions: `rand`, `randn` and `seed!`.
+We will cover _only_ three functions, `rand`, `randn` and `seed!`, and one random number generator, `Xoshiro`.
 
 To begin, we first load the `Random` module.
 Since we know exactly what we want to load, we can just as well do that explicitly:
@@ -2201,118 +1962,113 @@ We have **two main functions that generate random numbers**:
 
 #### `rand` {#sec:random_rand}
 
-By default, if you call `rand` without arguments it will return a `Float64` in the interval $[0, 1)$, which means between 0 inclusive to 1 exclusive:
+By default, if you call `rand` without arguments it will return a `Float64` in the interval $[0, 1)$, which means from 0 (inclusive) to 1 (exclusive):
 
-```jl
-scob("rand()")
+```julia (output=text)
+rand()
 ```
 
 You can modify `rand` arguments in several ways.
 For example, suppose you want more than 1 random number:
 
-```jl
-sco("rand(3)")
+```julia
+rand(3)
 ```
 
-Or, you want a different interval:
+Or, you want to pick a number from a range:
 
-```jl
-scob("rand(1.0:10.0)")
+```julia (output=text)
+rand(1.0:10.0)
 ```
 
-You can also specify a different step size inside the interval and a different type.
+You can also specify a different step size inside the range and a different type.
 Here we are using numbers without the dot `.` so Julia will interpret them as `Int64` and not as `Float64`:
 
-```jl
-scob("rand(2:2:20)")
+```julia (output=text)
+rand(2:2:20)
 ```
 
 You can also mix and match arguments:
 
-```jl
-sco("rand(2:2:20, 3)")
+```julia
+rand(2:2:20, 3)
 ```
 
 It also supports a collection of elements as a tuple:
 
-```jl
-scob("""rand((42, "Julia", 3.14))""")
+```julia (output=text)
+rand((42, "Julia", 3.14))
 ```
 
 And also arrays:
 
-```jl
-scob("rand([1, 2, 3])")
+```julia (output=text)
+rand([1, 2, 3])
 ```
 
 `Dict`s:
 
-```jl
-sco("rand(Dict(:one => 1, :two => 2))")
+```julia
+rand(Dict(:one => 1, :two => 2))
 ```
 
-For all the `rand` arguments options, you can specify the desired random number dimensions in a tuple.
+For all these `rand` options, you can specify the desired random number dimensions in a tuple.
 If you do this, the returned type will be an array.
-For example, here's a 2x2 matrix of `Float64` numbers between 1.0 and 3.0:
+For example, here's a 2x2 matrix of `Float64` numbers drawn from 1.0, 2.0 and 3.0:
 
-```jl
-sco("rand(1.0:3.0, (2, 2))")
+```julia
+rand(1.0:3.0, (2, 2))
 ```
 
 #### `randn` {#sec:random_randn}
 
-`randn` follows the same general principle from `rand` but now it only returns numbers generated from the **standard normal distribution**.
+`randn` follows the same general principle as `rand` but now it only returns numbers generated from the **standard normal distribution**.
 The standard normal distribution is the normal distribution with mean 0 and standard deviation 1.
-The default type is `Float64` and it only allows for subtypes of `AbstractFloat` or `Complex`:
+The default type is `Float64` and it only allows for subtypes of `AbstractFloat`, or `Complex` numbers made of them:
 
-```jl
-scob("randn()")
+```julia (output=text)
+randn()
 ```
 
-We can only specify the size:
+We can also specify the size:
 
-```jl
-sco("randn((2, 2))")
+```julia
+randn((2, 2))
 ```
 
 #### `seed!` {#sec:random_seed}
 
 To finish off the `Random` overview, let's talk about **reproducibility**.
-Often, we want to make something **replicable**.
-Meaning that, we want the random number generator to generate the **same random sequence of numbers**.
+Often, we want to make something **replicable**, meaning that we want the random number generator to generate the **same random sequence of numbers**.
 We can do so with the `seed!` function:
 
-```jl
-s = """
-    # comment to distinguish this block from the next # hide
-    seed!(123)
-    rand(3)
-    """
-sco(s)
+```julia
+# comment to distinguish this block from the next # hide
+seed!(123)
+rand(3)
 ```
 
-```jl
-s = """
-    seed!(123)
-    rand(3)
-    """
-sco(s)
+```julia
+seed!(123)
+rand(3)
 ```
 
-In some cases, calling `seed!` at the beginning of your script is not good enough.
-To avoid `rand` or `randn` to depend on a global variable, we can instead define an instance of a `seed!` and pass it as a first argument of **either `rand` or `randn`**.
+In some cases, calling `seed!` at the beginning of your script is not good enough, because `seed!` sets the global random number generator, which every call to `rand` or `randn` shares.
+To keep `rand` and `randn` from depending on a global variable, we can instead create our own random number generator from a seed and pass it as the first argument of **either `rand` or `randn`**:
 
-```jl
-sco("my_seed = seed!(123)")
+```julia (output=false)
+using Random: Xoshiro
+my_rng = Xoshiro(123)
 ```
 
-```jl
-# some comment to distinguish this block from the next # hide
-sco("rand(my_seed, 3)")
+```julia
+rand(my_rng, 3)
 ```
 
-```jl
-sco("rand(my_seed, 3)")
+Another generator made from the same seed gives the same numbers:
+
+```julia
+rand(Xoshiro(123), 3)
 ```
 
 > **_NOTE:_**
@@ -2326,9 +2082,9 @@ It will be really brief because we will only be covering a single function named
 
 Suppose you want to **download a file from the internet to your local storage**.
 You can accomplish this with the `download` function.
-The first and only required argument is the file's url.
+The first and only required argument is the file's URL.
 You can also specify as a second argument the desired output path for the downloaded file (don't forget the filesystem best practices!).
-If you don't specify a second argument, Julia will, by default, create a temporary file with the `tempfile` function.
+If you don't specify a second argument, Julia will, by default, save the file in a new temporary directory, under the name it has in the URL.
 
 Let's load the `Downloads` module:
 
@@ -2337,25 +2093,19 @@ using Downloads
 ```
 
 For example, let's download our [`JuliaDataScience` GitHub repository](https://github.com/JuliaDataScience/JuliaDataScience) `Project.toml` file.
-Note that `download` function is not exported by `Downloads` module, so we have to use the `Module.function` syntax.
+Note that `Base` also has a `download` function, so we write `Downloads.download` to say which one we mean.
 By default, it returns a string that holds the file path for the downloaded file:
 
-```jl
-s = """
-    url = "https://raw.githubusercontent.com/JuliaDataScience/JuliaDataScience/main/Project.toml"
+```julia (output=text)
+url = "https://raw.githubusercontent.com/JuliaDataScience/JuliaDataScience/main/Project.toml"
 
-    my_file = Downloads.download(url) # tempfile() being created
-    """
-scob(s)
+my_file = Downloads.download(url) # saved in a temporary directory
 ```
 
 With `readlines`, we can look at the first 4 lines of our downloaded file:
 
-```jl
-s = """
-    readlines(my_file)[1:4]
-    """
-sco(s; process=catch_show)
+```julia (output=text)
+readlines(my_file)[1:4]
 ```
 
 > **_NOTE:_**
@@ -2364,21 +2114,19 @@ sco(s; process=catch_show)
 ### Project Management {#sec:project_management}
 
 One last thing from Julia's standard library for us to cover is the **`Pkg` module**.
-As described in @sec:programmers,
-Julia offers a **built-in package manager**,
-with dependencies and version control tightly controlled, manageable, and replicable.
+As described in @sec:programmers, Julia offers a **built-in package manager**, with dependencies and version control tightly controlled, manageable, and replicable.
 
-Unlike traditional package managers,
-which install and manage a single global set of packages,
-Julia's package manager is designed around "environments":
-independent sets of packages that can be local to an individual project or shared between projects.
-Each project maintains its own independent set of package versions.
+Many package managers install one set of packages that every project on your computer shares.
+Julia's package manager works with **environments** instead.
+An environment is a set of packages, each at a specific version, and every project can have its own environment, so updating a package for one project leaves the other projects alone.
+Several projects can also share an environment.
+The [`Pkg.jl` documentation](https://pkgdocs.julialang.org/v1/) describes this design in more detail.
 
 #### `Project.toml` and `Manifest.toml` {#sec:project_management_toml}
 
 Inside every project environment there is a simple setup involving [`.toml`](https://toml.io) files in a folder.
 The folder, in this context, can be perceived as a "project" folder.
-The project environment is derived on two `.toml` files:
+The project environment is described by two `.toml` files:
 
 - **`Project.toml`**: _higher_-level description of the project environment with the top-level package list.
 - **`Manifest.toml`**: _lower_-level description of the project environment with the full dependencies list and their versions.
@@ -2395,14 +2143,14 @@ julia>]
 Then it becomes the **`Pkg` REPL mode**:
 
 ```julia-repl
-(@v1.8) pkg>
+(@v1.13) pkg>
 ```
 
-Here we can see that the REPL prompts changes from `julia>` to `pkg>`.
+Here we can see that the REPL prompt changes from `julia>` to `pkg>`.
 There's also additional information inside the parentheses regarding which project environment is currently active,
-`(@v1.8)`.
-The `v1.8` project environment is the default environment for your currently Julia installation
-(which in our case is Julia version `1.8.X`).
+`(@v1.13)`.
+The `v1.13` project environment is the default environment for your current Julia installation
+(which in our case is Julia version `1.13.X`).
 
 > **_NOTE:_**
 > You can see a list of available commands in the `Pkg` REPL mode with the **`help` command**.
@@ -2412,66 +2160,67 @@ Anything that we perform in this default environment will impact any fresh Julia
 Hence, we need to create a new environment by using the **`activate` command**:
 
 ```julia-repl
-(@v1.8) pkg> activate .
-  Activating project at `~/user/folder`
+(@v1.13) pkg> activate .
+  Activating new project at `~/user/folder`
 
 (folder) pkg>
 ```
 
-This activates a project environment in the directory that your Julia REPL is running.
-In my case this is located at `~/user/folder`.
+This activates a project environment in the directory in which your Julia REPL is running.
+In our case this is located at `~/user/folder`.
 Now we can start adding packages to our project environment with the **`add` command** in the `Pkg` REPL mode:
 
 ```julia-repl
 (folder) pkg> add DataFrames
-    Updating registry at `~/.julia/registries/General.toml`
    Resolving package versions...
     Updating `~/user/folder/Project.toml`
-  [a93c6f00] + DataFrames v1.4.3
+  [a93c6f00] + DataFrames v1.8.3
     Updating `~/user/folder/Manifest.toml`
-  [34da2185] + Compat v4.4.0
-  [a8cc5b0e] + Crayons v4.1.1
-  [9a962f9c] + DataAPI v1.13.0
-  [a93c6f00] + DataFrames v1.4.3
-  [864edb3b] + DataStructures v0.18.13
+  [34da2185] + Compat v4.18.1
+  [a8cc5b0e] + Crayons v4.2.0
+  [9a962f9c] + DataAPI v1.16.0
+  [a93c6f00] + DataFrames v1.8.3
+  [864edb3b] + DataStructures v0.19.7
   [e2d170a0] + DataValueInterfaces v1.0.0
-  [59287772] + Formatting v0.4.2
-  [41ab1584] + InvertedIndices v1.1.0
+  [842dd82b] + InlineStrings v2.0.1
+  [41ab1584] + InvertedIndices v1.3.1
   [82899510] + IteratorInterfaceExtensions v1.0.0
-  [b964fa9f] + LaTeXStrings v1.3.0
-  [e1d29d7a] + Missings v1.0.2
-  [bac558e1] + OrderedCollections v1.4.1
-  [2dfb63ee] + PooledArrays v1.4.2
-  [08abe8d2] + PrettyTables v2.2.1
+  [b964fa9f] + LaTeXStrings v1.4.1
+  [e1d29d7a] + Missings v1.2.1
+  [bac558e1] + OrderedCollections v2.0.3
+  [2dfb63ee] + PooledArrays v1.4.3
+  [aea7be01] + PrecompileTools v1.4.0
+  [21216c6a] + Preferences v1.6.1
+  [08abe8d2] + PrettyTables v3.5.1
   [189a3867] + Reexport v1.2.2
-  [66db9d55] + SnoopPrecompile v1.0.1
-  [a2af1166] + SortingAlgorithms v1.1.0
-  [892a3eda] + StringManipulation v0.3.0
+  [91c51154] + SentinelArrays v1.4.11
+  [a2af1166] + SortingAlgorithms v1.2.3
+  [10745b16] + Statistics v1.11.5
+  [892a3eda] + StringManipulation v0.6.1
   [3783bdb8] + TableTraits v1.0.1
-  [bd369af6] + Tables v1.10.0
-  [56f22d72] + Artifacts
-  [2a0f44e3] + Base64
-  [ade2ca70] + Dates
-  [9fa8497b] + Future
-  [b77e0a4c] + InteractiveUtils
-  [8f399da3] + Libdl
-  [37e2e46d] + LinearAlgebra
-  [56ddb016] + Logging
-  [d6f4376e] + Markdown
-  [de0858da] + Printf
-  [3fa0cd96] + REPL
-  [9a3f8284] + Random
-  [ea8e919c] + SHA v0.7.0
-  [9e88b42a] + Serialization
-  [6462fe0b] + Sockets
-  [2f01184e] + SparseArrays
-  [10745b16] + Statistics
-  [8dfed614] + Test
-  [cf7118a7] + UUIDs
-  [4ec0a83e] + Unicode
-  [e66e0078] + CompilerSupportLibraries_jll v0.5.2+0
-  [4536629a] + OpenBLAS_jll v0.3.20+0
-  [8e850b90] + libblastrampoline_jll v5.1.1+0
+  [bd369af6] + Tables v1.14.0
+  [56f22d72] + Artifacts v1.11.0
+  [2a0f44e3] + Base64 v1.11.0
+  [ade2ca70] + Dates v1.11.0
+  [7b1f6079] + FileWatching v1.11.0
+  [9fa8497b] + Future v1.11.0
+  [b77e0a4c] + InteractiveUtils v1.11.0
+  [ac6e5ff7] + JuliaSyntaxHighlighting v1.12.0
+  [8f399da3] + Libdl v1.11.0
+  [37e2e46d] + LinearAlgebra v1.13.0
+  [d6f4376e] + Markdown v1.11.0
+  [de0858da] + Printf v1.11.0
+  [3fa0cd96] + REPL v1.11.0
+  [9a3f8284] + Random v1.11.0
+  [ea8e919c] + SHA v1.0.0
+  [6462fe0b] + Sockets v1.11.0
+  [f489334b] + StyledStrings v1.11.0
+  [fa267f1f] + TOML v1.0.3
+  [cf7118a7] + UUIDs v1.11.0
+  [4ec0a83e] + Unicode v1.11.0
+  [e66e0078] + CompilerSupportLibraries_jll v1.5.5+2
+  [4536629a] + OpenBLAS_jll v0.3.30+1
+  [8e850b90] + libblastrampoline_jll v5.15.0+0
 ```
 
 From the `add` output, we can see that Julia automatically creates _both_ the `Project.toml` and `Manifest.toml` files.
@@ -2485,7 +2234,7 @@ DataFrames = "a93c6f00-e57d-5684-b7b6-d8193f3e46c0"
 
 This is a `.toml` file where:
 
-- `[deps]`: a TOML table (also know as _hash tables_ or _dictionaries_)
+- `[deps]`: a TOML table (also known as a _hash table_ or _dictionary_)
 - `DataFrames`: a key in the TOML `deps` table; this is the name of the package
 - `"a93c6f00-e57d-5684-b7b6-d8193f3e46c0"`: the value for the `DataFrames` key; this is the [universally unique identifier (UUID)](https://en.wikipedia.org/wiki/Universally_unique_identifier) of the package.
 
@@ -2495,42 +2244,48 @@ Here we will truncate the output since it is a big machine-generated file:
 ```toml
 # This file is machine-generated - editing it directly is not advised
 
-julia_version = "1.8.3"
-manifest_format = "2.0"
-project_hash = "376d427149ea94494cc22001edd58d53c9b2bee1"
+julia_version = "1.13.5"
+manifest_format = "2.1"
+project_hash = "cfe2c7d3b368778ecb374d01c98235be4d00537c"
 
 [[deps.Artifacts]]
 uuid = "56f22d72-fd6d-98f1-02f0-08ddc0907c33"
+version = "1.11.0"
 
 ...
 
 [[deps.DataFrames]]
-deps = ["Compat", "DataAPI", "Future", "InvertedIndices", "IteratorInterfaceExtensions", "LinearAlgebra", "Markdown", "Missings", "PooledArrays", "PrettyTables", "Printf", "REPL", "Random", "Reexport", "SnoopPrecompile", "SortingAlgorithms", "Statistics", "TableTraits", "Tables", "Unicode"]
-git-tree-sha1 = "0f44494fe4271cc966ac4fea524111bef63ba86c"
+deps = ["Compat", "DataAPI", "DataStructures", "Future", "InlineStrings", "InvertedIndices", "IteratorInterfaceExtensions", "LinearAlgebra", "Markdown", "Missings", "PooledArrays", "PrecompileTools", "PrettyTables", "Printf", "Random", "Reexport", "SentinelArrays", "SortingAlgorithms", "Statistics", "TableTraits", "Tables", "Unicode"]
+git-tree-sha1 = "fd798b61b03b15dda0715aac807885397e6ded88"
+registries = "General"
 uuid = "a93c6f00-e57d-5684-b7b6-d8193f3e46c0"
-version = "1.4.3"
+version = "1.8.3"
 
 ...
 
 [[deps.libblastrampoline_jll]]
-deps = ["Artifacts", "Libdl", "OpenBLAS_jll"]
+deps = ["Artifacts", "Libdl"]
 uuid = "8e850b90-86db-534c-a0d3-1478176c7d93"
-version = "5.1.1+0"
+version = "5.15.0+0"
+
+[registries.General]
+url = "https://github.com/JuliaRegistries/General.git"
+uuid = "23338594-aafe-5451-b93e-139f81909106"
 ```
 
-The three dots above (`...`) represents truncated output.
-First, the `Manifest.toml` presents us a comment saying that it is machine-generated and discouragin editing it directly.
+The three dots above (`...`) represent truncated output.
+First, the `Manifest.toml` presents us with a comment saying that it is machine-generated and discouraging editing it directly.
 Then, there are entries for the Julia version (`julia_version`), `Manifest.toml` format version (`manifest_format`),
 and project environment hash (`project_hash`).
-Finally, it proceeds with a TOML array of tables which are the double brackets entries (`[[...]]`).
-These entries stands for the dependencies of all packages necessary to create the environment described in the `Project.toml`.
-Therefore all of the `DataFrames.jl`'s dependencies and its dependencies' dependencies (and so on...) are listed here with their name, UUID, and version.
+Next, it proceeds with a TOML array of tables which are the double brackets entries (`[[...]]`).
+These entries stand for the dependencies of all packages necessary to create the environment described in the `Project.toml`.
+Therefore, all of `DataFrames.jl`'s dependencies and its dependencies' dependencies (and so on...) are listed here with their name, UUID, and version.
+Finally, the `[registries.General]` table at the end says which package registry the packages came from.
 
 > **_NOTE:_**
-> Julia's standard library module do not have a `version` key in the `Manifest.toml`
-> because they are already specified by the Julia version (`julia_version`).
-> This is the case for the `Artifacts` entry in the truncated `Manifest.toml` output above,
-> since it is a module in Julia's standard library.
+> Julia's standard library modules, such as the `Artifacts` entry in the truncated `Manifest.toml` output above,
+> have no `git-tree-sha1` key, because their code comes with your Julia installation.
+> The few standard libraries that can be upgraded separately, such as `Statistics`, do have one.
 
 We can keep adding as many packages as we like with the `add` command.
 To remove a package you can use the **`rm` command** in the `Pkg` REPL mode:
@@ -2538,58 +2293,60 @@ To remove a package you can use the **`rm` command** in the `Pkg` REPL mode:
 ```julia-repl
 (folder) pkg> rm DataFrames
     Updating `~/user/folder/Project.toml`
-  [a93c6f00] - DataFrames v1.4.3
+  [a93c6f00] - DataFrames v1.8.3
     Updating `~/user/folder/Manifest.toml`
-  [34da2185] - Compat v4.4.0
-  [a8cc5b0e] - Crayons v4.1.1
-  [9a962f9c] - DataAPI v1.13.0
-  [a93c6f00] - DataFrames v1.4.3
-  [864edb3b] - DataStructures v0.18.13
+  [34da2185] - Compat v4.18.1
+  [a8cc5b0e] - Crayons v4.2.0
+  [9a962f9c] - DataAPI v1.16.0
+  [a93c6f00] - DataFrames v1.8.3
+  [864edb3b] - DataStructures v0.19.7
   [e2d170a0] - DataValueInterfaces v1.0.0
-  [59287772] - Formatting v0.4.2
-  [41ab1584] - InvertedIndices v1.1.0
+  [842dd82b] - InlineStrings v2.0.1
+  [41ab1584] - InvertedIndices v1.3.1
   [82899510] - IteratorInterfaceExtensions v1.0.0
-  [b964fa9f] - LaTeXStrings v1.3.0
-  [e1d29d7a] - Missings v1.0.2
-  [bac558e1] - OrderedCollections v1.4.1
-  [2dfb63ee] - PooledArrays v1.4.2
-  [08abe8d2] - PrettyTables v2.2.1
+  [b964fa9f] - LaTeXStrings v1.4.1
+  [e1d29d7a] - Missings v1.2.1
+  [bac558e1] - OrderedCollections v2.0.3
+  [2dfb63ee] - PooledArrays v1.4.3
+  [aea7be01] - PrecompileTools v1.4.0
+  [21216c6a] - Preferences v1.6.1
+  [08abe8d2] - PrettyTables v3.5.1
   [189a3867] - Reexport v1.2.2
-  [66db9d55] - SnoopPrecompile v1.0.1
-  [a2af1166] - SortingAlgorithms v1.1.0
-  [892a3eda] - StringManipulation v0.3.0
+  [91c51154] - SentinelArrays v1.4.11
+  [a2af1166] - SortingAlgorithms v1.2.3
+  [10745b16] - Statistics v1.11.5
+  [892a3eda] - StringManipulation v0.6.1
   [3783bdb8] - TableTraits v1.0.1
-  [bd369af6] - Tables v1.10.0
-  [56f22d72] - Artifacts
-  [2a0f44e3] - Base64
-  [ade2ca70] - Dates
-  [9fa8497b] - Future
-  [b77e0a4c] - InteractiveUtils
-  [8f399da3] - Libdl
-  [37e2e46d] - LinearAlgebra
-  [56ddb016] - Logging
-  [d6f4376e] - Markdown
-  [de0858da] - Printf
-  [3fa0cd96] - REPL
-  [9a3f8284] - Random
-  [ea8e919c] - SHA v0.7.0
-  [9e88b42a] - Serialization
-  [6462fe0b] - Sockets
-  [2f01184e] - SparseArrays
-  [10745b16] - Statistics
-  [8dfed614] - Test
-  [cf7118a7] - UUIDs
-  [4ec0a83e] - Unicode
-  [e66e0078] - CompilerSupportLibraries_jll v0.5.2+0
-  [4536629a] - OpenBLAS_jll v0.3.20+0
-  [8e850b90] - libblastrampoline_jll v5.1.1+0
+  [bd369af6] - Tables v1.14.0
+  [56f22d72] - Artifacts v1.11.0
+  [2a0f44e3] - Base64 v1.11.0
+  [ade2ca70] - Dates v1.11.0
+  [7b1f6079] - FileWatching v1.11.0
+  [9fa8497b] - Future v1.11.0
+  [b77e0a4c] - InteractiveUtils v1.11.0
+  [ac6e5ff7] - JuliaSyntaxHighlighting v1.12.0
+  [8f399da3] - Libdl v1.11.0
+  [37e2e46d] - LinearAlgebra v1.13.0
+  [d6f4376e] - Markdown v1.11.0
+  [de0858da] - Printf v1.11.0
+  [3fa0cd96] - REPL v1.11.0
+  [9a3f8284] - Random v1.11.0
+  [ea8e919c] - SHA v1.0.0
+  [6462fe0b] - Sockets v1.11.0
+  [f489334b] - StyledStrings v1.11.0
+  [fa267f1f] - TOML v1.0.3
+  [cf7118a7] - UUIDs v1.11.0
+  [4ec0a83e] - Unicode v1.11.0
+  [e66e0078] - CompilerSupportLibraries_jll v1.5.5+2
+  [4536629a] - OpenBLAS_jll v0.3.30+1
+  [8e850b90] - libblastrampoline_jll v5.15.0+0
 ```
 
 > **_NOTE:_**
 > Julia's `Pkg` REPL mode supports autocompletion with `<TAB>`.
 > You can, for example, in the above command start typing `rm DataF<TAB>` and it will autocomplete to `rm DataFrames`.
 
-We can see that `rm DataFrames` undoes `add DataFrame` by removing entries in _both_ `Project.toml` and `Manifest.toml`.
+We can see that `rm DataFrames` undoes `add DataFrames` by removing entries in _both_ `Project.toml` and `Manifest.toml`.
 
 #### Sharing Project Environments {#sec:project_management_sharing}
 
@@ -2603,12 +2360,12 @@ How would you proceed to **instantiate a Julia project environment**?
 
 It is a simple process:
 
-1. Put the `Project.toml` and a `Manifest.toml` files into a folder.
-1. Open a Julia REPL in that folder and activate it as a project environment with `]activate`.
+1. Put the `Project.toml` and `Manifest.toml` files into a folder.
+1. Open a Julia REPL in that folder and activate it as a project environment with `]activate .`.
 1. Instantiate the environment with the `]instantiate` command.
 
 That's it!
-Once the project environment finished downloading and instantiating the dependencies listed in the `Project.toml` and `Manifest.toml` files,
+Once Julia has finished downloading and installing the dependencies listed in the `Project.toml` and `Manifest.toml` files,
 you'll have an exact copy of the project environment sent to you.
 
 > **_NOTE:_**

@@ -1,7 +1,21 @@
-[projects]
+# The book: its title and its chapters in reading order.
+# This is the only place that lists the chapters; make.jl reads it.
 
-  [projects.default]
-  contents = [
+title = "Julia Data Science"
+subtitle = "Data science with Julia, from basics to visualization"
+repo = "https://github.com/JuliaDataScience/JuliaDataScience"
+license = """
+<a href="https://github.com/JuliaDataScience/JuliaDataScience">Source on GitHub</a> ·
+Jose Storopoli, Rik Huijzer and Lazaro Alonso ·
+<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>
+"""
+bibliography = "references.bib"
+# The chapter whose page lists the cited works.
+bibliography_chapter = "references"
+
+# File names in contents/ without ".md". The first one is the home page.
+chapters = [
+    "index",
     "preface",
     "why_julia",
     "julia_basics",
@@ -36,22 +50,9 @@
     "data_vis_aog_layouts",
     "data_vis_aog_stats",
     "data_vis_aog_custom",
+    "data_vis_aog_draw",
     "data_vis_aog_makie",
-    #"stats",
-    #"stats_distributions",
-    #"stats_vis",
     "appendix",
     "notation",
-    "references"
-  ]
-  port = 8006
-
-  # Extra directories to be copied.
-  extra_directories = [
-    "images"
-  ]
-
-  online_url = "https://juliadatascience.github.io"
-  online_url_prefix = "/JuliaDataScience"
-
-  output_filename = "juliadatascience"
+    "references",
+]

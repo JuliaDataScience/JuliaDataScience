@@ -1,9 +1,5 @@
-# LaTeX Stuff
-pandoc/references.bib linguist-generated
-*.tex linguist-generated
-
-# Site
-_build/* text
+# Bibliography
+contents/references.bib linguist-generated
 
 # Serialisation
 *.json  text
@@ -15,6 +11,3 @@ _build/* text
 
 # Data files
 *.csv   text
-
-# Devcontainer files
-.devcontainer/* linguist-generated

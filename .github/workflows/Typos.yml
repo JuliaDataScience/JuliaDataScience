@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   run:
     name: SpellCheck
@@ -13,6 +16,8 @@ jobs:
     steps:
     - name: Checkout Actions Repository
       uses: actions/checkout@v7
+      with:
+        persist-credentials: false
 
     - name: Check spelling
-      uses: crate-ci/typos@master
+      uses: crate-ci/typos@v1.53.0

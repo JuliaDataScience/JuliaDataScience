@@ -7,30 +7,37 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  docs:
+  format:
+    # Keep this name: branch protection on main requires a check called CheckFormatting.
     name: CheckFormatting
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      - shell: julia --project=format --color=yes {0}
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: "1.13"
+
+      - name: Install JuliaFormatter
         run: |
-          using Pkg
-          Pkg.instantiate()
+          julia --color=yes --project=format -e '
+            using Pkg
+            Pkg.instantiate()
+            Pkg.is_manifest_current(dirname(Base.active_project())) === true ||
+              error("format/Manifest.toml does not match format/Project.toml. Run Pkg.resolve() and commit the result.")'
 
-      - shell: julia --project=format --color=yes {0}
+      - name: Run the formatter
+        run: julia --color=yes --project=format format/format.jl
+
+      - name: Fail if the formatter changed any file
         run: |
-          using FormatJDS:
-              project_has_trailing_whitespace,
-              remove_trailing_whitespace
-
-          exitcode = project_has_trailing_whitespace() ? 1 : 0
-          println(exitcode == 1 ? "Trailing whitespace found" : "No trailing whitespace found")
-          if exitcode == 1
-              # Show where the trailing whitespace occurs.
-              remove_trailing_whitespace()
-              run(`git config --global color.diff true`)
-              run(`git diff`)
-          end
-          exit(exitcode)
+          if ! git diff --exit-code --color=always; then
+            echo "::error::Some files are not formatted. Run 'just format' and commit the result."
+            exit 1
+          fi

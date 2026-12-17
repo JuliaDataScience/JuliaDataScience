@@ -18,18 +18,18 @@ function mypeaks(; n=49)
     return (x, y, a .- b .- c)
 end
 
-arr = [(i, j, k) for i in FRONTX[1:end-1], j in FRONTY, k in FRONTZ[1:end-1]]
+arr = [(i, j, k) for i in FRONTX[1:(end-1)], j in FRONTY, k in FRONTZ[1:(end-1)]]
 positions = vec(arr)
 #posRandom = vec([(i,j , k) for i in rand(12:20,5),j in rand(1:10,5), k in rand(1:10,5)])
-arrTop = [(i, j, k) for i in FRONTY[1:end-1], j in FRONTY, k in FRONTZ[end]]
+arrTop = [(i, j, k) for i in FRONTY[1:(end-1)], j in FRONTY, k in FRONTZ[end]]
 posTops = vec(arrTop)
-arrSides = [(i, j, k) for i in FRONTZ[end], j in FRONTY, k in FRONTZ[1:end-1]]
+arrSides = [(i, j, k) for i in FRONTZ[end], j in FRONTY, k in FRONTZ[1:(end-1)]]
 posSides = vec(arrSides)
 
 
-vals = [randn() for ix in FRONTX[1:end-1], iy in FRONTY, iz in FRONTZ[1:end-1]]
-valsTop = [myrand(ix, iy, iz) for ix in FRONTY[1:end-1], iy in FRONTY, iz in FRONTZ[end]]
-valsSides = [myrand(ix, iy, iz) for ix in FRONTZ[end], iy in FRONTY, iz in FRONTZ[1:end-1]]
+vals = [randn() for ix in FRONTX[1:(end-1)], iy in FRONTY, iz in FRONTZ[1:(end-1)]]
+valsTop = [myrand(ix, iy, iz) for ix in FRONTY[1:(end-1)], iy in FRONTY, iz in FRONTZ[end]]
+valsSides = [myrand(ix, iy, iz) for ix in FRONTZ[end], iy in FRONTY, iz in FRONTZ[1:(end-1)]]
 colorTop = vec(valsTop[:, end])
 colorSides = vec(valsSides[end, :])
 
@@ -42,8 +42,6 @@ text_element(label::Makie.Label) = only(label.blockscene.plots)
 Return the Julia Data Science book front cover.
 """
 function front_cover()
-    # Probably it will be good to have two versions, one black and one white.
-    GLMakie.activate!()
     # font sizes
     pipisize = 16
     titlefontsize = 48
@@ -51,7 +49,7 @@ function front_cover()
     # Markers
     ms = 14
     with_theme(theme_black(); Axis=(; ygridcolor=:grey70, xgridcolor=:grey70,
-            xgridstyle=:dashdot, ygridstyle=:dashdot),
+        xgridstyle=:dashdot, ygridstyle=:dashdot),
         Axis3=(; xgridcolor=:grey70, ygridcolor=:grey70, zgridcolor=:grey70)) do
 
         width = 2016 ÷ 3

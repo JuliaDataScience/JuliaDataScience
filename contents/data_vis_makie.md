@@ -16,58 +16,59 @@ In our opinion, it is the prettiest and most powerful plotting package.
 > Therefore, this is where we'll focus all of our data visualization efforts.
 
 `Makie.jl` deals with arrays (@sec:array), such as vectors and matrices.
-This makes `Makie.jl` capable of dealing with any tabular data and especially `DataFrames` as we covered in @sec:dataframes.
-Moreover, it uses special point types, i.e. `Point2f` and `Point3f` which come in handy
-when defining vectors of points in 2d or 3d space.
+This means that `Makie.jl` can plot the columns of any table, such as a `DataFrame` (@sec:dataframes).
+Moreover, it uses special point types, such as `Point2f` and `Point3f`, which come in handy
+when defining vectors of points in 2D or 3D space.
 
-Like many plotting packages, the code is split into multiple packages.
-`Makie.jl` is the front end package that defines all plotting functions required to create plot objects.
-These objects store all the information about the plots, but still need to be converted into an image.
-To convert these plot objects into an image, you need one of the Makie backends.
-By default, `Makie.jl` is reexported by every backend, so you only need to install and load the backend that you want to use.
+Like many plotting libraries, `Makie.jl` is split into several packages.
+`Makie.jl` itself defines the plotting functions and builds plot objects.
+A plot object holds everything about a plot, but it is not an image yet.
+Turning it into an image is the job of a backend, and every backend reexports `Makie.jl`, so you only need to install and load the backend that you want to use.
+`Makie.jl` has four of them:
 
-There are four main backends which concretely implement all abstract rendering capabilities defined in Makie.
-These are
+- `CairoMakie.jl` draws static images, such as PNG, SVG and PDF files. Use it for publication-quality vector graphics, mostly in 2D.
+- `GLMakie.jl` uses your graphics card through OpenGL to draw interactive 2D and 3D plots in a window of its own.
+- `WGLMakie.jl` draws interactive 2D and 3D plots in a web browser with WebGL.
+- `RPRMakie.jl` is an experimental ray tracing backend built on AMD's [RadeonProRender](https://radeon-pro.github.io/RadeonProRenderDocs/en/index.html). According to `Makie.jl`'s documentation, it only works on Windows and Linux.
 
-- `CairoMakie.jl` for non-interactive 2D publication-quality vector graphics,
-- `GLMakie.jl` for interactive 2D and 3D plotting in standalone `GLFW.jl` windows (also GPU-powered), and
-- `WGLMakie.jl`, a WebGL-based interactive 2D and 3D plotting that runs within browsers.
-- `RPRMakie.jl`, an experimental ray tracing backend using AMDs
-[RadeonProRender](https://radeon-pro.github.io/RadeonProRenderDocs/en/index.html).
-At the time of writing this book this only works on Windows and Linux.
+[`Makie.jl`'s documentation on backends](https://docs.makie.org/stable/explanations/backends/backends.html) describes each of them in more detail.
 
-[See Makie's documentation for more](https://docs.makie.org/stable/documentation/backends/index.html).
+Most figures in this book are static images drawn by `CairoMakie.jl`.
+The 3D figures in @sec:glmakie that you can turn with the mouse are drawn in your browser by `WGLMakie.jl`.
+On your own computer, the same code works with any backend, and with `GLMakie.jl` every figure opens in an interactive window.
 
-In this book we will only show examples for `CairoMakie.jl` and `GLMakie.jl`.
-
-You can activate any backend by using the appropriate package and calling his corresponding `activate!` function.
+To switch backends, load the backend's package and call its `activate!` function.
 For example:
 
-```
+```julia (eval=false)
 using GLMakie
 GLMakie.activate!()
 ```
 
-Now, we will start with some basic plots and later one some more advanced publication-quality plots.
+Now, we will start with some basic plots and later on some more advanced publication-quality plots.
 But, before going into plotting it is important to know how to save our plots.
 The easiest option to `save` a figure `fig` is to type `save("filename.png", fig)`.
 Other formats are also available for `CairoMakie.jl`, such as `svg` and `pdf`.
 The size of the output image can easily be adjusted by passing extra arguments.
 For example, for vector formats you specify `pt_per_unit`:
 
-```
+```julia (eval=false)
 save("filename.pdf", fig; pt_per_unit=2)
 ```
 
 or
 
-```
+```julia (eval=false)
 save("filename.pdf", fig; pt_per_unit=0.5)
 ```
 
-For `png`'s you specify `px_per_unit`.
-See [Exporting a Figure with physical dimensions](https://docs.makie.org/stable/explanations/figure/#figure_size_and_units) for details.
+For a PNG you specify `px_per_unit`.
+`Makie.jl` measures the size of a figure in units that become pixels on a screen.
+By default, `CairoMakie.jl` saves a PNG with 2 pixels per unit, and a PDF or SVG with 0.75 points per unit.
+See [Figure size and resolution](https://docs.makie.org/stable/explanations/figure.html#Figure-size-and-resolution) in `Makie.jl`'s documentation for details.
 
 Another important issue is to actually visualize your output plot.
-Note that for `CairoMakie.jl` the Julia REPL is not able to show plots, so you will need an IDE (Integrated Development Environment) such as VSCode, Jupyter or Pluto that supports `png` or `svg` as output.
+Where the plot shows up depends on where you run Julia.
+In an IDE (Integrated Development Environment) such as VS Code, or in a notebook such as Jupyter or `Pluto.jl`, plots appear next to your code.
+In a terminal REPL, `CairoMakie.jl` saves the plot as a PNG and opens it in your system's image viewer.
 On the other hand, `GLMakie.jl` can open interactive windows, or alternatively display bitmaps inline if `Makie.inline!(true)` is called.

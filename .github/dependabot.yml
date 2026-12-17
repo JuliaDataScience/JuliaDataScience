@@ -4,3 +4,19 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+
+  # Dependabot widens the [compat] entries in Project.toml when a new release
+  # falls outside them and re-resolves the committed Manifest.toml, so updates
+  # within the existing compat bounds arrive as Manifest-only pull requests.
+  - package-ecosystem: "julia"
+    directories:
+      - "/"
+      - "/format"
+    schedule:
+      interval: weekly
+    groups:
+      # One pull request per directory: Makie, CairoMakie, WGLMakie and
+      # AlgebraOfGraphics have to move together to resolve.
+      julia:
+        patterns:
+          - "*"

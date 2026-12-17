@@ -62,7 +62,6 @@ unconverted = [
     "preface",
     "why_julia",
     "julia_basics",
-    "dataframes_load_save",
     "dataframes_indexing",
     "dataframes_select",
     "dataframes_join",

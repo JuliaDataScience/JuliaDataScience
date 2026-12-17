@@ -92,8 +92,8 @@ export peaks
 
 # DataFrames.
 export grades_2020, grades_2021, all_grades, grade_2020
-export equals_alice, write_grades_csv, grades_with_commas
-export write_grades_xlsx, write_xlsx, salaries, responses, wrong_types
+export equals_alice
+export salaries, responses, wrong_types
 export only_pass, correct_types, fix_age_column, fix_date_column
 
 # Book cover.

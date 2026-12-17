@@ -60,32 +60,6 @@ end
 
 equals_alice(name::String) = name == "Alice"
 
-function write_grades_csv()
-    path = "grades.csv"
-    CSV.write(path, grades_2020())
-end
-
-function grades_with_commas()
-    df = grades_2020()
-    df[3, :name] = "Alice,"
-    df
-end
-
-inside_tempdir(f) = cd(f, mktempdir())
-
-function write_xlsx(name, df::DataFrame)
-    path = "$name.xlsx"
-    data = collect(eachcol(df))
-    cols = names(df)
-    writetable(path, data, cols)
-end
-
-function write_grades_xlsx()
-    path = "grades"
-    write_xlsx(path, grades_2020())
-    "$path.xlsx"
-end
-
 function salaries()
     names = ["John", "Hank", "Karen", "Zed"]
     salary = [1_900, 2_800, 2_800, missing]

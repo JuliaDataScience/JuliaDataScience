@@ -322,6 +322,8 @@ function build(opts)
     opts["only"] === nothing && println("Wrote $(write_redirects(outdir, index)) redirects from the first edition's addresses")
     write_404(outdir, cfg["title"])
     touch(joinpath(outdir, ".nojekyll"))
+    # the site's custom domain, at the root of the site
+    cp(joinpath(ROOT, "CNAME"), joinpath(outdir, "CNAME"); force = true)
     rm(tmp; recursive = true, force = true)
 
     println("\nBuilt $(length(built)) of $(length(names)) chapters into $outdir in $(elapsed())s")

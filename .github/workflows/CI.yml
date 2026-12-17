@@ -62,6 +62,14 @@ jobs:
       - name: Build the book
         run: julia --color=yes --project make.jl
 
+      # make.jl copies the `CNAME` file of the repository into the site.
+      - name: Check the site names its domain
+        run: test "$(cat build/CNAME)" = "juliadatascience.com"
+
+      # Lets the PurgeCache job tell when GitHub Pages serves this build.
+      - name: Stamp build with commit SHA
+        run: printf '%s\n' "$GITHUB_SHA" > build/build.txt
+
       - name: Upload the site for review
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v7
@@ -115,3 +123,76 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  # Cloudflare caches every page of the site for 30 days, so each deploy has to
+  # clear it. The whole zone is purged: it serves only this site, at
+  # juliadatascience.com and www.juliadatascience.com.
+  PurgeCache:
+    name: Purge Cloudflare cache
+    needs: Deploy
+    # The same events as the Deploy job, so no deploy leaves old pages in the cache.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: {}
+    env:
+      SITE_HOST: juliadatascience.com
+      PAGES_HOST: juliadatascience.github.io
+      CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID }}
+    steps:
+      - name: Wait for GitHub Pages, then purge Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
+            echo "::warning title=Cloudflare purge skipped::The CLOUDFLARE_API_TOKEN secret is not set, so the Cloudflare cache was not purged."
+            exit 0
+          fi
+          if [ -z "${CLOUDFLARE_ZONE_ID:-}" ]; then
+            echo "::warning title=Cloudflare purge skipped::The CLOUDFLARE_ZONE_ID variable is not set, so the Cloudflare cache was not purged."
+            exit 0
+          fi
+
+          # Purging before GitHub Pages serves this build would let Cloudflare
+          # re-cache the previous one, so wait for the build stamp first. The
+          # request goes to the github.io name with the site's Host header,
+          # which reaches Pages without passing through Cloudflare.
+          fresh=false
+          got=""
+          for attempt in $(seq 1 30); do
+            got="$(curl --silent --fail --max-time 10 \
+              --header "Host: ${SITE_HOST}" \
+              "https://${PAGES_HOST}/build.txt" | head -c 64 | tr -d '[:space:]')" || got=""
+            if [ "$got" = "$GITHUB_SHA" ]; then
+              fresh=true
+              echo "GitHub Pages serves ${GITHUB_SHA} (attempt ${attempt})."
+              break
+            fi
+            echo "Attempt ${attempt}/30: GitHub Pages serves '${got:-nothing}', waiting for ${GITHUB_SHA}."
+            sleep 10
+          done
+          if [ "$fresh" != true ]; then
+            # Not purging guarantees stale pages; purging may still pick up
+            # the new build, or a newer deploy has already replaced this one.
+            echo "::warning title=Purging without confirmation::GitHub Pages did not serve ${GITHUB_SHA} within 5 minutes (last saw '${got:-nothing}'). Purging anyway."
+          fi
+
+          body="$(mktemp)"
+          status=0
+          curl --silent --show-error --fail-with-body \
+            --retry 3 --retry-delay 5 --max-time 30 \
+            --request POST \
+            --header "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            --header "Content-Type: application/json" \
+            --data '{"purge_everything":true}' \
+            --output "$body" \
+            "https://api.cloudflare.com/client/v4/zones/${CLOUDFLARE_ZONE_ID}/purge_cache" || status=$?
+
+          if [ "$status" -ne 0 ] || ! jq -e '.success == true' "$body" >/dev/null 2>&1; then
+            echo "::error title=Cloudflare purge failed::Cloudflare did not confirm the purge (curl exit code ${status}). See the response below."
+            jq '.errors' "$body" 2>/dev/null || cat "$body"
+            exit 1
+          fi
+          echo "Purged the Cloudflare cache for zone ${CLOUDFLARE_ZONE_ID}."

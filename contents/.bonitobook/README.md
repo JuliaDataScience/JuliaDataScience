@@ -38,6 +38,10 @@ Building does not serve and serving does not build. Other options:
 
 make.jl copies `contents/` to a temporary directory and works on the copy, because
 BonitoBook rewrites the markdown files it loads, so a build never changes your files.
+
+The site is served at <https://juliadatascience.com>. make.jl copies the `CNAME` file from the
+root of the repository into the site, and the pages link to each other with relative paths,
+so the same build also works under a path such as `/JuliaDataScience/`.
 Each chapter's cells run in order, in a fresh module, with a fresh Makie theme and a
 temporary working directory. Pages link to each other and to their assets with
 relative paths, so the site works at `/` and under any prefix.

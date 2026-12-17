@@ -11,8 +11,9 @@ df = @transform all_grades() :year = ["2020", "2020", "2020", "2020", "2021", "2
 
 `AlgebraOfGraphics.jl` supports layouts with plots in multiple rows and columns,
 also known as _faceting_.
-These are specified using the keywords arguments `layout`, `row` and `col` inside `mapping`.
-If you use **`layout`**, `AlgebraOfGraphics.jl` will try to use the best combinations of rows and columns to layout the visualization:
+These are specified using the keyword arguments `layout`, `row` and `col` inside `mapping`.
+The examples use `df`, the grades with a `:year` column from @sec:aog_layers_keyword.
+If you use **`layout`**, `AlgebraOfGraphics.jl` will try to use the best combination of rows and columns to lay out the visualization:
 
 ```julia (label="fig:aog_layout", caption="AlgebraOfGraphics bar plot with automatic layout.", width="60%")
 plt = data(df) *
@@ -47,4 +48,4 @@ draw(plt)
 ```
 
 > **_NOTE:_**
-> You use _both_ `row` and `col` one for each categorical variable.
+> You can use _both_ `row` and `col`, one for each categorical variable.

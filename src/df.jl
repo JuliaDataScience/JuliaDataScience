@@ -27,7 +27,7 @@ function all_grades()
 end
 
 function grades_for_2020()
-    innerjoin(grades_ages(), grades_2020(); on=:name)
+    innerjoin(grades_ages(), grades_2020(); on=:name, order=:left)
 end
 
 function grades_2020(rows::Vector{Int})

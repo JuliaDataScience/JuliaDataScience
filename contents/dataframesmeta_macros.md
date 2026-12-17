@@ -22,13 +22,13 @@ Nevertheless, there are some **differences** between using `DataFrames.jl` funct
 First, using parentheses in the macro commands are _optional_, and it can be replaced by _spaces_ instead.
 For example:
 
-```julia
+```julia (eval=false)
 @select(df, :col)
 ```
 
 is the same as:
 
-```julia
+```julia (eval=false)
 @select df :col
 ```
 
@@ -39,7 +39,7 @@ If you want _dynamic_ parsing you'll need to add `$` to your syntax.
 This happens because macros treat the input as a static string.
 For example:
 
-```julia
+```julia (eval=false)
 @select df :col
 ```
 
@@ -52,7 +52,7 @@ Here, the expression inside the `@select` macro needs to be parsed _dynamically_
 In other words, it is _not_ static and the operation will change with context.
 For example:
 
-```julia
+```julia (eval=false)
 @select df Not(:col)
 ```
 
@@ -62,7 +62,7 @@ Hence, it needs to be parsed dynamically.
 In `DataFramesMeta.jl`, this is solved by wrapping parts of the command that needs to be parsed dynamically with `$()`.
 The above command needs to be changed to:
 
-```julia
+```julia (eval=false)
 @select df $(Not(:col))
 ```
 
@@ -78,17 +78,17 @@ Similar to the `ByRow` function from `DataFrames.jl` that we saw in @sec:subset.
 
 These 3 operations are equivalent:
 
-```julia
+```julia (eval=false)
 # DataFrames.jl
 transform(df, :col => ByRow(exp))
 ```
 
-```julia
+```julia (eval=false)
 # DataFramesMeta.jl non-vectorized (default)
 @transform df exp.(:col)
 ```
 
-```julia
+```julia (eval=false)
 # DataFramesMeta.jl vectorized with r prefix
 @rtransform df exp(:col)
 ```

@@ -179,6 +179,35 @@ function katex_fonts(outdir)
     end
 end
 
+"""
+The first edition had one page per section, named after the section's label: `sec:join`
+was `join.html`. Write a small page at each of those addresses that sends the reader to
+the section's new place. Returns the number of pages written.
+"""
+function write_redirects(outdir, index)
+    n = 0
+    for name in index.chapters
+        name in index.built || continue
+        for (i, h) in enumerate(index.headings[name])
+            h.level <= 2 || continue
+            old = replace(h.id, r"^sec:" => "") * ".html"
+            file = joinpath(outdir, old)
+            (occursin('/', old) || ispath(file)) && continue
+            target = index.routes[name] * (i == 1 ? "" : "#" * h.id)
+            isempty(target) && (target = "./")
+            write(file, """
+                <!DOCTYPE html>
+                <html lang="en"><head><meta charset="utf-8"><title>Julia Data Science</title>
+                <meta name="robots" content="noindex"><link rel="canonical" href="$target">
+                <meta http-equiv="refresh" content="0; url=$target"></head>
+                <body><p>This page has moved to <a href="$target">$target</a>.</p></body></html>
+                """)
+            n += 1
+        end
+    end
+    return n
+end
+
 function build(opts)
     book_toml = opts["book"]
     cfg = TOML.parsefile(book_toml)
@@ -196,15 +225,13 @@ function build(opts)
 
     # (b) The chapter list lives in book.toml.
     names = String.(cfg["chapters"])
-    unconverted = Set(String.(get(cfg, "unconverted", String[])))
     index_name = first(names)
     bib_chapter = get(cfg, "bibliography_chapter", "references")
-    built = filter(n -> !(n in unconverted), names)
+    built = copy(names)
     if opts["only"] !== nothing
         only = Set(String.(opts["only"]))
         for n in only
             n in names || error("--only: there is no chapter `$n` in $book_toml")
-            n in unconverted && error("--only: chapter `$n` is not converted yet")
         end
         built = filter(n -> n in only || n == index_name || n == bib_chapter, built)
     end
@@ -267,6 +294,7 @@ function build(opts)
     # (f) images and the favicon
     cp(joinpath(ROOT, "images"), joinpath(outdir, "images"); force = true)
     katex_fonts(outdir)
+    opts["only"] === nothing && println("Wrote $(write_redirects(outdir, index)) redirects from the first edition's addresses")
     touch(joinpath(outdir, ".nojekyll"))
     rm(tmp; recursive = true, force = true)
 

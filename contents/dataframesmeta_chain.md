@@ -5,18 +5,19 @@ using DataFramesMeta
 using Statistics
 import JDS
 leftjoined = leftjoin(JDS.grades_2020(), JDS.grades_2021(); on=:name)
-@rtransform! leftjoined :grade_2021 = coalesce(:grade_2021, 5)
+@rtransform! leftjoined :grade_2021 = coalesce(:grade_2021, 5.0)
 ```
 
 R users are familiar with the pipe operator `%>%` which allows **chaining** operations together.
 That means that the output of an operation will be used as input in the next operation and so on.
 
-This can be accomplished with the `@chain` macro.
-To use it, we start with `@chain` followed by the `DataFrame` and a `begin` statement.
-Every operation inside the `begin ... end` statement will be used as input for the next operation,
+This can be accomplished with the `@chain` macro from `Chain.jl`, which `DataFramesMeta.jl` re-exports.
+To use it, we start with `@chain` followed by the `DataFrame` and a `begin ... end` block.
+The result of every operation inside the `begin ... end` block will be used as input for the next operation,
 therefore chaining operations together.
 
-Here is a simple example with a `groupby` followed by a `@combine`:
+Here is a simple example with a `groupby` followed by a `@combine`.
+It uses the `leftjoined` data from @sec:dataframesmeta_transform, in which the missing 2021 grades were replaced by `5.0`:
 
 ```julia
 @chain leftjoined begin
@@ -26,11 +27,11 @@ end
 ```
 
 > **_NOTE:_**
-> `@chain` will replace the first positional argument while chaining operations.
+> `@chain` inserts the result of the previous operation as the first positional argument of the next one (use `_` to put it somewhere else).
 > This is not a problem in `DataFrames.jl` and `DataFramesMeta.jl`,
 > since the `DataFrame` is always the first positional argument.
 
-We can also nest as many as `begin ... end` statements we desired inside the operations:
+We can also nest as many `begin ... end` blocks as we want inside the operations:
 
 ```julia
 @chain leftjoined begin
@@ -42,7 +43,7 @@ We can also nest as many as `begin ... end` statements we desired inside the ope
 end
 ```
 
-To conclude, let's show a `@chain` example with all of the `DataFramesMeta.jl` macros we covered so far:
+To conclude, let's show a `@chain` example with most of the `DataFramesMeta.jl` macros we covered so far:
 
 ```julia
 @chain leftjoined begin

@@ -2104,21 +2104,19 @@ readlines(my_file)[1:4]
 ### Project Management {#sec:project_management}
 
 One last thing from Julia's standard library for us to cover is the **`Pkg` module**.
-As described in @sec:programmers,
-Julia offers a **built-in package manager**,
-with dependencies and version control tightly controlled, manageable, and replicable.
+As described in @sec:programmers, Julia offers a **built-in package manager**, with dependencies and version control tightly controlled, manageable, and replicable.
 
-Unlike traditional package managers,
-which install and manage a single global set of packages,
-Julia's package manager is designed around "environments":
-independent sets of packages that can be local to an individual project or shared between projects.
-Each project maintains its own independent set of package versions.
+Many package managers install one set of packages that every project on your computer shares.
+Julia's package manager works with **environments** instead.
+An environment is a set of packages, each at a specific version, and every project can have its own environment, so updating a package for one project leaves the other projects alone.
+Several projects can also share an environment.
+The [`Pkg.jl` documentation](https://pkgdocs.julialang.org/v1/) describes this design in more detail.
 
 #### `Project.toml` and `Manifest.toml` {#sec:project_management_toml}
 
 Inside every project environment there is a simple setup involving [`.toml`](https://toml.io) files in a folder.
 The folder, in this context, can be perceived as a "project" folder.
-The project environment is derived on two `.toml` files:
+The project environment is described by two `.toml` files:
 
 - **`Project.toml`**: _higher_-level description of the project environment with the top-level package list.
 - **`Manifest.toml`**: _lower_-level description of the project environment with the full dependencies list and their versions.
@@ -2135,14 +2133,14 @@ julia>]
 Then it becomes the **`Pkg` REPL mode**:
 
 ```julia-repl
-(@v1.8) pkg>
+(@v1.13) pkg>
 ```
 
-Here we can see that the REPL prompts changes from `julia>` to `pkg>`.
+Here we can see that the REPL prompt changes from `julia>` to `pkg>`.
 There's also additional information inside the parentheses regarding which project environment is currently active,
-`(@v1.8)`.
-The `v1.8` project environment is the default environment for your currently Julia installation
-(which in our case is Julia version `1.8.X`).
+`(@v1.13)`.
+The `v1.13` project environment is the default environment for your current Julia installation
+(which in our case is Julia version `1.13.X`).
 
 > **_NOTE:_**
 > You can see a list of available commands in the `Pkg` REPL mode with the **`help` command**.
@@ -2152,66 +2150,67 @@ Anything that we perform in this default environment will impact any fresh Julia
 Hence, we need to create a new environment by using the **`activate` command**:
 
 ```julia-repl
-(@v1.8) pkg> activate .
-  Activating project at `~/user/folder`
+(@v1.13) pkg> activate .
+  Activating new project at `~/user/folder`
 
 (folder) pkg>
 ```
 
-This activates a project environment in the directory that your Julia REPL is running.
-In my case this is located at `~/user/folder`.
+This activates a project environment in the directory in which your Julia REPL is running.
+In our case this is located at `~/user/folder`.
 Now we can start adding packages to our project environment with the **`add` command** in the `Pkg` REPL mode:
 
 ```julia-repl
 (folder) pkg> add DataFrames
-    Updating registry at `~/.julia/registries/General.toml`
    Resolving package versions...
     Updating `~/user/folder/Project.toml`
-  [a93c6f00] + DataFrames v1.4.3
+  [a93c6f00] + DataFrames v1.8.3
     Updating `~/user/folder/Manifest.toml`
-  [34da2185] + Compat v4.4.0
-  [a8cc5b0e] + Crayons v4.1.1
-  [9a962f9c] + DataAPI v1.13.0
-  [a93c6f00] + DataFrames v1.4.3
-  [864edb3b] + DataStructures v0.18.13
+  [34da2185] + Compat v4.18.1
+  [a8cc5b0e] + Crayons v4.2.0
+  [9a962f9c] + DataAPI v1.16.0
+  [a93c6f00] + DataFrames v1.8.3
+  [864edb3b] + DataStructures v0.19.7
   [e2d170a0] + DataValueInterfaces v1.0.0
-  [59287772] + Formatting v0.4.2
-  [41ab1584] + InvertedIndices v1.1.0
+  [842dd82b] + InlineStrings v2.0.1
+  [41ab1584] + InvertedIndices v1.3.1
   [82899510] + IteratorInterfaceExtensions v1.0.0
-  [b964fa9f] + LaTeXStrings v1.3.0
-  [e1d29d7a] + Missings v1.0.2
-  [bac558e1] + OrderedCollections v1.4.1
-  [2dfb63ee] + PooledArrays v1.4.2
-  [08abe8d2] + PrettyTables v2.2.1
+  [b964fa9f] + LaTeXStrings v1.4.1
+  [e1d29d7a] + Missings v1.2.1
+  [bac558e1] + OrderedCollections v2.0.3
+  [2dfb63ee] + PooledArrays v1.4.3
+  [aea7be01] + PrecompileTools v1.4.0
+  [21216c6a] + Preferences v1.6.1
+  [08abe8d2] + PrettyTables v3.5.1
   [189a3867] + Reexport v1.2.2
-  [66db9d55] + SnoopPrecompile v1.0.1
-  [a2af1166] + SortingAlgorithms v1.1.0
-  [892a3eda] + StringManipulation v0.3.0
+  [91c51154] + SentinelArrays v1.4.11
+  [a2af1166] + SortingAlgorithms v1.2.3
+  [10745b16] + Statistics v1.11.5
+  [892a3eda] + StringManipulation v0.6.1
   [3783bdb8] + TableTraits v1.0.1
-  [bd369af6] + Tables v1.10.0
-  [56f22d72] + Artifacts
-  [2a0f44e3] + Base64
-  [ade2ca70] + Dates
-  [9fa8497b] + Future
-  [b77e0a4c] + InteractiveUtils
-  [8f399da3] + Libdl
-  [37e2e46d] + LinearAlgebra
-  [56ddb016] + Logging
-  [d6f4376e] + Markdown
-  [de0858da] + Printf
-  [3fa0cd96] + REPL
-  [9a3f8284] + Random
-  [ea8e919c] + SHA v0.7.0
-  [9e88b42a] + Serialization
-  [6462fe0b] + Sockets
-  [2f01184e] + SparseArrays
-  [10745b16] + Statistics
-  [8dfed614] + Test
-  [cf7118a7] + UUIDs
-  [4ec0a83e] + Unicode
-  [e66e0078] + CompilerSupportLibraries_jll v0.5.2+0
-  [4536629a] + OpenBLAS_jll v0.3.20+0
-  [8e850b90] + libblastrampoline_jll v5.1.1+0
+  [bd369af6] + Tables v1.14.0
+  [56f22d72] + Artifacts v1.11.0
+  [2a0f44e3] + Base64 v1.11.0
+  [ade2ca70] + Dates v1.11.0
+  [7b1f6079] + FileWatching v1.11.0
+  [9fa8497b] + Future v1.11.0
+  [b77e0a4c] + InteractiveUtils v1.11.0
+  [ac6e5ff7] + JuliaSyntaxHighlighting v1.12.0
+  [8f399da3] + Libdl v1.11.0
+  [37e2e46d] + LinearAlgebra v1.13.0
+  [d6f4376e] + Markdown v1.11.0
+  [de0858da] + Printf v1.11.0
+  [3fa0cd96] + REPL v1.11.0
+  [9a3f8284] + Random v1.11.0
+  [ea8e919c] + SHA v1.0.0
+  [6462fe0b] + Sockets v1.11.0
+  [f489334b] + StyledStrings v1.11.0
+  [fa267f1f] + TOML v1.0.3
+  [cf7118a7] + UUIDs v1.11.0
+  [4ec0a83e] + Unicode v1.11.0
+  [e66e0078] + CompilerSupportLibraries_jll v1.5.5+2
+  [4536629a] + OpenBLAS_jll v0.3.30+1
+  [8e850b90] + libblastrampoline_jll v5.15.0+0
 ```
 
 From the `add` output, we can see that Julia automatically creates _both_ the `Project.toml` and `Manifest.toml` files.
@@ -2225,7 +2224,7 @@ DataFrames = "a93c6f00-e57d-5684-b7b6-d8193f3e46c0"
 
 This is a `.toml` file where:
 
-- `[deps]`: a TOML table (also know as _hash tables_ or _dictionaries_)
+- `[deps]`: a TOML table (also known as a _hash table_ or _dictionary_)
 - `DataFrames`: a key in the TOML `deps` table; this is the name of the package
 - `"a93c6f00-e57d-5684-b7b6-d8193f3e46c0"`: the value for the `DataFrames` key; this is the [universally unique identifier (UUID)](https://en.wikipedia.org/wiki/Universally_unique_identifier) of the package.
 
@@ -2235,42 +2234,48 @@ Here we will truncate the output since it is a big machine-generated file:
 ```toml
 # This file is machine-generated - editing it directly is not advised
 
-julia_version = "1.8.3"
-manifest_format = "2.0"
-project_hash = "376d427149ea94494cc22001edd58d53c9b2bee1"
+julia_version = "1.13.5"
+manifest_format = "2.1"
+project_hash = "cfe2c7d3b368778ecb374d01c98235be4d00537c"
 
 [[deps.Artifacts]]
 uuid = "56f22d72-fd6d-98f1-02f0-08ddc0907c33"
+version = "1.11.0"
 
 ...
 
 [[deps.DataFrames]]
-deps = ["Compat", "DataAPI", "Future", "InvertedIndices", "IteratorInterfaceExtensions", "LinearAlgebra", "Markdown", "Missings", "PooledArrays", "PrettyTables", "Printf", "REPL", "Random", "Reexport", "SnoopPrecompile", "SortingAlgorithms", "Statistics", "TableTraits", "Tables", "Unicode"]
-git-tree-sha1 = "0f44494fe4271cc966ac4fea524111bef63ba86c"
+deps = ["Compat", "DataAPI", "DataStructures", "Future", "InlineStrings", "InvertedIndices", "IteratorInterfaceExtensions", "LinearAlgebra", "Markdown", "Missings", "PooledArrays", "PrecompileTools", "PrettyTables", "Printf", "Random", "Reexport", "SentinelArrays", "SortingAlgorithms", "Statistics", "TableTraits", "Tables", "Unicode"]
+git-tree-sha1 = "fd798b61b03b15dda0715aac807885397e6ded88"
+registries = "General"
 uuid = "a93c6f00-e57d-5684-b7b6-d8193f3e46c0"
-version = "1.4.3"
+version = "1.8.3"
 
 ...
 
 [[deps.libblastrampoline_jll]]
-deps = ["Artifacts", "Libdl", "OpenBLAS_jll"]
+deps = ["Artifacts", "Libdl"]
 uuid = "8e850b90-86db-534c-a0d3-1478176c7d93"
-version = "5.1.1+0"
+version = "5.15.0+0"
+
+[registries.General]
+url = "https://github.com/JuliaRegistries/General.git"
+uuid = "23338594-aafe-5451-b93e-139f81909106"
 ```
 
-The three dots above (`...`) represents truncated output.
-First, the `Manifest.toml` presents us a comment saying that it is machine-generated and discouragin editing it directly.
+The three dots above (`...`) represent truncated output.
+First, the `Manifest.toml` presents us with a comment saying that it is machine-generated and discouraging editing it directly.
 Then, there are entries for the Julia version (`julia_version`), `Manifest.toml` format version (`manifest_format`),
 and project environment hash (`project_hash`).
-Finally, it proceeds with a TOML array of tables which are the double brackets entries (`[[...]]`).
-These entries stands for the dependencies of all packages necessary to create the environment described in the `Project.toml`.
-Therefore all of the `DataFrames.jl`'s dependencies and its dependencies' dependencies (and so on...) are listed here with their name, UUID, and version.
+Next, it proceeds with a TOML array of tables which are the double brackets entries (`[[...]]`).
+These entries stand for the dependencies of all packages necessary to create the environment described in the `Project.toml`.
+Therefore, all of `DataFrames.jl`'s dependencies and its dependencies' dependencies (and so on...) are listed here with their name, UUID, and version.
+Finally, the `[registries.General]` table at the end says which package registry the packages came from.
 
 > **_NOTE:_**
-> Julia's standard library module do not have a `version` key in the `Manifest.toml`
-> because they are already specified by the Julia version (`julia_version`).
-> This is the case for the `Artifacts` entry in the truncated `Manifest.toml` output above,
-> since it is a module in Julia's standard library.
+> Julia's standard library modules, such as the `Artifacts` entry in the truncated `Manifest.toml` output above,
+> have no `git-tree-sha1` key, because their code comes with your Julia installation.
+> The few standard libraries that can be upgraded separately, such as `Statistics`, do have one.
 
 We can keep adding as many packages as we like with the `add` command.
 To remove a package you can use the **`rm` command** in the `Pkg` REPL mode:
@@ -2278,58 +2283,60 @@ To remove a package you can use the **`rm` command** in the `Pkg` REPL mode:
 ```julia-repl
 (folder) pkg> rm DataFrames
     Updating `~/user/folder/Project.toml`
-  [a93c6f00] - DataFrames v1.4.3
+  [a93c6f00] - DataFrames v1.8.3
     Updating `~/user/folder/Manifest.toml`
-  [34da2185] - Compat v4.4.0
-  [a8cc5b0e] - Crayons v4.1.1
-  [9a962f9c] - DataAPI v1.13.0
-  [a93c6f00] - DataFrames v1.4.3
-  [864edb3b] - DataStructures v0.18.13
+  [34da2185] - Compat v4.18.1
+  [a8cc5b0e] - Crayons v4.2.0
+  [9a962f9c] - DataAPI v1.16.0
+  [a93c6f00] - DataFrames v1.8.3
+  [864edb3b] - DataStructures v0.19.7
   [e2d170a0] - DataValueInterfaces v1.0.0
-  [59287772] - Formatting v0.4.2
-  [41ab1584] - InvertedIndices v1.1.0
+  [842dd82b] - InlineStrings v2.0.1
+  [41ab1584] - InvertedIndices v1.3.1
   [82899510] - IteratorInterfaceExtensions v1.0.0
-  [b964fa9f] - LaTeXStrings v1.3.0
-  [e1d29d7a] - Missings v1.0.2
-  [bac558e1] - OrderedCollections v1.4.1
-  [2dfb63ee] - PooledArrays v1.4.2
-  [08abe8d2] - PrettyTables v2.2.1
+  [b964fa9f] - LaTeXStrings v1.4.1
+  [e1d29d7a] - Missings v1.2.1
+  [bac558e1] - OrderedCollections v2.0.3
+  [2dfb63ee] - PooledArrays v1.4.3
+  [aea7be01] - PrecompileTools v1.4.0
+  [21216c6a] - Preferences v1.6.1
+  [08abe8d2] - PrettyTables v3.5.1
   [189a3867] - Reexport v1.2.2
-  [66db9d55] - SnoopPrecompile v1.0.1
-  [a2af1166] - SortingAlgorithms v1.1.0
-  [892a3eda] - StringManipulation v0.3.0
+  [91c51154] - SentinelArrays v1.4.11
+  [a2af1166] - SortingAlgorithms v1.2.3
+  [10745b16] - Statistics v1.11.5
+  [892a3eda] - StringManipulation v0.6.1
   [3783bdb8] - TableTraits v1.0.1
-  [bd369af6] - Tables v1.10.0
-  [56f22d72] - Artifacts
-  [2a0f44e3] - Base64
-  [ade2ca70] - Dates
-  [9fa8497b] - Future
-  [b77e0a4c] - InteractiveUtils
-  [8f399da3] - Libdl
-  [37e2e46d] - LinearAlgebra
-  [56ddb016] - Logging
-  [d6f4376e] - Markdown
-  [de0858da] - Printf
-  [3fa0cd96] - REPL
-  [9a3f8284] - Random
-  [ea8e919c] - SHA v0.7.0
-  [9e88b42a] - Serialization
-  [6462fe0b] - Sockets
-  [2f01184e] - SparseArrays
-  [10745b16] - Statistics
-  [8dfed614] - Test
-  [cf7118a7] - UUIDs
-  [4ec0a83e] - Unicode
-  [e66e0078] - CompilerSupportLibraries_jll v0.5.2+0
-  [4536629a] - OpenBLAS_jll v0.3.20+0
-  [8e850b90] - libblastrampoline_jll v5.1.1+0
+  [bd369af6] - Tables v1.14.0
+  [56f22d72] - Artifacts v1.11.0
+  [2a0f44e3] - Base64 v1.11.0
+  [ade2ca70] - Dates v1.11.0
+  [7b1f6079] - FileWatching v1.11.0
+  [9fa8497b] - Future v1.11.0
+  [b77e0a4c] - InteractiveUtils v1.11.0
+  [ac6e5ff7] - JuliaSyntaxHighlighting v1.12.0
+  [8f399da3] - Libdl v1.11.0
+  [37e2e46d] - LinearAlgebra v1.13.0
+  [d6f4376e] - Markdown v1.11.0
+  [de0858da] - Printf v1.11.0
+  [3fa0cd96] - REPL v1.11.0
+  [9a3f8284] - Random v1.11.0
+  [ea8e919c] - SHA v1.0.0
+  [6462fe0b] - Sockets v1.11.0
+  [f489334b] - StyledStrings v1.11.0
+  [fa267f1f] - TOML v1.0.3
+  [cf7118a7] - UUIDs v1.11.0
+  [4ec0a83e] - Unicode v1.11.0
+  [e66e0078] - CompilerSupportLibraries_jll v1.5.5+2
+  [4536629a] - OpenBLAS_jll v0.3.30+1
+  [8e850b90] - libblastrampoline_jll v5.15.0+0
 ```
 
 > **_NOTE:_**
 > Julia's `Pkg` REPL mode supports autocompletion with `<TAB>`.
 > You can, for example, in the above command start typing `rm DataF<TAB>` and it will autocomplete to `rm DataFrames`.
 
-We can see that `rm DataFrames` undoes `add DataFrame` by removing entries in _both_ `Project.toml` and `Manifest.toml`.
+We can see that `rm DataFrames` undoes `add DataFrames` by removing entries in _both_ `Project.toml` and `Manifest.toml`.
 
 #### Sharing Project Environments {#sec:project_management_sharing}
 
@@ -2343,12 +2350,12 @@ How would you proceed to **instantiate a Julia project environment**?
 
 It is a simple process:
 
-1. Put the `Project.toml` and a `Manifest.toml` files into a folder.
-1. Open a Julia REPL in that folder and activate it as a project environment with `]activate`.
+1. Put the `Project.toml` and `Manifest.toml` files into a folder.
+1. Open a Julia REPL in that folder and activate it as a project environment with `]activate .`.
 1. Instantiate the environment with the `]instantiate` command.
 
 That's it!
-Once the project environment finished downloading and instantiating the dependencies listed in the `Project.toml` and `Manifest.toml` files,
+Once Julia has finished downloading and installing the dependencies listed in the `Project.toml` and `Manifest.toml` files,
 you'll have an exact copy of the project environment sent to you.
 
 > **_NOTE:_**

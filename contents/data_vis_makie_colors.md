@@ -95,7 +95,7 @@ fig
 
 We also mentioned that vectors of `RGB` colors are valid options.
 
-### Colormap, categorical
+### Colormap, Categorical
 
 For our next example you could pass the custom colormap _per se_ or use `cgrad` to force a categorical `Colorbar`.
 
@@ -138,7 +138,7 @@ colsize!(fig.layout, 1, Aspect(1, 1.0))
 fig
 ```
 
-### Custom cycle
+### Custom Cycle
 
 Here, we could define a global `Theme` with a new cycle for colors, however that is **not the recommended way** to do it.
 It's better to define a new theme and use it as shown before.

@@ -262,7 +262,7 @@ nested_Grid_Layouts() # hide
 
 Now, using `rowgap!` or `colsize!` over each group is possible and `rowsize!` and `colsize!` can also be applied to the set of `GridLayout()`s.
 
-### Inset plots
+### Inset Plots
 
 Here, we show two possible ways of doing `inset` plots by initially defining auxiliary functions.
 Makie's documentation also has a tutorial on [creating an inset plot](https://docs.makie.org/stable/tutorials/inset-plot-tutorial.html).

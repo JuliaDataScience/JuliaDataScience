@@ -563,7 +563,9 @@ function ref_text(ctx::Context, kind::AbstractString, id::AbstractString, bare::
         h = only(filter(h -> h.id == full, ctx.index.headings[label.chapter]))
         return link_or_text(ctx, h.text, label)
     end
-    text = bare ? label.number : "$(PREFIX[label.kind]) $(label.number)"
+    # a `#` heading is a chapter: its number has no dot
+    prefix = label.kind == :sec && !occursin('.', label.number) ? "Chapter" : PREFIX[label.kind]
+    text = bare ? label.number : "$prefix $(label.number)"
     return link_or_text(ctx, text, label)
 end
 
@@ -989,8 +991,8 @@ function bib_html(e::BibEntry)
             push!(parts, c * ".")
         elseif haskey(f, "howpublished")
             push!(parts, esc(f["howpublished"]) * ".")
-        elseif haskey(f, "publisher") || haskey(f, "organization")
-            push!(parts, esc(get(f, "publisher", get(f, "organization", ""))) * ".")
+        elseif haskey(f, "publisher") || haskey(f, "organization") || haskey(f, "institution")
+            push!(parts, esc(get(f, "publisher", get(f, "organization", get(f, "institution", "")))) * ".")
         end
     end
     if haskey(f, "doi")

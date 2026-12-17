@@ -229,7 +229,7 @@ end
     @test occursin("See [Section 1.2](second/#sec:second), [1.2](second/#sec:second), [Figure 2](second/#fig:plot) and [Table 1](#tbl:data).", out)
     @test occursin("<h2 id=\"sub-section\"><span class=\"secnum\">1.1</span> Sub section", out)
     @test caption_html(ctx, chapters[1][2].blocks[2].options) ==
-          "<span class=\"fignum\">Table 1:</span> Some data, see <a href=\"#sec:first\">Section 1</a>."
+          "<span class=\"fignum\">Table 1:</span> Some data, see <a href=\"#sec:first\">Chapter 1</a>."
     out = resolve_prose(ctx, chapters[1][2].blocks[3])
     @test occursin("<figure class=\"jds-figure\" id=\"fig:img\"><img src=\"images/x.png\" alt=\"A figure.\" loading=\"lazy\" style=\"width: 50%\">", out)
     @test occursin("<figcaption><span class=\"fignum\">Figure 1:</span> A <em>figure</em>.</figcaption>", out)
@@ -237,7 +237,7 @@ end
 
     ctx = Context("second", idx, "../"; bib)
     out = resolve_prose(ctx, chapters[2][2].blocks[3])
-    @test occursin("Back to [Section 1](../#sec:first) and [Figure 1](../#fig:img); also [Figure 2](#fig:plot).", out)
+    @test occursin("Back to [Chapter 1](../#sec:first) and [Figure 1](../#fig:img); also [Figure 2](#fig:plot).", out)
     @test occursin("Unknown **??**.", out)
     @test ctx.unresolved == ["sec:nope"]
     @test occursin("A citation ([Bezanson et al. 2017](../references/#ref-bezanson2017julia))", out)
@@ -247,7 +247,7 @@ end
     @test !occursin("[^n]:", out)
     @test occursin("One before a colon<sup class=\"fn-ref\" id=\"fnref-3\"><a href=\"#fn-3\">3</a></sup>:", out)
     @test ctx.footnotes[3] == "<p>Before a colon.</p>"
-    @test ctx.footnotes[1] == "With <code>code]</code> and <a href=\"../#sec:first\">Section 1</a>."
+    @test ctx.footnotes[1] == "With <code>code]</code> and <a href=\"../#sec:first\">Chapter 1</a>."
     @test occursin("The named note,\nwith a second line.", ctx.footnotes[2])
     fn = footnotes_html(ctx)
     @test occursin("<li id=\"fn-1\">With <code>code]</code>", fn)

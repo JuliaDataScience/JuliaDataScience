@@ -432,7 +432,11 @@ function result_dom(cb::ChapterBook, k::Int, b::Cell, res::CellResult)
         return DOM.div(as_figure(v); class = "jds-webgl")
     end
     v isa Union{Bonito.Hyperscript.Node,App,Bonito.Styles} && return v
-    v isa Markdown.MD && return DOM.div(DontEscape(Markdown.html(v)); class = "jds-doc")
+    if v isa Markdown.MD
+        # docstrings link to each other with Documenter's `[name](@ref)`, which leads nowhere here
+        html = replace(Markdown.html(v), r"<a href=\"@ref[^\"]*\">(.*?)</a>"s => s"\1")
+        return DOM.div(DontEscape(html); class = "jds-doc")
+    end
     if showable(MIME"text/html"(), v)
         return DOM.div(DontEscape(repr(MIME"text/html"(), v)); class = "jds-html")
     end

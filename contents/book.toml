@@ -62,7 +62,6 @@ unconverted = [
     "preface",
     "why_julia",
     "julia_basics",
-    "dataframesmeta_subset",
     "dataframesmeta_orderby",
     "dataframesmeta_combine",
     "dataframesmeta_chain",

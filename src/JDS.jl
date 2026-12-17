@@ -91,7 +91,7 @@ export LaTeX_Strings, demo_themes, new_cycle_theme, scatters_and_lines
 export nested_sub_plot!, add_box_inset, add_axis_inset, peaks
 
 # DataFrames.
-export grades_2020, grades_2021, all_grades, grades_array, grade_2020
+export grades_2020, grades_2021, all_grades, grade_2020
 export equals_alice, write_grades_csv, grades_with_commas
 export write_grades_xlsx, write_xlsx, salaries, responses, wrong_types
 export only_pass, correct_types, fix_age_column, fix_date_column

@@ -152,7 +152,7 @@ function cheatsheet_glmakie()
         zlims!(axs[12], 0, 1)
 
         # CairoMakie cannot draw volume or contour on a 3D array; these two can.
-        chunk = UInt8[x^2 + y^2 + z^2 <= 16 ? z + 5 : 0 for x in -4:4, y in -4:4, z in -4:4]
+        chunk = UInt8[x^2 + y^2 + z^2 <= 16 ? z + 5 : 0 for x = -4:4, y = -4:4, z = -4:4]
         voxels!(axs[13], chunk; color=resample_cmap(:Hiroshige, 9))
         axs[13].title = "voxels(chunk)"
 

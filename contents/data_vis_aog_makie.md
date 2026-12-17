@@ -15,9 +15,9 @@ y = x + rand(100) .* 2
 synthetic_df = DataFrame(; x, y)
 ```
 
-Since `AlgebraOfGraphics.jl` uses **`Makie.jl` as a backend**,
-most of **advanced customizations** such as layouts are only possible by interacting directly with `Makie.jl`.
-`Makie.jl` layouts uses `Figure`, `Axis` and other types (see @sec:makie_layouts).
+Since `AlgebraOfGraphics.jl` is built on **`Makie.jl`**,
+some **advanced customizations**, such as layouts that combine different plots, are only possible by interacting directly with `Makie.jl`.
+`Makie.jl` layouts use `Figure`, `Axis` and other types (see @sec:makie_layouts).
 
 You can instantiate a `Figure` and use the *mutating* `draw!` function to draw a layer into an existing `Figure` or `Axis`.
 It is preferable to pass a `GridPosition`,
@@ -39,7 +39,7 @@ draw!(ax, plt)
 ```
 
 As an example, let's create an advanced layout by combining `Makie.jl` with `AlgebraOfGraphics.jl`.
-We'll use visualizations that had been already covered in this chapter:
+We'll use visualizations that we have already covered in this chapter, with `df` from @sec:aog_layers_keyword and `synthetic_df` from @sec:aog_stats:
 
 ```julia (label="fig:aog_makie", caption="AlgebraOfGraphics custom layout with Makie.", width="60%")
 # Figure
@@ -63,7 +63,7 @@ plt_custom = data(synthetic_df) *
         + (
             linear() *
                 subvisual(:prediction; color=:red, linestyle=:dot, linewidth=5) *
-                subvisual(:ci; color=(:red, 0.15))
+                subvisual(:ci; color=:red)
         )
     )
 subfig2 = draw!(fig[2, 1:2], plt_custom)
@@ -87,17 +87,16 @@ fig
 ```
 
 Here, we are instantiating a `Figure` called `fig`.
-Then, we proceed by creating three `Layer`s that have the prefix `plt_`.
-Each one of these are followed by a `draw!` with the desired `fig`'s `GridPosition` as the first position argument followed by the `Layer` as the second argument.
+Then, we proceed by creating three layers that have the prefix `plt_`.
+Each one of these is followed by a `draw!` with the desired `fig`'s `GridPosition` as the first positional argument followed by the `Layer` as the second argument.
 Furthermore, we use `AlgebraOfGraphics.jl`'s `legend!` to add the legend to the visualization.
-They way `legend!` works is by passing first the desired `fig`'s `GridPosition` for the placement of the legend,
-and the desired legend labels.
-For the legend's label, we use the output of the `draw!` function that was called in the `Layer`s  and that has legend labels already,
-in our case the `plt_barplot`.
-All of the `Legend`/`axislegend` keyword arguments (@sec:datavisMakie_attributes) can be used in `legend!`.
-Finally, as the last step, we call the Figure, `fig`,  to recover it after it was mutated by all of the mutating "bang" functions,
+The way `legend!` works is by passing first the desired `fig`'s `GridPosition` for the placement of the legend,
+and then the output of a `draw!` call that has the legend entries we want.
+In our case, that is `subfig1`, the output of `draw!` for `plt_barplot`.
+All of the `Legend`/`axislegend` keyword arguments (@sec:datavisMakie_create_Figure and @sec:makie_layouts) can be used in `legend!`.
+Finally, as the last step, we return the Figure, `fig`, after it was mutated by all of the mutating "bang" functions,
 e.g. `draw!` and `legend!`,
 in order to render our visualization.
 
-> ***NOTE:***
+> **_NOTE:_**
 > Don't forget to check [`AlgebraOfGraphics.jl` documentation](https://aog.makie.org) for additional examples.

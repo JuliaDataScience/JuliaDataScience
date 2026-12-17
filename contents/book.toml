@@ -88,5 +88,4 @@ unconverted = [
     "data_vis_aog_stats",
     "data_vis_aog_custom",
     "data_vis_aog_makie",
-    "notation",
 ]

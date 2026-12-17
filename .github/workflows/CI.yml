@@ -7,22 +7,31 @@ on:
   pull_request:
   workflow_dispatch:
   schedule:
-    # Runs every month on day 1 at 17:29 UTC.
+    # Build (without deploying) on day 1 of every month at 17:29 UTC.
+    # Manifest.toml pins the packages, but the build also depends on the runner
+    # image, the latest Julia 1.13 patch release and files downloaded during the
+    # build, so this catches breakage that happens while nobody is committing.
     - cron: "29 17 1 * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  # A new push to a pull request cancels the older run for that pull request.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   BuildAndDeploy:
+    # Keep this name: branch protection on main requires a check called BuildAndDeploy.
+    name: BuildAndDeploy
     runs-on: ubuntu-latest
     permissions:
-      # Required by julia-actions/cache.
+      contents: read
+      # Lets julia-actions/cache delete the old caches it replaces.
       actions: write
-      # For the push to `gh-pages` branch.
-      contents: write
-      # For the comment in the PRs saying that the PDF is ready.
-      pull-requests: write
     env:
-      JULIA_NUM_THREADS: "auto"
-      DISPLAY: ":0"
+      JULIA_NUM_THREADS: auto
     steps:
       - uses: actions/checkout@v7
         with:
@@ -30,56 +39,69 @@ jobs:
 
       - uses: julia-actions/setup-julia@v3
         with:
-          # Pin to 1.11 until Makie supports Julia 1.12
-          # (Core.TypeName.mt was removed, see MakieOrg/Makie.jl#5496)
-          version: "1.11"
-
-      - name: Copy over the Portuguese output
-        shell: bash
-        run: |
-          git clone --branch=gh-pages https://github.com/JuliaDataScience/JuliaDataScience ~/jds
-          rm -r ~/jds/.git
-          mkdir -p _build/pt
-          cp -r ~/jds/pt _build
+          version: "1.13"
 
       - uses: julia-actions/cache@v3
 
-      - name: Install GLMakie dependencies
-        run: sudo apt-get update && sudo apt-get install -y xorg-dev mesa-utils xvfb libgl1 freeglut3-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libxext-dev xsettingsd x11-xserver-utils
+      - name: Install Julia packages
+        run: julia --color=yes --project -e 'using Pkg; Pkg.instantiate()'
 
-      - name: Instantiate Julia environment
-        run: >
-          xvfb-run -s '-screen 0 1024x768x24' julia --color=yes --project -e 'using Pkg; Pkg.instantiate()'
+      - name: Test the chapter format
+        run: julia --color=yes --project test/runtests.jl
 
-      - name: JDS.build()
-        run: >
-          xvfb-run -s '-screen 0 1024x768x24' julia --color=yes --project -e 'using JDS; JDS.build()'
+      - name: Build the book
+        run: julia --color=yes --project make.jl
 
-      - name: Make preview PDF available
-        if: ${{ github.event_name == 'pull_request' }}
+      - name: Upload the site for review
+        if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v7
         with:
-          name: pdf-preview
-          path: ./_build/juliadatascience.pdf
-          retention-days: 8
+          name: site
+          path: build/
+          if-no-files-found: error
+          retention-days: 14
 
-      - name: Create a comment to say that the artifact is ready
-        if: ${{ github.event_name == 'pull_request' }}
-        uses: peter-evans/create-or-update-comment@v5
+      - name: Explain how to view the site
+        if: github.event_name == 'pull_request'
+        run: |
+          cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          ## Site preview
+
+          The built site is attached to this run as the `site` artifact for 14 days.
+          Its pages link to each other with relative paths, so any static file
+          server can show it:
+
+          ```sh
+          unzip site.zip -d site
+          python3 -m http.server --directory site
+          ```
+
+          Then open <http://localhost:8000/>.
+          EOF
+
+      - name: Upload the site for GitHub Pages
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-pages-artifact@v5
         with:
-          issue-number: ${{ github.event.number }}
-          body: |
-            The PDF was created and uploaded as an artifact. \
-            You can find it on the GitHub Actions Summary page for the GitHub Actions Runs in this PR.
+          path: build/
 
-      - name: Patch JDS_cheatsheet_cairomakie_.svg
-        run: >
-          xvfb-run -s '-screen 0 1024x768x24' julia --color=yes --project -e 'using JDS; JDS.patch_large_svg()'
+  Deploy:
+    needs: BuildAndDeploy
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      # Never run two deploys at once, and never cancel one that has started.
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/configure-pages@v6
 
-      - name: Deploy to secondary branch
-        if: ${{ github.event_name != 'pull_request' }}
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          force_orphan: true
-          publish_dir: ./_build/
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

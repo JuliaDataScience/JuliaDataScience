@@ -30,40 +30,9 @@ function grades_for_2020()
     innerjoin(grades_ages(), grades_2020(); on=:name)
 end
 
-function names_grades1()
-    df = grades_2020()
-    df.name
-end
-
-function names_grades2()
-    df = grades_2020()
-    df[!, :name]
-end
-
-function grade_2020(i::Int)
-    df = grades_2020()
-    df[i, :]
-end
-
-function grade_2020(name::String)
-    df = grades_2020()
-    dic = Dict(zip(df.name, df.grade_2020))
-    dic[name]
-end
-
-grades_indexing(df) = df[1:2, :name]
-
 function grades_2020(names::Vector{Int})
     df = grades_2020()
     df[names, :]
-end
-
-equals_alice(name::String) = name == "Alice"
-
-function salaries()
-    names = ["John", "Hank", "Karen", "Zed"]
-    salary = [1_900, 2_800, 2_800, missing]
-    DataFrame(; names, salary)
 end
 
 function responses()

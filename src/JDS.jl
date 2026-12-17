@@ -91,9 +91,8 @@ export LaTeX_Strings, demo_themes, new_cycle_theme, scatters_and_lines
 export peaks
 
 # DataFrames.
-export grades_2020, grades_2021, all_grades, grade_2020
-export equals_alice
-export salaries, responses, wrong_types
+export grades_2020, grades_2021, all_grades
+export responses, wrong_types
 export only_pass, correct_types, fix_age_column, fix_date_column
 
 # Book cover.

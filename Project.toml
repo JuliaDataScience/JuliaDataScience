@@ -42,7 +42,7 @@ BonitoBook = {rev = "e7b40c1f89b22b18a4d3aa8dbbb0e0621923ae9e", url = "https://g
 AlgebraOfGraphics = "0.13"
 Bonito = "5.3"
 BonitoBook = "0.2"
-CSV = "0.10"
+CSV = "0.10, 1.3"
 CairoMakie = "0.15"
 CategoricalArrays = "1"
 ColorSchemes = "3"

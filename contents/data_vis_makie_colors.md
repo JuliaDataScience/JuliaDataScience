@@ -62,7 +62,7 @@ Or, even a vector of `RGB` colors.
 The next examples pass a colormap as a `Symbol`, as a `String` and, for categorical values, with `cgrad`.
 See `?cgrad` for more information.
 
-```julia (label="fig:Reverse_colormap_sequential", caption="Reverse sequential colormap and colorrange.", width="60%")
+```julia (label="fig:Reverse_colormap_sequential", caption="Reverse sequential colormap and colorrange.")
 figure = (; size=(600, 400), font="CMU Serif")
 axis = (; xlabel=L"x", ylabel=L"y", aspect=DataAspect())
 fig, ax, pltobj = heatmap(rand(20, 20); colorrange=(0, 1),
@@ -82,7 +82,7 @@ The colormap here, `"diverging_rainbow_bgymr_45_85_c67_n256"`, is one of the CET
 using ColorSchemes
 ```
 
-```julia (label="fig:diverging_colormap", caption="Diverging Colormap with low and high clip.", width="60%")
+```julia (label="fig:diverging_colormap", caption="Diverging Colormap with low and high clip.")
 figure = (; size=(600, 400), font="CMU Serif")
 axis = (; xlabel=L"x", ylabel=L"y", aspect=DataAspect())
 fig, ax, pltobj = heatmap(randn(20, 20); colorrange=(-2, 2),
@@ -105,7 +105,7 @@ import Random
 Random.seed!(123)
 ```
 
-```julia (label="fig:categorical_colormap", caption="Categorical Colormap.", width="60%")
+```julia (label="fig:categorical_colormap", caption="Categorical Colormap.")
 figure = (; size=(600, 400), font="CMU Serif")
 axis = (; xlabel=L"x", ylabel=L"y", aspect=DataAspect())
 #cmap = ColorScheme(range(colorant"red", colorant"green", length=3))
@@ -127,7 +127,7 @@ The last case is when passing multiple colors to `colormap`.
 You will get an interpolated colormap between those colors.
 Also, hexadecimal coded colors are accepted. So, on top of our heatmap let's put one semi-transparent point with a hexadecimal color.
 
-```julia (label="fig:colormap_two_colors", caption="Colormap from two colors.", width="60%")
+```julia (label="fig:colormap_two_colors", caption="Colormap from two colors.")
 figure = (; size=(600, 400), font="CMU Serif")
 axis = (; xlabel=L"x", ylabel=L"y", aspect=DataAspect())
 fig, ax, pltobj = heatmap(rand(20, 20); colorrange=(0, 1),
@@ -195,7 +195,7 @@ function scatters_and_lines()
 end
 ```
 
-```julia (label="fig:custom_cycle", caption="Custom theme with new cycle and colormap.", width="60%")
+```julia (label="fig:custom_cycle", caption="Custom theme with new cycle and colormap.")
 with_theme(scatters_and_lines, new_cycle_theme())
 ```
 

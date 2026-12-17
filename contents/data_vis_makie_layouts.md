@@ -12,7 +12,7 @@ For this task we can think of the canvas as an arrangement of rows and columns, 
 The `Axis` content will be in _row 1, column 1_, i.e. `fig[1, 1]`, the `Colorbar` in _row 1, column 2_, namely `fig[1, 2]`,
 and the `Legend` in _row 2_ and across _columns 1 and 2_, namely `fig[2, 1:2]`.
 
-```julia (label="fig:first_layout", caption="First Layout.", width="60%")
+```julia (label="fig:first_layout", caption="First Layout.")
 function first_layout()
     seed!(123)
     x, y, z = randn(6), randn(6), randn(6)
@@ -53,7 +53,7 @@ Also, we will see how to put content into the **protrusions**, _i.e._ the space 
 We do this by plotting into `fig[i, j, protrusion]` where _`protrusion`_ can be `Left()`, `Right()`, `Bottom()` and `Top()`, or for each corner `TopLeft()`, `TopRight()`, `BottomRight()`, `BottomLeft()`.
 See below how these options are being used:
 
-```julia (label="fig:first_layout_fixed", caption="First Layout Fixed.", width="60%")
+```julia (label="fig:first_layout_fixed", caption="First Layout Fixed.")
 function first_layout_fixed()
     seed!(123)
     x, y, z = randn(6), randn(6), randn(6)
@@ -91,7 +91,7 @@ Having the same limits across different plots can be done via your `Axis` with:
 
 Now, the example:
 
-```julia (label="fig:complex_layout_double_axis", caption="Complex layout double axis.", width="60%")
+```julia (label="fig:complex_layout_double_axis", caption="Complex layout double axis.")
 function complex_layout_double_axis()
     seed!(123)
     x = range(0, 1, 10)
@@ -131,7 +131,7 @@ Additionally, note that we can create several `Axis`, `Colorbar` and `Legend` ob
 
 Another common layout is a grid of squares for heatmaps:
 
-```julia (label="fig:squares_layout", caption="Squares layout.", width="60%")
+```julia (label="fig:squares_layout", caption="Squares layout.")
 function squares_layout()
     seed!(123)
     letters = reshape(collect('a':'d'), (2, 2))
@@ -160,7 +160,7 @@ Also, the `Dates` module from Julia's standard library will be needed for this e
 using Dates
 ```
 
-```julia (label="fig:mixed_mode_layout", caption="Mixed mode layout.", width="60%")
+```julia (label="fig:mixed_mode_layout", caption="Mixed mode layout.")
 function mixed_mode_layout()
     seed!(123)
     longlabels = ["$(today() - Day(1))", "$(today())", "$(today() + Day(1))"]
@@ -214,7 +214,7 @@ end
 
 Calling it several times builds a more complex figure:
 
-```julia (label="fig:main_figure", caption="Main figure.", width="60%")
+```julia (label="fig:main_figure", caption="Main figure.")
 function main_figure()
     seed!(123) # hide
     fig = Figure()
@@ -238,7 +238,7 @@ For grouped `Axis` (_subplots_) we can use `GridLayout()` which, then, could be 
 By using `GridLayout()` we can group subplots, allowing more freedom to build complex figures.
 Here, using our previous `nested_sub_plot!` we define three sub-groups and one normal `Axis`:
 
-```julia (label="fig:nested_Grid_Layouts", caption="Nested Grid Layouts.", width="60%")
+```julia (label="fig:nested_Grid_Layouts", caption="Nested Grid Layouts.")
 function nested_Grid_Layouts()
     seed!(123) # hide
     fig = Figure(backgroundcolor=RGBf(0.96, 0.96, 0.96))
@@ -281,7 +281,7 @@ end
 
 Then, the `inset` is easily done, as in:
 
-```julia (label="fig:figure_box_inset", caption="Figure box inset.", width="60%")
+```julia (label="fig:figure_box_inset", caption="Figure box inset.")
 function figure_box_inset()
     fig = Figure(size=(600, 400))
     ax = Axis(fig[1, 1], backgroundcolor=:white)
@@ -317,7 +317,7 @@ end
 In the following example, the inset `Axis` with the light gray background would be rescaled if the total figure size changed.
 The _insets_ are bound by the `Axis` positioning.
 
-```julia (label="fig:figure_axis_inset", caption="Figure axis inset.", width="60%")
+```julia (label="fig:figure_axis_inset", caption="Figure axis inset.")
 function figure_axis_inset()
     fig = Figure(size=(600, 400))
     ax = Axis(fig[1, 1], backgroundcolor=:white)

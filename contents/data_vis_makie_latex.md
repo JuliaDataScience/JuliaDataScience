@@ -31,13 +31,13 @@ function LaTeX_Strings()
 end
 ```
 
-```julia (label="fig:latex_strings", caption="Plot with LaTeX strings.", width="60%")
+```julia (label="fig:latex_strings", caption="Plot with LaTeX strings.")
 with_theme(LaTeX_Strings, publication_theme())
 ```
 
 A more involved example adds an equation with `text` and numbers each curve in the legend:
 
-```julia (label="fig:multiple_lines", caption="Multiple lines.", width="60%")
+```julia (label="fig:multiple_lines", caption="Multiple lines.")
 function multiple_lines()
     x = collect(0:10)
     fig = Figure(size=(600, 400), font="CMU Serif")
@@ -59,7 +59,7 @@ Adding some markers and line styles usually helps.
 So, let's do that using [Cycles](https://docs.makie.org/stable/explanations/theming/themes.html#Cycles) for these types.
 Setting `covary=true` cycles all elements together:
 
-```julia (label="fig:multiple_scatters_and_lines", caption="Multiple Scatters and Lines.", width="60%")
+```julia (label="fig:multiple_scatters_and_lines", caption="Multiple Scatters and Lines.")
 function multiple_scatters_and_lines()
     x = collect(0:10)
     cycle = Cycle([:color, :linestyle, :marker], covary=true)

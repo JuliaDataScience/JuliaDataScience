@@ -66,7 +66,7 @@ Now, we apply our new plotting function to the following `DataFrame`:
 df_recipe = DataFrame(A=randn(10), B=randn(10), C=rand(10))
 ```
 
-```julia (label="fig:dfRecipe", caption="DataFrames recipe.", width="60%")
+```julia (label="fig:dfRecipe", caption="DataFrames recipe.")
 fig, ax, obj = dfplot(df_recipe; label = "test")
 axislegend()
 Colorbar(fig[1,2], obj)
@@ -81,7 +81,7 @@ df_names = DataFrame(a1=rand(100), a2=rand(100), a3=rand(100))
 
 and:
 
-```julia (label="fig:dfRecipeArgs", caption="DataFrames recipe with arguments.", width="60%")
+```julia (label="fig:dfRecipeArgs", caption="DataFrames recipe with arguments.")
 dfplot(df_names; x = :a1, y = :a2, c = :a3, marker = 'o',
     axis = (; aspect=1, xlabel = "a1", ylabel = "a2"),
     figure = (; backgroundcolor = :grey90))

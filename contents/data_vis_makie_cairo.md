@@ -15,7 +15,7 @@ CairoMakie.activate!()
 And then the plotting function, in this case `scatterlines(x,y)` for points
 `x=1:10` and `y=1:10`:
 
-```julia (label="fig:firstplot", caption="First plot.", width="60%")
+```julia (label="fig:firstplot", caption="First plot.")
 fig = scatterlines(1:10, 1:10)
 ```
 

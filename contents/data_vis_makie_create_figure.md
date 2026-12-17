@@ -13,7 +13,7 @@ The following subsections add the components one at a time.
 
 ### Figure
 
-```julia (label="fig:fig", caption="Figure canvas.", width="60%")
+```julia (label="fig:fig", caption="Figure canvas.")
 function figure_canvas()
     fig = Figure(;
         figure_padding=(5,5,10,10),
@@ -29,7 +29,7 @@ figure_canvas() # hide
 `Axis` has many more attributes, such as `backgroundcolor`, `xgridcolor` and `title`.
 For a full list, type `?Axis` in the REPL.
 
-```julia (label="fig:fig_axis", caption="Figure and Axis.", width="60%")
+```julia (label="fig:fig_axis", caption="Figure and Axis.")
 function figure_axis()
     fig = Figure(;
         figure_padding=(5,5,10,10),
@@ -78,7 +78,7 @@ Setting `limits` at once or independently for each axis is done by calling
 
 Now, we add a plotting function into our new Axis:
 
-```julia (label="fig:fig_axis_plot", caption="Figure, Axis and plot.", width="60%")
+```julia (label="fig:fig_axis_plot", caption="Figure, Axis and plot.")
 function figure_axis_plot()
     fig = Figure(;
         figure_padding=(5,5,10,10),
@@ -110,7 +110,7 @@ This will collect all the `labels` you might have passed to your plotting functi
 Here we ask for that position explicitly with `position=:rt`, where `:rt` means `right` and `top`; see @fig:plot_legend:
 
 
-```julia (label="fig:plot_legend", caption="Figure, Axis, plot and legend.", width="60%")
+```julia (label="fig:plot_legend", caption="Figure, Axis, plot and legend.")
 function figure_axis_plot_leg()
     fig = Figure(;
         figure_padding=(5,5,10,10),
@@ -169,7 +169,7 @@ set_theme!(;
 
 Plotting the previous figure should take the new default settings defined by `set_theme!(kwargs)`:
 
-```julia (label="fig:setTheme", caption="Example of `set_theme!`.", width="60%")
+```julia (label="fig:setTheme", caption="Example of `set_theme!`.")
 function fig_theme()
     fig = Figure()
     ax = Axis(fig[1,1])
@@ -215,7 +215,7 @@ xyz[1:4, :]
 
 Next, the corresponding plot can be seen in @fig:bubble:
 
-```julia (label="fig:bubble", caption="Bubble plot.", width="60%")
+```julia (label="fig:bubble", caption="Bubble plot.")
 function fig_bubbles(xyz)
     fig = Figure(size=(600,400))
     ax = Axis(fig[1,1]; aspect = DataAspect())

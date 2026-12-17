@@ -162,7 +162,7 @@ Something else that is easy to do is to mix all these plotting functions into ju
 using TestImages
 ```
 
-```julia (label="fig:mixing_surface_contour3d_contour_and_contourf", caption="Mixing surface, contour3d, contour and contourf.", width="60%")
+```julia (label="fig:mixing_surface_contour3d_contour_and_contourf", caption="Mixing surface, contour3d, contour and contourf.")
 function mixing_surface_contour3d_contour_and_contourf()
     img = testimage("coffee.png")
     x, y, z = peaks()
@@ -216,7 +216,7 @@ See a demonstration below^[we are using the `LinearAlgebra` module from Julia's 
 using LinearAlgebra
 ```
 
-```julia (label="fig:arrows_and_streamplot_in_3d", caption="Arrows and streamplot in 3D.", width="60%")
+```julia (label="fig:arrows_and_streamplot_in_3d", caption="Arrows and streamplot in 3D.")
 function arrows_and_streamplot_in_3d()
     seed!(123)
     ps = [Point3f(x, y, z) for x=-3:1:3 for y=-3:1:3 for z=-3:1:3]
@@ -302,7 +302,7 @@ colors = [RGBA(rand(4)...) for v in recmesh.position]
 Then, the plot is simply done with the following function.
 Like the next one, it draws into `LScene`s, so you can turn it:
 
-```julia (label="fig:grid_spheres_and_rectangle_as_plate", caption="Grid spheres and rectangle as plate. Drag a panel to rotate it.", width="60%", figure=webgl)
+```julia (label="fig:grid_spheres_and_rectangle_as_plate", caption="Grid spheres and rectangle as plate. Drag a panel to rotate it.", figure=webgl)
 function grid_spheres_and_rectangle_as_plate()
     seed!(123) # hide
     spheresGrid = [Point3f(i, j, k) for i = 1:2:10 for j = 1:2:10 for k = 1:2:10] # hide
@@ -347,7 +347,7 @@ ztmp2 = abs.(z) ./ maximum(abs.(z)) .+ 0.15
 
 Here $\delta x, \delta y$ are used to specify the box sizes. `cmap2` and `ztmp2` set the color and the transparency of the outline of each box in the right panel. See the output in the next figure.
 
-```julia (label="fig:histogram_or_bars_in_3d", caption="Histogram or bars in 3D. Drag a panel to rotate it.", width="60%", figure=webgl)
+```julia (label="fig:histogram_or_bars_in_3d", caption="Histogram or bars in 3D. Drag a panel to rotate it.", figure=webgl)
 function histogram_or_bars_in_3d()
     x, y, z = peaks(; n=15) # hide
     δx = (x[2] - x[1]) / 2 # hide
@@ -383,7 +383,7 @@ Note that you can also call `lines` or `wireframe` over a mesh object.
 
 For our last example we will show how to do a filled curve in 3D with `band` and some `linesegments`:
 
-```julia (label="fig:filled_line_and_linesegments_in_3D", caption="Filled line and linesegments in 3D.", width="60%")
+```julia (label="fig:filled_line_and_linesegments_in_3D", caption="Filled line and linesegments in 3D.")
 function filled_line_and_linesegments_in_3D()
     xs = range(-3, 3, 10)
     lower = [Point3f(i, -i, 0) for i in range(0, 3, 100)]

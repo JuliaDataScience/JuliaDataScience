@@ -147,7 +147,7 @@ end
 
 Then, using the previously defined `Theme` the output is shown in @fig:plot_with_legend_and_colorbar.
 
-```julia (label="fig:plot_with_legend_and_colorbar", caption="Themed plot with Legend and Colorbar.", width="60%")
+```julia (label="fig:plot_with_legend_and_colorbar", caption="Themed plot with Legend and Colorbar.")
 with_theme(plot_with_legend_and_colorbar, publication_theme())
 ```
 
@@ -156,7 +156,7 @@ Here we used `with_theme`, which is more convenient for the direct application o
 Now, if something needs to be changed after `set_theme!(your_theme)`, we can do it with `update_theme!(size=(500, 400), fontsize=18)`, for example.
 Another approach is to pass additional arguments to the `with_theme` function:
 
-```julia (label="fig:plot_theme_extra_args", caption="Theme with extra args.", width="60%")
+```julia (label="fig:plot_theme_extra_args", caption="Theme with extra args.")
 fig = (size=(600, 400), figure_padding=1, backgroundcolor=:grey90)
 ax = (; aspect=DataAspect(), xlabel=L"x", ylabel=L"y")
 cbar = (; height=Relative(4 / 5))

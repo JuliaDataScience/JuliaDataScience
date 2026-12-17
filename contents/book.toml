@@ -50,6 +50,7 @@ chapters = [
     "data_vis_aog_layouts",
     "data_vis_aog_stats",
     "data_vis_aog_custom",
+    "data_vis_aog_draw",
     "data_vis_aog_makie",
     "appendix",
     "notation",

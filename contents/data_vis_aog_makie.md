@@ -41,7 +41,7 @@ draw!(ax, plt)
 As an example, let's create an advanced layout by combining `Makie.jl` with `AlgebraOfGraphics.jl`.
 We'll use visualizations that we have already covered in this chapter, with `df` from @sec:aog_layers_keyword and `synthetic_df` from @sec:aog_stats:
 
-```julia (label="fig:aog_makie", caption="AlgebraOfGraphics custom layout with Makie.")
+```julia (label="fig:aog_makie", caption="`AlgebraOfGraphics.jl` custom layout with `Makie.jl`.")
 # Figure
 fig = Figure()
 

@@ -16,7 +16,7 @@ For completeness, in @fig:cheat_sheet_glmakie, we show a second cheat sheet that
 Those will be explained in detail in @sec:glmakie.
 It is also drawn with `CairoMakie.jl`.
 `volume` and `contour` on a 3D array need `GLMakie.jl` or `WGLMakie.jl`, so they are missing here; you can see them in @fig:mesh_volume_contour.
-The full list of plotting functions is in [Makie's documentation](https://docs.makie.org/stable/reference/plots/overview.html).
+The full list of plotting functions is in [`Makie.jl`'s documentation](https://docs.makie.org/stable/reference/plots/overview.html).
 
 ```julia (editor=false, label="fig:cheat_sheet_glmakie", caption="Plotting functions in 3D: cheat sheet. Drawn with CairoMakie.", width="100%")
 JDS.cheatsheet_glmakie()

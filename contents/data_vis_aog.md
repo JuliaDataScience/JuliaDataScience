@@ -68,13 +68,13 @@ This function has the following signature:
 mapping(
     x, y, z;
     color,
-    size,
+    markersize,
     ...
 )
 ```
 
-The positional arguments `x`, `y`, and `z` correspond to the X-, Y- and Z-axis mappings and the keyword arguments `color`, `size`, and so on, correspond to the aesthetics mappings.
-The purpose of `mapping` is to encode in a `Layer` information about which columns of the underlying data `AlgebraOfGraphics.jl` will map onto the axes and other visualization aesthetics, e.g. color and size.
+The positional arguments `x`, `y`, and `z` correspond to the X-, Y- and Z-axis mappings and the keyword arguments `color`, `markersize`, and so on, correspond to the aesthetics mappings.
+The purpose of `mapping` is to encode in a `Layer` information about which columns of the underlying data `AlgebraOfGraphics.jl` will map onto the axes and other visualization aesthetics, e.g. color and marker size.
 Let's use `mapping` to encode information regarding X- and Y-axis:
 
 ```julia
@@ -104,7 +104,7 @@ The `visual_layer` is a visual transformation layer that encodes information abo
 Once we have all of the necessary layers we can fuse them together with `*` and apply the `draw` function to get a plot.
 The **`draw` function** will use all of the information from the layer it is being supplied and will send it as **plotting instructions to the activated `Makie.jl` backend**:
 
-```julia (label="fig:aog_basic", caption="AlgebraOfGraphics bar plot.")
+```julia (label="fig:aog_basic", caption="`AlgebraOfGraphics.jl` bar plot.")
 draw(data_layer * mapping_layer * visual_layer)
 ```
 
@@ -112,7 +112,7 @@ draw(data_layer * mapping_layer * visual_layer)
 
 Note that you can just perform all of the `*` operations in a single expression if you don't want to create intermediate variables:
 
-```julia (label="fig:aog_basic_verbose", caption="AlgebraOfGraphics bar plot from a single expression.")
+```julia (label="fig:aog_basic_verbose", caption="`AlgebraOfGraphics.jl` bar plot from a single expression.")
 plt = data(grades_2020()) * mapping(:name, :grade_2020) * visual(BarPlot)
 draw(plt)
 ```
@@ -129,7 +129,7 @@ df = @transform all_grades() :year = ["2020", "2020", "2020", "2020", "2021", "2
 
 Now we can pass the `:year` column to be mapped as both a `color` and `dodge` aesthetic inside `mapping`:
 
-```julia (label="fig:aog_color", caption="AlgebraOfGraphics bar plot with colors as year.")
+```julia (label="fig:aog_color", caption="`AlgebraOfGraphics.jl` bar plot with colors as year.")
 plt = data(df) *
     mapping(
         :name,
@@ -150,7 +150,7 @@ where `source` is the original column name and `target` is a `String` representi
 If we simply use `source => target`, the underlying transformation will be the `identity` function, i.e., no transformation is performed and the data is passed as it is.
 Here's an example:
 
-```julia (label="fig:aog_color_custom", caption="AlgebraOfGraphics bar plot with colors as year and custom labels.")
+```julia (label="fig:aog_color_custom", caption="`AlgebraOfGraphics.jl` bar plot with colors as year and custom labels.")
 plt = data(df) *
     mapping(
         :name => "Name",
@@ -163,7 +163,7 @@ draw(plt)
 
 Let's make use of the `transformation` in `source => transformation => target` to transform our grades scale from 0-10 to 0-100 and also our names to uppercase:
 
-```julia (label="fig:aog_color_custom2", caption="AlgebraOfGraphics bar plot with colors as year, custom labels and transformations.")
+```julia (label="fig:aog_color_custom2", caption="`AlgebraOfGraphics.jl` bar plot with colors as year, custom labels and transformations.")
 plt = data(df) *
     mapping(
         :name => uppercase => "Name",

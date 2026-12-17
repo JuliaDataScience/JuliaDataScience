@@ -1,4 +1,4 @@
-## A Makie Recipe for a DataFrame {#sec:recipe_df}
+## A Makie.jl Recipe for a DataFrame {#sec:recipe_df}
 
 ```julia (editor=false, output=false)
 using CairoMakie
@@ -16,7 +16,7 @@ However, in order for them to work you will still need to use one of the backend
 
 As an example we will code a small **full recipe** for a `DataFrame`. Please refer to the [documentation](https://docs.makie.org/stable/explanations/recipes.html) for more details.
 
-A Makie `recipe` consists of two parts, a plot `type` name defined via `@recipe` and a custom `Makie.plot!` method which creates the actual plot via plotting functions already defined.
+A `Makie.jl` `recipe` consists of two parts, a plot `type` name defined via `@recipe` and a custom `Makie.plot!` method which creates the actual plot via plotting functions already defined.
 
 ```julia (output=false)
 @recipe(DfPlot, df) do scene
@@ -24,7 +24,6 @@ A Makie `recipe` consists of two parts, a plot `type` name defined via `@recipe`
         x = :A,
         y = :B,
         c = :C,
-        color = :red,
         colormap = :plasma,
         markersize = 20,
         marker = :rect,
@@ -57,7 +56,7 @@ end
 ```
 
 Note the extra `[]` at the end of each variable.
-The arguments and attributes of a plot in Makie can change after the plot is created, and `[]` reads their current value.
+The arguments and attributes of a plot in `Makie.jl` can change after the plot is created, and `[]` reads their current value.
 Because we read each value only once, this simple recipe does not update when its inputs change.
 See [observables](https://docs.makie.org/stable/explanations/observables.html) to know more.
 Now, we apply our new plotting function to the following `DataFrame`:
@@ -66,7 +65,7 @@ Now, we apply our new plotting function to the following `DataFrame`:
 df_recipe = DataFrame(A=randn(10), B=randn(10), C=rand(10))
 ```
 
-```julia (label="fig:dfRecipe", caption="DataFrames recipe.")
+```julia (label="fig:dfRecipe", caption="`DataFrames.jl` recipe.")
 fig, ax, obj = dfplot(df_recipe; label = "test")
 axislegend()
 Colorbar(fig[1,2], obj)
@@ -81,7 +80,7 @@ df_names = DataFrame(a1=rand(100), a2=rand(100), a3=rand(100))
 
 and:
 
-```julia (label="fig:dfRecipeArgs", caption="DataFrames recipe with arguments.")
+```julia (label="fig:dfRecipeArgs", caption="`DataFrames.jl` recipe with arguments.")
 dfplot(df_names; x = :a1, y = :a2, c = :a3, marker = 'o',
     axis = (; aspect=1, xlabel = "a1", ylabel = "a2"),
     figure = (; backgroundcolor = :grey90))

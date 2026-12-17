@@ -40,7 +40,7 @@ A more involved example adds an equation with `text` and numbers each curve in t
 ```julia (label="fig:multiple_lines", caption="Multiple lines.")
 function multiple_lines()
     x = collect(0:10)
-    fig = Figure(size=(600, 400), font="CMU Serif")
+    fig = Figure(size=(600, 400))
     ax = Axis(fig[1, 1], xlabel=L"x", ylabel=L"f(x,a)")
     for i = 0:10
         lines!(ax, x, i .* x; label=latexstring("$(i) x"))
@@ -64,7 +64,7 @@ function multiple_scatters_and_lines()
     x = collect(0:10)
     cycle = Cycle([:color, :linestyle, :marker], covary=true)
     set_theme!(Lines=(cycle=cycle,), Scatter=(cycle=cycle,))
-    fig = Figure(size=(600, 400), font="CMU Serif")
+    fig = Figure(size=(600, 400))
     ax = Axis(fig[1, 1], xlabel=L"x", ylabel=L"f(x,a)")
     for i in x
         lines!(ax, x, i .* x; label=L"%$i x")

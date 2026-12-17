@@ -66,7 +66,7 @@ df = responses()
 As we can see, `select!` allocates less than `select`.
 So, it should be faster, while consuming less memory.
 
-### Copying versus Not Copying Columns {#sec:df_performance_df_copy}
+### Copying Versus Not Copying Columns {#sec:df_performance_df_copy}
 
 There are **two ways to access a DataFrame column**.
 They differ in what they return: one returns the column itself without copying it and the other creates a whole new column by copying the original column.
@@ -96,7 +96,7 @@ df[!, :id]
 When we access a column without copying it we are making zero allocations and our code should be faster.
 So, if you don't need a copy, always access your `DataFrame`'s columns with `df.col` or `df[!, :col]` instead of `df[:, :col]`.
 
-### CSV.read versus CSV.File {#sec:df_performance_csv_read_file}
+### CSV.read Versus CSV.File {#sec:df_performance_csv_read_file}
 
 If you take a look at the help output for `CSV.read`, you will see that `CSV.read` is a convenience function that accepts the same keyword arguments as `CSV.File`.
 Both `CSV.read` and `CSV.File` will read the contents of a CSV file, but they differ in the default behavior.
@@ -207,7 +207,7 @@ Now let's see how we would fare with compression:
 Base.summarysize(categorical(one_mi_vec; compress=true))
 ```
 
-We reduced the size to 25% (one quarter) of the original uncompressed vector size without losing information.
+We reduced the size to 25% (one quarter) of the uncompressed categorical vector, and to one eighth of the raw strings, without losing information.
 Our compressed categorical vector now has about 1 million bytes, or 1 MB.
 
 So whenever possible, in the interest of performance, consider using `compress=true` in your categorical data.

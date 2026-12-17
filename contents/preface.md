@@ -104,7 +104,7 @@ To read our code, you don't need to know our style guide.
 You'll figure it out when reading.
 If you do want to see the details of our style guide, check out @sec:notation.
 
-## Acknowledgements
+## Acknowledgments {#acknowledgements}
 
 Many people have contributed directly and indirectly to this book.
 

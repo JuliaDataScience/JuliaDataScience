@@ -5,9 +5,9 @@ using CairoMakie
 using Random: seed!
 ```
 
-The basic container object in Makie is `Figure`, a canvas where we can add objects like `Axis`, `Colorbar`, `Legend`, etc.
+The basic container object in `Makie.jl` is `Figure`, a canvas where we can add objects like `Axis`, `Colorbar`, `Legend`, etc.
 
-For `Figure`, we have attributes like `backgroundcolor`, `size`, `font` and `fontsize` as well as the `figure_padding` which changes the amount of space around the figure content, see the colored area in @fig:fig.
+For `Figure`, we have attributes like `backgroundcolor`, `size`, `fonts` and `fontsize` as well as the `figure_padding` which changes the amount of space around the figure content, see the colored area in @fig:fig_axis.
 It can take one number for all sides, or a tuple of four numbers for left, right, bottom and top.
 The following subsections add the components one at a time.
 
@@ -190,7 +190,7 @@ end
 fig_theme() # hide
 ```
 
-Calling `set_theme!()` without arguments resets Makie to its default settings:
+Calling `set_theme!()` without arguments resets `Makie.jl` to its default settings:
 
 ```julia (output=false)
 set_theme!()

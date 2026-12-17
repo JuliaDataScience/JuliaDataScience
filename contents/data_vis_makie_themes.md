@@ -3,7 +3,6 @@
 ```julia (editor=false, output=false)
 using CairoMakie
 import Makie
-import Distributions
 import Random
 CairoMakie.activate!()
 Random.seed!(123)
@@ -46,7 +45,7 @@ function demo_figure()
         valign=:top
         )
     for μσ in μσpairs
-        density!(ax2, rand(Distributions.Normal(μσ...),1000);
+        density!(ax2, μσ[1] .+ μσ[2] .* randn(1000);
             label="$(μσ[1]),$(μσ[2])")
     end
     Legend(fig[1,2, Top()], ax2;
@@ -68,7 +67,7 @@ end
 We used several keyword arguments for `Axis`, `Legend` and `Colorbar`;
 please play with them and see how they work.
 
-Makie comes with six predefined themes:
+`Makie.jl` comes with six predefined themes:
 
 > - `theme_dark()`
 > - `theme_black()`
@@ -115,22 +114,26 @@ You can also define a custom `Theme` and apply it with `with_theme(your_plot, yo
 For instance, the following theme could be a simple version for a publication quality template:
 
 ```julia (output=false)
-publication_theme() = Theme(
-    fontsize=16,
-    font="CMU Serif",
-    Axis=(
-        xlabelsize=20,xlabelpadding=-5,
-        xgridstyle=:dash, ygridstyle=:dash,
-        xtickalign=1, ytickalign=1,
-        yticksize=10, xticksize=10,
-        xlabel="x", ylabel="y"
-        ),
-    Legend=(framecolor=(:black, 0.5), backgroundcolor=(:white, 0.5)),
-    Colorbar=(ticksize=16, tickalign=1, spinewidth=0.5),
+publication_theme() = merge(
+    Theme(
+        fontsize=16,
+        Axis=(
+            xlabelsize=20,xlabelpadding=-5,
+            xgridstyle=:dash, ygridstyle=:dash,
+            xtickalign=1, ytickalign=1,
+            yticksize=10, xticksize=10,
+            xlabel="x", ylabel="y"
+            ),
+        Legend=(framecolor=(:black, 0.5), backgroundcolor=(:white, 0.5)),
+        Colorbar=(ticksize=16, tickalign=1, spinewidth=0.5),
+    ),
+    theme_latexfonts(),
 )
 ```
 
-For simplicity, we use it to plot `scatterlines` and a `heatmap`:
+`merge` adds the fonts of `theme_latexfonts()` to our settings, so that all the text in a figure uses the same fonts as its LaTeX labels.
+
+For simplicity, we use our theme to plot `scatterlines` and a `heatmap`:
 
 ```julia (output=false)
 function plot_with_legend_and_colorbar()
@@ -151,7 +154,8 @@ Then, using the previously defined `Theme` the output is shown in @fig:plot_with
 with_theme(plot_with_legend_and_colorbar, publication_theme())
 ```
 
-Here we used `with_theme`, which is more convenient for the direct application of a theme than the `do` syntax. You should use the latter if you want to pass extra arguments to the theme that is going to be applied.
+Here we passed the plotting function to `with_theme` directly, which is more convenient for the direct application of a theme than the `do` syntax.
+The `do` syntax reads better when you also pass extra arguments to the theme that is going to be applied, as we do below.
 
 Now, if something needs to be changed after `set_theme!(your_theme)`, we can do it with `update_theme!(size=(500, 400), fontsize=18)`, for example.
 Another approach is to pass additional arguments to the `with_theme` function:

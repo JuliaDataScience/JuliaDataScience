@@ -21,7 +21,7 @@ df = @transform all_grades() :year = ["2020", "2020", "2020", "2020", "2021", "2
 The first three examples use `df`, the grades with a `:year` column from @sec:aog_layers_keyword.
 Let's first cover `expectation`:
 
-```julia (label="fig:aog_expectation", caption="AlgebraOfGraphics bar plot with expectation.")
+```julia (label="fig:aog_expectation", caption="`AlgebraOfGraphics.jl` bar plot with expectation.")
 plt = data(df) *
     mapping(:name, :grade) *
     expectation()
@@ -34,7 +34,7 @@ Note that we don't need a visual transformation layer (`visual(BarPlot)`) since 
 
 Next, we'll show an example with `frequency`:
 
-```julia (label="fig:aog_frequency", caption="AlgebraOfGraphics bar plot with frequency.")
+```julia (label="fig:aog_frequency", caption="`AlgebraOfGraphics.jl` bar plot with frequency.")
 plt = data(df) *
     mapping(:name) *
     frequency()
@@ -47,7 +47,7 @@ Note that, as previously, we don't need a visual transformation layer (`visual(B
 Now, an example with `density`.
 Both `AlgebraOfGraphics.jl` and `Makie.jl` export a function named `density`, so we write `AlgebraOfGraphics.density()` to tell Julia which one we want:
 
-```julia (label="fig:aog_density", caption="AlgebraOfGraphics density plot.")
+```julia (label="fig:aog_density", caption="`AlgebraOfGraphics.jl` density plot.")
 plt = data(df) *
     mapping(:grade) *
     AlgebraOfGraphics.density()
@@ -74,7 +74,7 @@ first(synthetic_df, 5)
 
 Let's begin with `linear`:
 
-```julia (label="fig:aog_linear", caption="AlgebraOfGraphics scatter plot with linear trend estimation.")
+```julia (label="fig:aog_linear", caption="`AlgebraOfGraphics.jl` scatter plot with linear trend estimation.")
 plt = data(synthetic_df) *
     mapping(:x, :y) *
     (visual(Scatter) + linear())
@@ -93,7 +93,7 @@ where:
 
 Finally, the same example as before but now replacing `linear` with `smooth`:
 
-```julia (label="fig:aog_smooth", caption="AlgebraOfGraphics scatter plot with smooth trend estimation.")
+```julia (label="fig:aog_smooth", caption="`AlgebraOfGraphics.jl` scatter plot with smooth trend estimation.")
 plt = data(synthetic_df) *
     mapping(:x, :y) *
     (visual(Scatter) + smooth())

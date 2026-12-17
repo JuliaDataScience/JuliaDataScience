@@ -28,8 +28,8 @@ end
 
 > **_NOTE:_**
 > `@chain` inserts the result of the previous operation as the first positional argument of the next one (use `_` to put it somewhere else).
-> This is not a problem in `DataFrames.jl` and `DataFramesMeta.jl`,
-> since the `DataFrame` is always the first positional argument.
+> This is rarely a problem in `DataFrames.jl` and `DataFramesMeta.jl`,
+> since the `DataFrame` is the first positional argument of almost every function (`filter` is an exception, see @sec:filter).
 
 We can also nest as many `begin ... end` blocks as we want inside the operations:
 

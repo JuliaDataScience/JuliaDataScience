@@ -22,7 +22,7 @@ For the numeric column `:grade_2020`, we get the mean, minimum, median and maxim
 For the text column `:name`, the mean and median are left empty, and the minimum and maximum are the first and last names in alphabetical order.
 The `:nmissing` column counts the `missing` values in each column (@sec:missing).
 
-To retrieve a **vector** for `name`, we can access the `DataFrame` with the `.`, as we did previously with `struct`s in @sec:struct:
+To retrieve a **vector** for `:name`, we can access the `DataFrame` with the `.`, as we did previously with `struct`s in @sec:struct:
 
 ```julia
 function names_grades1()
@@ -69,10 +69,10 @@ function grade_2020(i::Int)
     df = grades_2020()
     df[i, :]
 end
-grade_2020(2) # hide
+grade_2020(2)
 ```
 
-We can also get only the `name` column for the first 2 rows using **slicing** (again similar to an `Array`):
+We can also get only the `:name` column for the first 2 rows using **slicing** (again similar to an `Array`):
 
 ```julia
 grades_indexing(df) = df[1:2, :name]
@@ -88,7 +88,7 @@ function grade_2020(name::String)
     dic = Dict(zip(df.name, df.grade_2020))
     dic[name]
 end
-grade_2020("Bob") # hide
+grade_2020("Bob")
 ```
 
 which works because `zip` loops through `df.name` and `df.grade_2020` at the same time like a "zipper":
@@ -132,14 +132,14 @@ As a simple example, we can create a function `equals_alice` that checks whether
 
 ```julia (output=text)
 equals_alice(name::String) = name == "Alice"
-equals_alice("Bob") # hide
+equals_alice("Bob")
 ```
 
 ```julia (output=text)
 equals_alice("Alice")
 ```
 
-Equipped with such a function, we can use it as our function `f` to keep only the rows for which `name` equals "Alice":
+Equipped with such a function, we can use it as our function `f` to keep only the rows for which `:name` equals "Alice":
 
 ```julia
 filter(:name => equals_alice, grades_2020())

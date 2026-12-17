@@ -63,7 +63,7 @@ select(grades_2020(), :, :grade_2020 => plus_one => :grade_2020)
 ```
 
 where the `:` means "all the columns that we didn't include yet" as described in @sec:select.
-Alternatively, you can also use Julia's broadcasting and modify the column `grade_2020` by accessing it with `df.grade_2020`:
+Alternatively, you can also use Julia's broadcasting and modify the column `:grade_2020` by accessing it with `df.grade_2020`:
 
 ```julia
 df = grades_2020()

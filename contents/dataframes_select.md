@@ -24,7 +24,7 @@ end
 responses() # hide
 ```
 
-Here, the data represents answers for five questions (`q1`, `q2`, ..., `q5`) in a given questionnaire.
+Here, the data represents answers for five questions (`:q1`, `:q2`, ..., `:q5`) in a given questionnaire.
 We will start by "selecting" a few columns from this dataset.
 As usual, we use **symbols** to specify columns:
 
@@ -69,7 +69,7 @@ It's also fine to mix and match columns that we want to preserve with columns th
 select(responses(), :q5, Not(:q5))
 ```
 
-Note how `q5` is now the first column in the `DataFrame` returned by `select`.
+Note how `:q5` is now the first column in the `DataFrame` returned by `select`.
 There is a more clever way to achieve the same using `:`.
 The colon `:` can be thought of as "all the columns that we didn't include yet".
 For example:
@@ -78,7 +78,7 @@ For example:
 select(responses(), :q5, :)
 ```
 
-Or, to put `q5` at the second position[^sudete]:
+Or, to put `:q5` at the second position[^sudete]:
 
 [^sudete]: thanks to Sudete on Discourse (<https://discourse.julialang.org/t/pull-dataframes-columns-to-the-front/60327/4>) for this suggestion.
 
@@ -214,7 +214,7 @@ Since age in our data is ordinal (`ordered=true`), we can properly compare categ
 
 ```julia (output=text)
 df = correct_types()
-a = df[1, :age]
+a = df[3, :age]
 b = df[2, :age]
 a < b
 ```

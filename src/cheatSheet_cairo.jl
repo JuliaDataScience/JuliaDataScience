@@ -47,10 +47,10 @@ function cheatsheet_cairomakie()
         axs[8].title = "stairs(x, y)"
 
         vlines!(axs[9], [pi, 2pi, 3pi]; color=:orangered)
-        axs[9].title = "vlines(x, y)"
+        axs[9].title = "vlines(x)"
 
         hlines!(axs[10], [pi, 2pi, 3pi]; color=:black)
-        axs[10].title = "hlines(x, y)"
+        axs[10].title = "hlines(y)"
 
         vspan!(axs[11], [0, 2pi, 4pi], [pi, 3pi, 5pi];
             color=1:3, colormap=(:blues, 0.5))

@@ -204,7 +204,7 @@ mixing_surface_contour3d_contour_and_contourf() # hide
 ```
 
 Not bad, right? From there it is clear that any `heatmap`, `contour`, `contourf` or `image` can be plotted into any plane via a `transformation`, and that the panels of an `Axis3` can be colored, e.g. `xzpanelcolor=:black`.
-We call `reset_limits!` before reading `ax1.finallimits`: Makie computes the limits of an axis only when the figure is drawn, so without it the two planes would sit at the default limits, 0 and 1.
+We call `reset_limits!` before reading `ax1.finallimits`: `Makie.jl` computes the limits of an axis only when the figure is drawn, so without it the two planes would sit at the default limits, 0 and 1.
 `CairoMakie.jl` can draw an `image` in a 3D plane only without interpolation, hence `interpolate=false`.
 
 ### Arrows and Streamplots
@@ -278,7 +278,7 @@ So far, we have covered most of the 3D use cases.
 Taking as reference the previous example one can do the following custom plot with spheres and rectangles:
 
 ```julia
-using GeometryBasics, Colors
+using GeometryBasics, Colors, ColorSchemes
 ```
 
 For the spheres let's do a rectangular grid. Also, we will use a different color for each one of them.

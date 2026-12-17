@@ -58,7 +58,7 @@ function first_layout_fixed()
     seed!(123)
     x, y, z = randn(6), randn(6), randn(6)
     fig = Figure(figure_padding=(0, 3, 5, 2), size=(600, 400),
-        backgroundcolor=:snow2, font="CMU Serif")
+        backgroundcolor=:snow2)
     ax = Axis(fig[1, 1], xlabel=L"x", ylabel=L"y",
         title="Layout example", backgroundcolor=:white)
     pltobj = scatter!(ax, x, y; color=z, label="scatters")
@@ -98,7 +98,6 @@ function complex_layout_double_axis()
     y = range(0, 1, 10)
     z = rand(10, 10)
     fig = Figure(size=(700, 400),
-        font="CMU Serif",
         backgroundcolor=:snow2
         )
     ax1 = Axis(fig, xlabel=L"x", ylabel=L"y")
@@ -165,7 +164,7 @@ function mixed_mode_layout()
     seed!(123)
     longlabels = ["$(today() - Day(1))", "$(today())", "$(today() + Day(1))"]
     fig = Figure(size=(600, 400), fontsize=12,
-        backgroundcolor=:snow2, font="CMU Serif")
+        backgroundcolor=:snow2)
     ax1 = Axis(fig[1, 1], xlabel="x", alignmode=Mixed(bottom=0))
     ax2 = Axis(fig[1, 2], xticklabelrotation=π/2, alignmode=Mixed(bottom=0),
         xticks=([1, 5, 10], longlabels))
@@ -196,7 +195,7 @@ Also, see how `colsize!` and `rowsize!` are being used for different columns and
 You could also put a number instead of `Auto()`, but then that row or column gets a fixed size.
 And, additionally, one could also give a `height` or `width` when defining the `Axis`, as in `Axis(fig, height=50)` which will be fixed as well.
 
-### Nested `Axis` (_subplots_)
+### Nested `Axis` (_Subplots_)
 
 It is also possible to define a set of `Axis` (_subplots_) explicitly, and use it to build a main figure with several rows and columns.
 For instance, the following is a "complicated" arrangement of `Axis`:
@@ -265,7 +264,7 @@ Now, using `rowgap!` or `colsize!` over each group is possible and `rowsize!` an
 ### Inset Plots
 
 Here, we show two possible ways of doing `inset` plots by initially defining auxiliary functions.
-Makie's documentation also has a tutorial on [creating an inset plot](https://docs.makie.org/stable/tutorials/inset-plot-tutorial.html).
+`Makie.jl`'s documentation also has a tutorial on [creating an inset plot](https://docs.makie.org/stable/tutorials/inset-plot-tutorial.html).
 The first one is by doing a `BBox`, which lives in the whole `Figure` space:
 
 ```julia (output=false)

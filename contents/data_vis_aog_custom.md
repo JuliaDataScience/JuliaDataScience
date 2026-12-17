@@ -19,7 +19,7 @@ you can **customize `AlgebraOfGraphics.jl` visualizations inside the `visual` tr
 For example the `linear` statistical transformation plot of `synthetic_df` from @sec:aog_stats can be customized both with the marker objects in the scatter plot and with the line object in the linear trend plot.
 We can customize anything that `Makie.jl`'s plotting types support inside `visual`:
 
-```julia (label="fig:aog_custom_visual", caption="AlgebraOfGraphics customized scatter plot with linear trend estimation.")
+```julia (label="fig:aog_custom_visual", caption="`AlgebraOfGraphics.jl` customized scatter plot with linear trend estimation.")
 blue = visual(Scatter; color=:steelblue, marker=:cross)
 red = linear() *
     subvisual(:prediction; color=:red, linestyle=:dot, linewidth=5) *

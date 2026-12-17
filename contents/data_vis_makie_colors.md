@@ -34,7 +34,7 @@ function set_colors_and_cycle()
 
     axis = (; xlabel=L"x(\theta)", ylabel=L"y(\theta)",
         title="Epicycloid", aspect=DataAspect())
-    figure = (; size=(600, 400), font="CMU Serif")
+    figure = (; size=(600, 400))
 
     fig, ax, _ = lines(x(1, 1, θ), y(1, 1, θ); color="firebrick1", # string
         label=L"1.0", axis=axis, figure=figure)
@@ -63,7 +63,7 @@ The next examples pass a colormap as a `Symbol`, as a `String` and, for categori
 See `?cgrad` for more information.
 
 ```julia (label="fig:Reverse_colormap_sequential", caption="Reverse sequential colormap and colorrange.")
-figure = (; size=(600, 400), font="CMU Serif")
+figure = (; size=(600, 400))
 axis = (; xlabel=L"x", ylabel=L"y", aspect=DataAspect())
 fig, ax, pltobj = heatmap(rand(20, 20); colorrange=(0, 1),
     colormap=Reverse(:viridis), axis=axis, figure=figure)
@@ -83,7 +83,7 @@ using ColorSchemes
 ```
 
 ```julia (label="fig:diverging_colormap", caption="Diverging Colormap with low and high clip.")
-figure = (; size=(600, 400), font="CMU Serif")
+figure = (; size=(600, 400))
 axis = (; xlabel=L"x", ylabel=L"y", aspect=DataAspect())
 fig, ax, pltobj = heatmap(randn(20, 20); colorrange=(-2, 2),
     colormap="diverging_rainbow_bgymr_45_85_c67_n256",
@@ -106,7 +106,7 @@ Random.seed!(123)
 ```
 
 ```julia (label="fig:categorical_colormap", caption="Categorical Colormap.")
-figure = (; size=(600, 400), font="CMU Serif")
+figure = (; size=(600, 400))
 axis = (; xlabel=L"x", ylabel=L"y", aspect=DataAspect())
 #cmap = ColorScheme(range(colorant"red", colorant"green", length=3))
 # this is another way to obtain a colormap, not used here, but try it.
@@ -128,7 +128,7 @@ You will get an interpolated colormap between those colors.
 Also, hexadecimal coded colors are accepted. So, on top of our heatmap let's put one semi-transparent point with a hexadecimal color.
 
 ```julia (label="fig:colormap_two_colors", caption="Colormap from two colors.")
-figure = (; size=(600, 400), font="CMU Serif")
+figure = (; size=(600, 400))
 axis = (; xlabel=L"x", ylabel=L"y", aspect=DataAspect())
 fig, ax, pltobj = heatmap(rand(20, 20); colorrange=(0, 1),
     colormap=["red", "black"], axis=axis, figure=figure)
@@ -179,7 +179,7 @@ function scatters_and_lines()
     xh = range(4, 6, 25)
     yh = range(70, 95, 25)
     h = randn(25, 25)
-    fig = Figure(size=(600, 400), font="CMU Serif")
+    fig = Figure(size=(600, 400))
     ax = Axis(fig[1, 1]; xlabel=L"x", ylabel=L"f(x,a)")
     for i in x
         lines!(ax, x, i .* x; label=latexstring("$(i) x"))

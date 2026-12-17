@@ -1689,7 +1689,7 @@ Other names inside the module are still reachable as `ModuleName.name`.
 ### Dates {#sec:dates}
 
 Knowing how to handle dates and timestamps is important in data science.
-As we said in _Why Julia?_ (@sec:why_julia) section, Python's `pandas` uses its own `datetime` type to handle dates.
+As we said in _Why Julia?_ (@sec:why_julia), Python's `pandas` uses its own `datetime` type to handle dates.
 The same is true in the R tidyverse's `lubridate` package, which also defines its own `datetime` type to handle dates.
 In Julia, packages don't need to write their own dates logic, because Julia has a dates module in its standard library called `Dates`.
 
@@ -2024,7 +2024,7 @@ rand(1.0:3.0, (2, 2))
 
 `randn` follows the same general principle as `rand` but now it only returns numbers generated from the **standard normal distribution**.
 The standard normal distribution is the normal distribution with mean 0 and standard deviation 1.
-The default type is `Float64` and it only allows for subtypes of `AbstractFloat` or `Complex`:
+The default type is `Float64` and it only allows for subtypes of `AbstractFloat`, or `Complex` numbers made of them:
 
 ```julia (output=text)
 randn()
@@ -2084,7 +2084,7 @@ Suppose you want to **download a file from the internet to your local storage**.
 You can accomplish this with the `download` function.
 The first and only required argument is the file's URL.
 You can also specify as a second argument the desired output path for the downloaded file (don't forget the filesystem best practices!).
-If you don't specify a second argument, Julia will, by default, save the file to a temporary path that it gets from the `tempname` function.
+If you don't specify a second argument, Julia will, by default, save the file in a new temporary directory, under the name it has in the URL.
 
 Let's load the `Downloads` module:
 
@@ -2099,7 +2099,7 @@ By default, it returns a string that holds the file path for the downloaded file
 ```julia (output=text)
 url = "https://raw.githubusercontent.com/JuliaDataScience/JuliaDataScience/main/Project.toml"
 
-my_file = Downloads.download(url) # saved to a path from tempname()
+my_file = Downloads.download(url) # saved in a temporary directory
 ```
 
 With `readlines`, we can look at the first 4 lines of our downloaded file:

@@ -195,7 +195,7 @@ function grades_2020(rows::Vector{Int})
     df = grades_2020()
     df[rows, :]
 end
-grades_2020([3, 4]) # hide
+grades_2020([3, 4])
 ```
 
 This way of using functions to wrap around basic functionality in programming languages and packages is quite common.

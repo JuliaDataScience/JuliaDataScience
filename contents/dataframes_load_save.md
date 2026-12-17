@@ -21,7 +21,7 @@ We focus on CSV, see @sec:csv, and Excel, see @sec:excel, file formats since tho
 CSV files have two advantages over other data storage files.
 First, they do exactly what the name indicates they do, namely storing values by separating them using commas `,`.
 This acronym is also used as the file extension.
-So, be sure that you save your files using the ".csv" extension such as "myfile.csv".
+So, be sure that you save your files using the `.csv` extension such as `myfile.csv`.
 To demonstrate how a CSV file looks, we can add the [`CSV.jl`](https://csv.juliadata.org/v0.10/) package using the `Pkg` REPL mode (@sec:project_management_creating):
 
 ```julia-repl
@@ -90,7 +90,7 @@ So, `CSV.jl` adds quotation marks `"` around the comma-containing values.
 Another common way to solve this problem is to write the data to a **t**ab-**s**eparated **v**alues (TSV) file format.
 This assumes that the data doesn't contain tabs, which holds in most cases.
 
-Note that TSV files can also be read using a simple text editor, and these files use the ".tsv" extension.
+Note that TSV files can also be read using a simple text editor, and these files use the `.tsv` extension.
 
 ```julia (output=text)
 function write_comma_tsv()
@@ -112,7 +112,7 @@ read(write_space_separated(), String)
 Text(read("grades-space-separated.csv", String)) # hide
 ```
 
-By convention, it's still best to give files with special delimiters, such as ";", the ".csv" extension.
+By convention, it's still best to give files with special delimiters, such as ";", the `.csv` extension.
 
 Loading CSV files using `CSV.jl` is done in a similar way.
 You can use `CSV.read` and specify in what kind of format you want the output.

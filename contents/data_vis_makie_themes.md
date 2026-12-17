@@ -4,22 +4,25 @@
 using CairoMakie
 import Makie
 import Distributions
+import Random
 CairoMakie.activate!()
+Random.seed!(123)
 ```
 
 There are several ways to affect the general appearance of your plots.
-Either, you could use a [predefined theme](https://docs.makie.org/stable/documentation/theming/predefined_themes/) or your own custom theme.
+You can use a [predefined theme](https://docs.makie.org/stable/explanations/theming/predefined_themes.html) or your own custom theme.
 For example, use the predefined dark theme via `with_theme(your_plot_function, theme_dark())`.
-Or, build your own with `Theme(kwargs)` or even update the one that is active with `update_theme!(kwargs)`.
+You can also build your own with `Theme(kwargs)`, or update the one that is active with `update_theme!(kwargs)`.
 
 You can also do `set_theme!(theme; kwargs...)` to change the current default theme to `theme` and override or add attributes given by `kwargs`.
 If you do this and want to reset all previous settings just do `set_theme!()` with no arguments.
-See the following examples, where we had prepared a `demo_figure` with different characteristics, such that most attributes for each theme can be appreciated.
+See the following examples, where we prepared a `demo_figure` that shows most of the attributes a theme changes.
 
-Our `demo_figure` plotting function looks like follows:
+Our `demo_figure` plotting function looks as follows:
 
 ```julia (output=false)
 function demo_figure()
+    Random.seed!(123) # hide
     # contourf
     x=y= range(-2.3, 2.3, length=100)
     z=-2x .* exp.(-x .^ 2 .- (y') .^ 2)
@@ -62,21 +65,22 @@ function demo_figure()
 end
 ```
 
-Where we had use several keyword arguments for `Axis`, `Legend` and `Colorbar`,
+We used several keyword arguments for `Axis`, `Legend` and `Colorbar`;
 please play with them and see how they work.
 
-Currently, there are five themes:
+Makie comes with six predefined themes:
 
 > - `theme_dark()`
 > - `theme_black()`
 > - `theme_ggplot2()`
 > - `theme_minimal()`
 > - `theme_light()`
+> - `theme_latexfonts()`
 
 ```julia (editor=false, label="fig:makie_themes", caption="Predefined themes.", width="100%")
 function themes_gallery()
-    fig = Figure(size=(1200, 1250))
-    aximg = [Axis(fig[i,j], aspect = DataAspect()) for i in 1:3 for j in 1:2]
+    fig = Figure(size=(1200, 1650))
+    aximg = [Axis(fig[i,j], aspect = DataAspect()) for i in 1:4 for j in 1:2]
     img = demo_figure()
     image!(aximg[1], rotr90(img), interpolate=false)
     aximg[1].title="demo_figure()"
@@ -95,6 +99,9 @@ function themes_gallery()
     imgb = with_theme(demo_figure, theme_black())
     image!(aximg[6], rotr90(imgb), interpolate=false)
     aximg[6].title="with_theme(demo_figure, theme_black())"
+    imgb = with_theme(demo_figure, theme_latexfonts())
+    image!(aximg[7], rotr90(imgb), interpolate=false)
+    aximg[7].title="with_theme(demo_figure, theme_latexfonts())"
     hidedecorations!.(aximg)
     hidespines!.(aximg)
     rowgap!(fig.layout,0)
@@ -104,7 +111,7 @@ end
 themes_gallery()
 ```
 
-Another alternative is defining a custom `Theme` by doing `with_theme(your_plot, your_theme())`.
+You can also define a custom `Theme` and apply it with `with_theme(your_plot, your_theme())`.
 For instance, the following theme could be a simple version for a publication quality template:
 
 ```julia (output=false)
@@ -123,7 +130,7 @@ publication_theme() = Theme(
 )
 ```
 
-Which, for simplicity we use it to plot `scatterlines` and a `heatmap`.
+For simplicity, we use it to plot `scatterlines` and a `heatmap`:
 
 ```julia (output=false)
 function plot_with_legend_and_colorbar()
@@ -138,16 +145,16 @@ function plot_with_legend_and_colorbar()
 end
 ```
 
-Then, using the previously defined `Theme` the output is shown in Figure (@fig:plot_with_legend_and_colorbar).
+Then, using the previously defined `Theme` the output is shown in @fig:plot_with_legend_and_colorbar.
 
 ```julia (label="fig:plot_with_legend_and_colorbar", caption="Themed plot with Legend and Colorbar.", width="60%")
 with_theme(plot_with_legend_and_colorbar, publication_theme())
 ```
 
-Here we have use `with_theme` which is more convenient for the direct application of a theme than the `do` syntax. You should use the latter if you want to include extra arguments to the theme that is going to be applied.
+Here we used `with_theme`, which is more convenient for the direct application of a theme than the `do` syntax. You should use the latter if you want to pass extra arguments to the theme that is going to be applied.
 
 Now, if something needs to be changed after `set_theme!(your_theme)`, we can do it with `update_theme!(size=(500, 400), fontsize=18)`, for example.
-Another approach will be to pass additional arguments to the `with_theme` function:
+Another approach is to pass additional arguments to the `with_theme` function:
 
 ```julia (label="fig:plot_theme_extra_args", caption="Theme with extra args.", width="60%")
 fig = (size=(600, 400), figure_padding=1, backgroundcolor=:grey90)
@@ -158,5 +165,6 @@ with_theme(publication_theme(); fig..., Axis=ax, Colorbar=cbar) do
 end
 ```
 
-Where the $x$ and $y$ labels have a Latex format due to `L"..."`.
-Most basic Latex strings are already supported by Makie, however to fully exploit this integration is recommend to also load the package LaTeXStrings as stated in the next section.
+The $x$ and $y$ labels are rendered as LaTeX because of `L"..."`.
+`Makie.jl` provides the `L"..."` string macro itself, so this works without loading another package.
+To build LaTeX strings in other ways, for example with the `latexstring` function, you also need `LaTeXStrings.jl`, as shown in the next section.

@@ -16,17 +16,18 @@ The source code is available at [GitHub](https://github.com/JuliaDataScience/Jul
 To cite the content, please use:
 
 ```plaintext
-Storopoli, Huijzer and Alonso (2021). Julia Data Science. https://juliadatascience.github.io/JuliaDataScience. ISBN: 9798489859165.
+Storopoli, Huijzer and Alonso (2026). Julia Data Science. Second edition. https://juliadatascience.github.io/JuliaDataScience. ISBN: 9798489859165.
 ```
 
 Or in BibTeX format:
 
 ```plaintext
-@book{storopolihuijzeralonso2021juliadatascience,
+@book{storopolihuijzeralonso2026juliadatascience,
   title = {Julia Data Science},
   author = {Jose Storopoli and Rik Huijzer and Lazaro Alonso},
+  edition = {2},
   url = {https://juliadatascience.github.io/JuliaDataScience},
-  year = {2021},
+  year = {2026},
   isbn = {9798489859165}
 }
 ```

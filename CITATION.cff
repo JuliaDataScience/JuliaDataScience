@@ -1,9 +1,10 @@
-# Based on https://github.com/citation-file-format/citation-file-format/blob/main/examples/1.2.0/pass/key-complete/CITATION.cff.
-
 cff-version: "1.2.0"
 message: "If you use this book, please cite it as below."
+title: "Julia Data Science"
+version: 2.0.0
+date-released: 2026-12-17
 
-authors:
+authors: &authors
   - family-names: Storopoli
     given-names: Jose
     orcid: "https://orcid.org/0000-0002-0559-5176"
@@ -13,8 +14,7 @@ authors:
   - family-names: Alonso
     given-names: Lazaro
     orcid: "https://orcid.org/0000-0001-6979-859X"
-
-date-released: 2021-10-01
+    affiliation: "Max Planck Institute for Biogeochemistry"
 
 identifiers:
   - type: url
@@ -28,10 +28,16 @@ keywords:
   - "data visualization"
 
 license: "CC-BY-NC-SA-4.0"
-isbn: "9798489859165"
-title: "Julia Data Science"
 repository-code: "https://github.com/JuliaDataScience/JuliaDataScience"
 url: "https://juliadatascience.github.io/JuliaDataScience"
 
-version: 1.0.0
-...
+# The repository holds a book, so this is the entry citation tools should use.
+preferred-citation:
+  type: book
+  title: "Julia Data Science"
+  authors: *authors
+  edition: "2"
+  year: 2026
+  isbn: "9798489859165"
+  url: "https://juliadatascience.github.io/JuliaDataScience"
+  license: "CC-BY-NC-SA-4.0"

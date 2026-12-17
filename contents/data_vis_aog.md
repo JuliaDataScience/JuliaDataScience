@@ -27,14 +27,14 @@ in which all of the information necessary will be encoded.
 You can then perform **two operations on layers**:
 
 - **multiplication with `*`**: this fuses two or more layers into a _single_ layer
-- **addition with `+`**: this superimposes two or more layers into a vector of `Layer`s
+- **addition with `+`**: this superimposes two or more layers into a `Layers` object, which holds a vector of `Layer`s
 
 Finally, as the name suggests, `AlgebraOfGraphics.jl` is an algebra for `Layer` objects.
 And, as such, it defines two algebraic properties.
 Let `a`, `b` and `c` be `Layer` objects, then the following two properties hold:
 
 - **associative property**: `(a * b) * c = a * (b * c)`
-- **distributive property**: `a  * (b + c) = (a * b) + (a + b)`
+- **distributive property**: `a * (b + c) = (a * b) + (a * c)`
 
 To get started with `AlgebraOfGraphics.jl`,
 you'll need to load it along with a desired `Makie.jl` backend (Chapter -@sec:DataVisualizationMakie):
@@ -54,8 +54,8 @@ data_layer = data(grades_2020())
 ```
 
 As you can see, `data` takes any `DataFrame` and returns a `Layer` type.
-You can see that we do not have any mapping, visual, or statistical transformations information yet.
-That will need to be specified in different layer type with different functions.
+You can see that we do not have any mapping, visual, or statistical transformation information yet.
+That will need to be specified in different layer types with different functions.
 
 > **_NOTE:_**
 > `data` layers can use any [`Tables.jl`](https://github.com/JuliaData/Tables.jl/blob/main/INTEGRATIONS.md) data format,
@@ -74,7 +74,7 @@ mapping(
 ```
 
 The positional arguments `x`, `y`, and `z` correspond to the X-, Y- and Z-axis mappings and the keyword arguments `color`, `size`, and so on, correspond to the aesthetics mappings.
-The purpose of `mapping` is to encode in a `Layer` information about which columns of the underlying data `AlgebraOfGraphics.jl` will map onto the axis and other visualization aesthetics, e.g. color and size.
+The purpose of `mapping` is to encode in a `Layer` information about which columns of the underlying data `AlgebraOfGraphics.jl` will map onto the axes and other visualization aesthetics, e.g. color and size.
 Let's use `mapping` to encode information regarding X- and Y-axis:
 
 ```julia
@@ -96,8 +96,8 @@ The `visual_layer` is a visual transformation layer that encodes information abo
 
 > **_NOTE:_**
 > We are using the plotting _type_ (`BarPlot`) instead of the plotting _function_ (`barplot`).
-> This is due how `AlgebraOfGraphics.jl` works.
-> You can see all of the available mappings for all of the plotting types by inspecting their functions either using Julia's help REPL, e.g. `?barplot`, or [`Makie.jl`'s documentation on plotting functions](https://docs.makie.org/stable/examples/plotting_functions/).
+> This is due to how `AlgebraOfGraphics.jl` works.
+> You can see all of the available mappings for all of the plotting types by inspecting their functions either using Julia's help REPL, e.g. `?barplot`, or [`Makie.jl`'s documentation on plotting functions](https://docs.makie.org/stable/reference/plots/overview.html).
 
 ### Drawing Layers {#sec:aog_layers_draw}
 
@@ -110,9 +110,9 @@ draw(data_layer * mapping_layer * visual_layer)
 
 `AlgebraOfGraphics.jl` will automatically pass the underlying columns of the mapping layer from the data layer's `DataFrame` as the X- and Y-labels.
 
-Note that you can just perform the `*` operations inside `draw` if you don't want to create intermediate variables:
+Note that you can just perform all of the `*` operations in a single expression if you don't want to create intermediate variables:
 
-```julia (label="fig:aog_basic_verbose", caption="AlgebraOfGraphics bar plot.", width="60%")
+```julia (label="fig:aog_basic_verbose", caption="AlgebraOfGraphics bar plot from a single expression.", width="60%")
 plt = data(grades_2020()) * mapping(:name, :grade_2020) * visual(BarPlot)
 draw(plt)
 ```
@@ -127,7 +127,7 @@ First, let's revisit our example `all_grades()` data defined in Chapter -@sec:da
 df = @transform all_grades() :year = ["2020", "2020", "2020", "2020", "2021", "2021", "2021"]
 ```
 
-Now we can pass the `:year` column to be mapped as both a `color` and  `dodge` aesthetic inside `mapping`:
+Now we can pass the `:year` column to be mapped as both a `color` and `dodge` aesthetic inside `mapping`:
 
 ```julia (label="fig:aog_color", caption="AlgebraOfGraphics bar plot with colors as year.", width="60%")
 plt = data(df) *
@@ -145,8 +145,8 @@ draw(plt)
 ### Transformations Inside Mapping Layers {#sec:aog_layers_transformations}
 
 We can also perform **transformations** inside the `mapping` function.
-It supports the `DataFrames.jl`'s minilanguage `source => transformation => target`.
-Where `source` is the original column name and `target` is a `String` representing the new desired label.
+It supports the `DataFrames.jl` minilanguage `source => transformation => target`,
+where `source` is the original column name and `target` is a `String` representing the new desired label.
 If we simply use `source => target`, the underlying transformation will be the `identity` function, i.e., no transformation is performed and the data is passed as it is.
 Here's an example:
 
@@ -174,8 +174,8 @@ plt = data(df) *
 draw(plt)
 ```
 
-As you can see, we can pass both regular or anonymous functions.
+As you can see, we can pass both regular and anonymous functions.
 
 > **_NOTE:_**
-> By default `AlgebraOfGraphics.jl` transformations inside `mapping` are vectorized (broadcasted) by default.
+> By default `AlgebraOfGraphics.jl` transformations inside `mapping` are vectorized (broadcasted).
 > Hence, we don't need to use the dot operator `.`.

@@ -102,6 +102,7 @@ end
 @testset "code spans and fences are left alone" begin
     @test map_text(uppercase, "a `b` c ``d ` e`` f") == "A `b` C ``d ` e`` F"
     @test map_text(uppercase, "unclosed `x") == "UNCLOSED `X"
+    @test map_text(uppercase, "a `∘` b") == "A `∘` B"
     @test map_lines(uppercase, "a\n```\nb\n```\nc") == "A\n```\nb\n```\nC"
     @test map_lines(uppercase, "a\n````\n```\nb\n````\nc") == "A\n````\n```\nb\n````\nC"
 end

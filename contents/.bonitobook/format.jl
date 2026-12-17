@@ -311,7 +311,7 @@ function map_text(f, line::AbstractString)
             run = line[i:(j - 1)]
             k = findnext(run, line, j)
             # the closing run must be exactly as long as the opening one
-            while k !== nothing && ((last(k) < n && line[last(k) + 1] == '`') || (first(k) > 1 && line[first(k) - 1] == '`' && first(k) - 1 >= j))
+            while k !== nothing && ((last(k) < n && line[last(k) + 1] == '`') || (first(k) > 1 && line[prevind(line, first(k))] == '`' && first(k) - 1 >= j))
                 k = findnext(run, line, last(k) + 1)
             end
             if k === nothing

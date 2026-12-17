@@ -694,7 +694,7 @@ function collect_footnote_defs!(ctx::Context, text::AbstractString)
 end
 
 function named_footnotes(ctx::Context, line::AbstractString)
-    return replace(line, r"\[\^([^\]\s]+)\](?!:)" => m -> begin
+    return replace(line, r"\[\^([^\]\s]+)\]" => m -> begin
         id = m[3:(end - 1)]
         if !haskey(ctx.footnote_ids, id)
             haskey(ctx.footnote_defs, id) || error("footnote [^$id] has no definition in $(ctx.chapter)")

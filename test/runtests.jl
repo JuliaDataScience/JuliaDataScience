@@ -204,6 +204,12 @@ end
     out = resolve_prose(ctx, chapters[1][2].blocks[1])
     @test occursin("See Section 1.2, 1.2, Figure 2 and [Table 1](#tbl:data).", out)
     @test ctx.unbuilt == ["sec:second (in second)", "sec:second (in second)", "fig:plot (in second)"]
+
+    # a named note followed by a colon is a reference; its definition is on a line of its own
+    ctx = Context("index", idx, ""; bib)
+    out = resolve_prose(ctx, Prose("At the second position[^m]:\n\n[^m]: The note.", 1))
+    @test occursin("position<sup class=\"fn-ref\" id=\"fnref-1\"><a href=\"#fn-1\">1</a></sup>:", out)
+    @test ctx.footnotes == ["<p>The note.</p>"]
 end
 
 @testset "bibliography" begin

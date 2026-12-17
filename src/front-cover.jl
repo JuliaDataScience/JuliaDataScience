@@ -42,8 +42,6 @@ text_element(label::Makie.Label) = only(label.blockscene.plots)
 Return the Julia Data Science book front cover.
 """
 function front_cover()
-    # Probably it will be good to have two versions, one black and one white.
-    GLMakie.activate!()
     # font sizes
     pipisize = 16
     titlefontsize = 48

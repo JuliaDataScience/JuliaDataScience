@@ -6,13 +6,23 @@ import JDS
 using JDS: grades_2020
 ```
 
-Let's go back to the example `grades_2020()` data defined before:
+Let's go back to the example `grades_2020()` data defined in @sec:dataframes:
 
 ```julia
 grades_2020()
 ```
 
-To retrieve a **vector** for `name`, we can access the `DataFrame` with the `.`, as we did previously with `struct`s in @sec:julia_basics:
+To summarize each column, `describe` returns a `DataFrame` with one row for each column of the data:
+
+```julia
+describe(grades_2020())
+```
+
+For the numeric column `:grade_2020`, we get the mean, minimum, median and maximum.
+For the text column `:name`, the mean and median are left empty, and the minimum and maximum are the first and last names in alphabetical order.
+The `:nmissing` column counts the `missing` values in each column (@sec:missing).
+
+To retrieve a **vector** for `name`, we can access the `DataFrame` with the `.`, as we did previously with `struct`s in @sec:struct:
 
 ```julia
 function names_grades1()
@@ -36,21 +46,20 @@ names_grades2() # hide
 Note that `df.name` is exactly the same as `df[!, :name]`, which you can verify yourself by doing:
 
 ```
-julia> df = DataFrame(id=[1]);
+julia> df = DataFrame(name=["Alice"]);
 
 julia> @edit df.name
 ```
 
 In both cases, it gives you the column `:name`.
 There also exists `df[:, :name]` which copies the column `:name`.
-In most cases, `df[!, :name]` is the best bet since it is more versatile and does an in-place modification.
+In most cases, `df[!, :name]` is the best bet since it is more versatile and does not copy the column.
 
 For any **row**, say the second row, we can use the **first index as row indexing**:
 
 ```julia
 df = grades_2020()
 df[2, :]
-df = DataFrame(df[2, :]) # hide
 ```
 
 or create a function to give us any row `i` we want:
@@ -63,7 +72,7 @@ end
 grade_2020(2) # hide
 ```
 
-We can also get only `names` for the first 2 rows using **slicing** (again similar to an `Array`):
+We can also get only the `name` column for the first 2 rows using **slicing** (again similar to an `Array`):
 
 ```julia
 grades_indexing(df) = df[1:2, :name]
@@ -94,9 +103,9 @@ Generally that is not the case and that's why we need to learn how to `filter` a
 
 ## Filter and Subset {#sec:filter_subset}
 
-There are two ways to remove rows from a `DataFrame`, one is `filter` (@sec:filter) and the other is `subset` (@sec:subset).
-`filter` was added earlier to `DataFrames.jl`, is more powerful and more consistent with syntax from Julia base, so that is why we start discussing `filter` first.
-`subset` is newer and often more convenient.
+There are two ways to remove rows from a `DataFrame`: `filter` (@sec:filter) and `subset` (@sec:subset).
+`filter` was added earlier to `DataFrames.jl` and is more consistent with syntax from Julia's `Base`, so we start discussing `filter` first.
+`subset` is newer and often more convenient, and it is the one we recommend (@sec:subset shows why).
 
 ### Filter {#sec:filter}
 
@@ -107,18 +116,18 @@ It might be a relief to know that the **general design goal of `DataFrames.jl` i
 
 [^verbs]: According to Bogumił Kamiński (lead developer and maintainer of `DataFrames.jl`) on Discourse (<https://discourse.julialang.org/t/pull-dataframes-columns-to-the-front/60327/5>).
 
-Like before, we resume from the `grades_2020`:
+Like before, we start from the `grades_2020()` data:
 
 ```julia
 grades_2020()
 ```
 
 We can filter rows by using `filter(source => f::Function, df)`.
-Note how this function is very similar to the function `filter(f::Function, V::Vector)` from Julia `Base` module.
+Note how this function is very similar to the function `filter(f::Function, V::Vector)` from Julia's `Base` module.
 This is because `DataFrames.jl` uses **multiple dispatch** (see @sec:multiple_dispatch) to define a new method of `filter` that accepts a `DataFrame` as argument.
 
-At first sight, defining and working with a function `f` for filtering can be a bit difficult to use in practice.
-Hold tight, that effort is well-paid, since **it is a very powerful way of filtering data**.
+At first sight, defining and working with a function `f` for filtering can be a bit difficult in practice.
+Hold tight: that effort pays off, since **it is a very powerful way of filtering data**.
 As a simple example, we can create a function `equals_alice` that checks whether its input equals "Alice":
 
 ```julia (output=text)
@@ -130,7 +139,7 @@ equals_alice("Bob") # hide
 equals_alice("Alice")
 ```
 
-Equipped with such a function, we can use it as our function `f` to filter out all the rows for which `name` equals "Alice":
+Equipped with such a function, we can use it as our function `f` to keep only the rows for which `name` equals "Alice":
 
 ```julia
 filter(:name => equals_alice, grades_2020())
@@ -186,19 +195,19 @@ filter([:name, :grade_2020] => complex_filter, grades_2020())
 
 ### Subset {#sec:subset}
 
-The `subset` function was added to make it easier to work with missing values (@sec:missing).
+Like `select` (@sec:select) and `transform` (@sec:transform), `subset` uses the `source => function` syntax, and it has a `skipmissing` keyword argument that makes it easier to work with missing values (@sec:missing).
 In contrast to `filter`, `subset` works on complete columns instead of rows or single values.
-If we want to use our earlier defined functions, we should wrap it inside `ByRow`:
+If we want to use our earlier defined functions, we should wrap them inside `ByRow`, which turns a function on single values into a function on whole columns:
 
 ```julia
 subset(grades_2020(), :name => ByRow(equals_alice))
 ```
 
 Also note that the `DataFrame` is now the first argument `subset(df, args...)`, whereas in `filter` it was the second one `filter(f, df)`.
-The reason for this is that Julia defines filter as `filter(f, V::Vector)` and `DataFrames.jl` chose to maintain consistency with existing Julia functions that were extended to `DataFrame`s types by multiple dispatch.
+The reason for this is that Julia defines filter as `filter(f, V::Vector)` and `DataFrames.jl` chose to maintain consistency with existing Julia functions that were extended to the `DataFrame` type by multiple dispatch.
 
 > **_NOTE:_**
-> Most of native `DataFrames.jl` functions, which `subset` belongs to, have a **consistent function signature that always takes a `DataFrame` as first argument**.
+> Most native `DataFrames.jl` functions, including `subset`, have a **consistent function signature that always takes a `DataFrame` as first argument**.
 
 Just like with `filter`, we can also use anonymous functions inside `subset`:
 
@@ -212,14 +221,14 @@ Or, the partial function application for `==`:
 subset(grades_2020(), :name => ByRow(==("Alice")))
 ```
 
-Ultimately, let's show the real power of `subset`.
+Finally, let's show the real power of `subset`.
 First, we create a dataset with some missing values:
 
 ```julia (label="tbl:salaries", caption="Salaries.")
 function salaries()
-    names = ["John", "Hank", "Karen", "Zed"]
+    name = ["John", "Hank", "Karen", "Zed"]
     salary = [1_900, 2_800, 2_800, missing]
-    DataFrame(; names, salary)
+    DataFrame(; name, salary)
 end
 salaries() # hide
 ```
@@ -245,12 +254,8 @@ So, we just need to pass the keyword argument `skipmissing=true`:
 subset(salaries(), :salary => ByRow(>(2_000)); skipmissing=true)
 ```
 
-<!--
-Rik, we need a example of both filter and subset with multiple conditions, as in:
+With more than one condition, `subset` keeps only the rows that meet all of them:
 
-`filter(row -> row.col1 >= something1 && row.col2 <= something2, df)`
-
-and:
-
-`subset(df, :col1 => ByRow(>=(something1)), :col2 => ByRow(<=(something2)>))
--->
+```julia
+subset(salaries(), :salary => ByRow(>(2_000)), :name => ByRow(startswith("K")); skipmissing=true)
+```

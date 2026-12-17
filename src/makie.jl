@@ -1,19 +1,3 @@
-const MAKIE_PLOT_TYPES = Union{Figure,Makie.FigureAxisPlot}
-function _makie_save(path::String, p)
-    try
-        # SVG will fail with GLMakie.
-        # It doesn't matter since Books.jl will only use SVG if available, otherwise PNG.
-        FileIO.save(path, p; px_per_unit=3)
-    catch
-        # Explicit rm due to https://github.com/JuliaIO/FileIO.jl/issues/338.
-        rm(path; force=true)
-    end
-end
-
-Books.is_image(plot::MAKIE_PLOT_TYPES) = true
-Books.svg(svg_path::String, p::MAKIE_PLOT_TYPES) = _makie_save(svg_path, p)
-Books.png(png_path::String, p::MAKIE_PLOT_TYPES) = _makie_save(png_path, p)
-
 function figure_canvas()
     CairoMakie.activate!() # hide
     fig = Figure(;

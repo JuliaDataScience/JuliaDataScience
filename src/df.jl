@@ -85,7 +85,6 @@ function grades_with_commas()
 end
 
 inside_tempdir(f) = cd(f, mktempdir())
-output_block_inside_tempdir(f) = output_block(inside_tempdir(f))
 
 function write_xlsx(name, df::DataFrame)
     path = "$name.xlsx"

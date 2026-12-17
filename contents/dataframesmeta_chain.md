@@ -3,9 +3,7 @@
 ```julia (editor=false, output=false)
 using DataFramesMeta
 using Statistics
-import JDS
-leftjoined = leftjoin(JDS.grades_2020(), JDS.grades_2021(); on=:name)
-@rtransform! leftjoined :grade_2021 = coalesce(:grade_2021, 5.0)
+using JDS: all_grades
 ```
 
 R users are familiar with the pipe operator `%>%` which allows **chaining** operations together.
@@ -17,12 +15,12 @@ The result of every operation inside the `begin ... end` block will be used as i
 therefore chaining operations together.
 
 Here is a simple example with a `groupby` followed by a `@combine`.
-It uses the `leftjoined` data from @sec:dataframesmeta_transform, in which the missing 2021 grades were replaced by `5.0`:
+It uses `all_grades()` from @sec:groupby_combine, which has one row for each grade that a student got in 2020 or 2021:
 
 ```julia
-@chain leftjoined begin
+@chain all_grades() begin
     groupby(:name)
-    @combine :mean_grade_2020 = mean(:grade_2020)
+    @combine :mean_grade = mean(:grade)
 end
 ```
 
@@ -34,11 +32,11 @@ end
 We can also nest as many `begin ... end` blocks as we want inside the operations:
 
 ```julia
-@chain leftjoined begin
+@chain all_grades() begin
     groupby(:name)
     @combine begin
-        :mean_grade_2020 = mean(:grade_2020)
-        :mean_grade_2021 = mean(:grade_2021)
+        :mean_grade = mean(:grade)
+        :n_grades = length(:grade)
     end
 end
 ```
@@ -46,18 +44,14 @@ end
 To conclude, let's show a `@chain` example with most of the `DataFramesMeta.jl` macros we covered so far:
 
 ```julia
-@chain leftjoined begin
-    @rtransform begin
-        :grade_2020 = :grade_2020 * 10
-        :grade_2021 = :grade_2021 * 10
-    end
+@chain all_grades() begin
+    @rtransform :grade = :grade * 10
     groupby(:name)
     @combine begin
-        :mean_grade_2020 = mean(:grade_2020)
-        :mean_grade_2021 = mean(:grade_2021)
+        :mean_grade = mean(:grade)
+        :n_grades = length(:grade)
     end
-    @rtransform :mean_grades = (:mean_grade_2020 + :mean_grade_2021) / 2
-    @rsubset :mean_grades > 50
-    @orderby -:mean_grades
+    @rsubset :mean_grade > 50
+    @orderby -:mean_grade
 end
 ```

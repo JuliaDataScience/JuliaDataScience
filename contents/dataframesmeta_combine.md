@@ -4,6 +4,7 @@
 using DataFramesMeta
 using Statistics
 import JDS
+using JDS: all_grades
 leftjoined = leftjoin(JDS.grades_2020(), JDS.grades_2021(); on=:name)
 @rtransform! leftjoined :grade_2021 = coalesce(:grade_2021, 5.0)
 ```
@@ -25,12 +26,14 @@ We use it on the `leftjoined` data from @sec:dataframesmeta_transform, in which 
 end
 ```
 
-Most of the time we would use `@combine` on a grouped `DataFrame` by pairing it with `groupby`:
+Most of the time we would use `@combine` on a grouped `DataFrame` by pairing it with `groupby`.
+`leftjoined` has one row for each student, so grouping it by `:name` would give groups of a single row.
+Instead, we use `all_grades()` from @sec:groupby_combine, which has one row for each grade that a student got in 2020 or 2021:
 
 ```julia
-gdf = groupby(leftjoined, :name)
+gdf = groupby(all_grades(), :name)
 @combine gdf begin
-    :mean_grade_2020 = mean(:grade_2020)
-    :mean_grade_2021 = mean(:grade_2021)
+    :mean_grade = mean(:grade)
+    :n_grades = length(:grade)
 end
 ```

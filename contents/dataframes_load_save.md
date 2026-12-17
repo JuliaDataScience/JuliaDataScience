@@ -151,8 +151,8 @@ For more information, see the [`CSV.jl` documentation](https://csv.juliadata.org
 ### Excel {#sec:excel}
 
 There are multiple Julia packages to read Excel files.
-In this book, we will only look at [`XLSX.jl`](https://github.com/JuliaData/XLSX.jl), because it is the most actively maintained package in the Julia ecosystem that deals with Excel data.
-As a second benefit, `XLSX.jl` is written in pure Julia, which makes it easy for us to inspect and understand what's going on under the hood.
+In this book, we will only look at [`XLSX.jl`](https://github.com/JuliaData/XLSX.jl).
+`XLSX.jl` is written in pure Julia, which makes it easy for us to inspect and understand what's going on under the hood.
 
 Load `XLSX.jl` via:
 

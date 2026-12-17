@@ -112,11 +112,11 @@ If you need a different range or precision, there are other types such as `Int8`
 Most of the time, this won't be an issue so you can just stick to the defaults.
 
 We create new variables by writing the variable name on the left and its value on the right, and in the middle we use the `=` assignment operator.
-For example, here are Julia's name and its age in 2021, when we wrote the first edition of this book:
+For example, here are Julia's name and its age in 2027, counting from its first release in 2012:
 
 ```julia (output=text)
 name = "Julia"
-age = 9
+age = 15
 ```
 
 Note that the return output of the last statement (`age`) was printed to the console.
@@ -129,10 +129,10 @@ name
 
 If you want to define new values for an existing variable, you can repeat the steps in the assignment.
 Note that Julia will now overwrite the previous value with the new one.
-Suppose Julia's birthday has passed and now it has turned 10:
+Suppose Julia's birthday has passed and now it has turned 16:
 
 ```julia (output=text)
-age = 10
+age = 16
 ```
 
 We can do the same with its `name`. Suppose that Julia has earned some titles due to its blazing speed.

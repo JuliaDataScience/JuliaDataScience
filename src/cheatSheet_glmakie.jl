@@ -1,5 +1,5 @@
 function cheatsheet_glmakie()
-    packages = ["Makie", "GLMakie"]
+    packages = ["Makie", "CairoMakie"]
 
     seed!(123)
     fig = with_theme(theme_light()) do
@@ -147,22 +147,20 @@ function cheatsheet_glmakie()
 
 
         image!(axs[12], 0 .. 1, 0 .. 1, rotr90(testimage("earth_apollo17")[1:4:end, 1:4:end]),
-            transformation=(:yz, 1))
+            transformation=(:yz, 1), interpolate=false)
         axs[12].title = "image(;transformation=(:yz,1))"
         zlims!(axs[12], 0, 1)
 
-        x = -1.7:0.05:1.7
-        y = -1.7:0.05:1.7
-        z = -1.7:0.05:1.7
-        r(i, j, k) = sqrt(i^2 + j^2 + k^2)
-        vol = [rand() / r(i, j, k)^(0.5) for i in x, j in y, k in z]
-        volume!(axs[13], -1.7 .. 1.7, -1.7 .. 1.7, -1.7 .. 1.7, vol;
-            colormap=[:dodgerblue, :orange, :yellow, :white, :gold])
-        axs[13].title = "volume(x,y,z,vol)"
+        # CairoMakie cannot draw volume or contour on a 3D array; these two can.
+        chunk = UInt8[x^2 + y^2 + z^2 <= 16 ? z + 5 : 0 for x in -4:4, y in -4:4, z in -4:4]
+        voxels!(axs[13], chunk; color=resample_cmap(:Hiroshige, 9))
+        axs[13].title = "voxels(chunk)"
 
-        contour!(axs[14], 0 .. 1, 0 .. 1, 0 .. 1, rand(10, 10, 10);
-            colormap=:Hiroshige)
-        axs[14].title = "contour(x,y,z,vals)"
+        x = y = z = range(-1.7, 1.7, 35)
+        vol = [sin(2i) * cos(2j) * k for i in x, j in y, k in z]
+        volumeslices!(axs[14], x, y, z, vol; colormap=:Hiroshige,
+            bbox_visible=false)
+        axs[14].title = "volumeslices(x,y,z,vol)"
 
         rectMesh = Rect3f(Vec3f(-0.5), Vec3f(1))
         recmesh = GeometryBasics.mesh(rectMesh)
@@ -199,10 +197,10 @@ function cheatsheet_glmakie()
         )
         axs[19].title = "mesh(;color)"
 
-        #zlims!(axs[19], 0, 1)
-        mesh!(axs[20], rectMesh, color=testimage("monarch_color_256"),
-            shading=NoShading, interpolate=false)
-        axs[20].title = "mesh(;color=img)"
+        x, y, z = peaks(; n=256)
+        surface!(axs[20], x, y, z; color=rotr90(testimage("monarch_color_256")),
+            shading=NoShading)
+        axs[20].title = "surface(x,y,z;color=img)"
 
         mesh!(axs[21], Sphere(Point3f(0), 1);
             color=testimage("mandril_color"),
@@ -265,7 +263,7 @@ function cheatsheet_glmakie()
         hidedecorations!.(axs, grid=false, ticks=false)
 
 
-        Label(fig[end+1, :], rich("Learn more at ", rich("https://juliadatascience.github.io/JuliaDataScience,", fontsize=18, color=:dodgerblue, font=:bold), " https://docs.makie.org, " * join([dep_version(x) for x in packages], " ") * ", Updated: $(today())"))
+        Label(fig[end+1, :], cheatsheet_footer(packages))
         Label(fig[0, :], rich("Plotting Functions in Makie.jl ::", rich(" CHEAT SHEET", fontsize=32, font=:bold, color=:black), fontsize=32))
         ax0 = Axis(fig[0, 1], aspect=1, height=50)
         image!(ax0, rotr90(load(joinpath(dirname(@__DIR__), "images", "logoMakie.png"))))

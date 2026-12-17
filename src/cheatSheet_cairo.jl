@@ -4,6 +4,15 @@ function dep_version(depname)
     "$depname: v$version"
 end
 
+"The footer of a cheat sheet: where to learn more, the versions that drew it and the date."
+function cheatsheet_footer(packages)
+    versions = join([dep_version(x) for x in packages], ", ")
+    rich("Learn more at ",
+        rich("juliadatascience.github.io/JuliaDataScience", color=:dodgerblue, font=:bold),
+        " and docs.makie.org. Drawn with $versions on $(today()).";
+        fontsize=14)
+end
+
 function cheatsheet_cairomakie()
     packages = ["Makie", "CairoMakie"]
     seed!(123)
@@ -165,7 +174,7 @@ function cheatsheet_cairomakie()
         axs[35].title = "waterfall(x, y)"
         hidedecorations!.(axs, grid=false, ticks=false)
 
-        Label(fig[end+1, :], rich("Learn more at ", rich("https://juliadatascience.github.io/JuliaDataScience,", fontsize=18, color=:dodgerblue, font=:bold), " https://docs.makie.org, " * join([dep_version(x) for x in packages], " ") * ", Updated: $(today())"))
+        Label(fig[end+1, :], cheatsheet_footer(packages))
         Label(fig[0, :], rich("Plotting Functions in Makie.jl ::", rich(" CHEAT SHEET", fontsize=32, font=:bold, color=:black), fontsize=32))
         ax0 = Axis(fig[0, 1], aspect=1, height=60)
         image!(ax0, rotr90(load(joinpath(dirname(@__DIR__), "images", "logoMakie.png"))))

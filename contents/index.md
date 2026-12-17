@@ -5,7 +5,7 @@ using JDS
 ```
 
 Welcome! This is an open source and open access book on how to do **Data Science using [Julia](https://julialang.org)**.
-Our target audience are researchers from all fields of applied sciences.
+Our target audience is researchers from all fields of applied sciences.
 Of course, we hope to be useful for industry too.
 You can navigate through the pages of the ebook by using the arrow keys (left/right) on your keyboard.
 

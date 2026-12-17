@@ -5,14 +5,13 @@ using DataFrames
 using Statistics
 ```
 
-Let's dive into how to **handle missing values** in `DataFrames.jl`.
-We'll cover **three** main approaches for dealing with missing data:
+This section covers **three** ways to **handle missing values** in `DataFrames.jl`:
 
 1. **filtering missing** values with `ismissing` and `dropmissing`
 1. **filling or replacing missing** values with `coalesce`
 1. **skipping over missing** values with `skipmissing`
 
-First, we need a `DataFrame` filled  with missing values to showcase these approaches:
+First, we need a `DataFrame` with some missing values to showcase these approaches:
 
 ```julia
 df_missing = DataFrame(;
@@ -22,9 +21,9 @@ df_missing = DataFrame(;
 )
 ```
 
-This is the same `DataFrame` from @sec:dataframes but with some `missing` values added.
+This is the same `DataFrame` as @tbl:grades_for_2020, but with some `missing` values added.
 
-### `Missing` type {#sec:missing_type}
+### `Missing` Type {#sec:missing_type}
 
 Some languages have several types to represent missing values.
 One such example is R which uses `NA`, `NA_integer_`, `NA_real_`, `NA_character_`, and `NA_complex_`.
@@ -34,12 +33,12 @@ One such example is R which uses `NA`, `NA_integer_`, `NA_real_`, `NA_character_
 typeof(missing)
 ```
 
-As you can see `missing` is an instance of the type `Missing`.
+As you can see, `missing` is an instance of the type `Missing`.
 
 > **_NOTE:_**
-> In the [Julia Style Guide](https://docs.julialang.org/en/v1/manual/style-guide/),
-> there's a guidance to use camel case for types and modules
-> (see @sec:notation).
+> The [Julia Style Guide](https://docs.julialang.org/en/v1/manual/style-guide/)
+> recommends camel case for types and modules (see @sec:notation),
+> which is why the type is called `Missing`.
 
 The first thing we need to cover for `missing` values is that they **propagate through several operations**.
 For example, addition, subtraction, multiplication, and division:
@@ -79,22 +78,23 @@ missing > missing
 ```
 
 That's why we need to be very cautious when comparing and testing equalities in the presence of `missing` values.
-**For equality testing use the `ismissing` function instead**.
+**To test whether a value is `missing`, use the `ismissing` function instead**.
+To compare values that may be `missing`, use `isequal`, which treats `missing` as an ordinary value: `isequal(missing, missing)` is `true`.
 
 ### Filtering Missing Values {#sec:missing_filter}
 
 Most of the time we want to **remove missing values from our data**.
 
-Removing `missing`s can be done in two ways:
+Removing `missing` values can be done in two ways:
 
 1. **`dropmissing` function** applied to a whole `DataFrame` or a subset of its columns.
 1. **`ismissing` function** applied to a filtering procedure (see @sec:filter_subset).
 
 The `dropmissing` function takes as first positional argument a `DataFrame`,
-and as an optional second argument either a single column or a vector of columns by which you'll want to remove the missing data from.
+and as an optional second argument either a single column or a vector of columns from which you want to remove the missing data.
 
-By default, if you do not specify column(s), as the second positional argument,
-it will remove any observation (row) having `missing` values:
+By default, if you do not pass columns as the second positional argument,
+it removes every row that contains a `missing` value:
 
 ```julia
 dropmissing(df_missing)
@@ -120,12 +120,12 @@ dropmissing(df_missing, [:name, :age])
 > **_NOTE:_**
 > You can use any of the _column selectors_ described in @sec:select for the second positional argument of `dropmissing`.
 
-The `ismissing` function tests if the underlying value is of the `Missing` type returning either `true` or `false`.
+The `ismissing` function tests whether a value is of type `Missing`, returning `true` or `false`.
 
 You can use negation `!` to use it both ways:
 
 - `ismissing` to just keep the `missing` values.
-- `!ismissing` to keep anything but the `missing` values
+- `!ismissing` to keep anything but the `missing` values.
 
 ```julia
 filter(:name => ismissing, df_missing)
@@ -135,11 +135,17 @@ filter(:name => ismissing, df_missing)
 filter(:name => !ismissing, df_missing)
 ```
 
+With `subset` (@sec:subset), we wrap the function in `ByRow`:
+
+```julia
+subset(df_missing, :name => ByRow(!ismissing))
+```
+
 ### Filling or Replacing Missing Values {#sec:missing_filling}
 
 A common data wrangling pattern is to **replace or fill missing values**.
 
-Like R (and SQL), Julia has the `coalesce` function.
+Like SQL (and R's `dplyr`), Julia has the `coalesce` function.
 We often use it in a broadcasted way over an array to fill all `missing` values with a specific value.
 
 Here's an example of a vector containing two `missing` values:
@@ -150,7 +156,7 @@ coalesce.([missing, "some value", missing], "zero")
 
 You can see that `coalesce` replaces `missing` values with `"zero"`.
 
-We can definitely use it in a transform procedure (@sec:transform):
+We can also use it in `transform` (@sec:transform):
 
 ```julia
 transform(df_missing, :name => ByRow(x -> coalesce(x, "John Doe")); renamecols=false)
@@ -158,24 +164,24 @@ transform(df_missing, :name => ByRow(x -> coalesce(x, "John Doe")); renamecols=f
 
 ### Skipping over Missing Values {#sec:missing_skip}
 
-As we saw on @sec:groupby_combine, we can use `combine` to apply summarizing functions to data.
+As we saw in @sec:groupby_combine, we can use `combine` to apply summarizing functions to data.
 However, as explained, **`missing` values propagate through most operations in Julia**.
-Suppose you want to calculate the mean of `:grade_2020` column in our `df_missing`:
+Suppose you want to calculate the mean of the `:grade_2020` column in `df_missing`:
 
 ```julia
 combine(df_missing, :grade_2020 => mean)
 ```
 
-You can skip missing values in any array or summarizing function by passing the `skipmissing` function:
+You can skip missing values by wrapping the data in `skipmissing` before summarizing it:
 
 ```julia
-combine(df_missing, :grade_2020 => mean ∘ skipmissing )
+combine(df_missing, :grade_2020 => mean ∘ skipmissing)
 ```
 
 > **_NOTE:_**
 > We are using the function composition operator `∘` (which you can type with `\circ<TAB>`) to compose two functions into one.
 > It is just like the mathematical operator:
 >
-> $$f \circ g (x) = f(g(x))$$
+> $$(f \circ g)(x) = f(g(x))$$
 >
 > Hence, `(mean ∘ skipmissing)(x)` becomes `mean(skipmissing(x))`.

@@ -4,21 +4,25 @@
 using CairoMakie
 using LaTeXStrings
 using Colors, ColorSchemes
+import Random
+Random.seed!(123)
 ```
 
-Choosing an appropriate set of colors or colorbar for your plot is an essential part when presenting results.
+Choosing appropriate colors or a colormap for your plot is an essential part of presenting results.
 Using [Colors.jl](https://github.com/JuliaGraphics/Colors.jl) is supported in `Makie.jl`
 so that you can use [named colors](https://juliagraphics.github.io/Colors.jl/latest/namedcolors/) or pass `RGB` or `RGBA` values.
-Additionally, colormaps from [ColorSchemes.jl](https://github.com/JuliaGraphics/ColorSchemes.jl) and [PerceptualColourMaps.jl](https://github.com/peterkovesi/PerceptualColourMaps.jl) can also be used.
+Additionally, colormaps from [ColorSchemes.jl](https://github.com/JuliaGraphics/ColorSchemes.jl) can also be used.
+Among them are Peter Kovesi's [CET colormaps](https://colorcet.com/), which are designed to be perceptually uniform: equal steps in your data look like equal steps in color.
+In `ColorSchemes.jl` they are listed under [colorcet](https://juliagraphics.github.io/ColorSchemes.jl/stable/catalogue/#colorcet), with names such as `:linear_bmy_10_95_c78_n256`, and we use two of them below.
 It is worth knowing that you can reverse a colormap by doing `Reverse(:colormap_name)`
 and obtain a transparent color or colormap with `color=(:red,0.5)` and `colormap=(:viridis, 0.5)`.
 
-Different use cases will be shown next. Then we will define a custom theme with new colors and a colorbar palette.
+Different use cases will be shown next. Then we will define a custom theme with new colors and a new default colormap.
 
 ### Colors
 
 By default `Makie.jl` has a predefined set of colors in order to cycle through them automatically, as shown in the previous figures, where no specific color was set.
-Overwriting these defaults is done by calling the keyword `color` in the plotting function and specifying a new color via a `Symbol` or `String`.
+To override these defaults, pass the keyword `color` to the plotting function and specify a new color via a `Symbol` or `String`.
 See this in the following example:
 
 ```julia (label="fig:set_colors_and_cycle", caption="Set colors and cycle.")
@@ -46,8 +50,8 @@ end
 set_colors_and_cycle() # hide
 ```
 
-Where, in the first two lines we have used the keyword `color` to specify our color.
-The rest is using the default cycle set of colors.
+In the first two lines we have used the keyword `color` to specify our color.
+The rest use the default cycle of colors.
 Later, we will learn how to do a custom cycle.
 
 ### Colormap, Reverse
@@ -55,7 +59,7 @@ Later, we will learn how to do a custom cycle.
 Regarding colormaps, we are already familiar with the keyword `colormap` for heatmaps and scatters.
 Here, we show that a colormap can also be specified via a `Symbol` or a `String`, similar to colors.
 Or, even a vector of `RGB` colors.
-Let's do our first example by calling colormaps as a `Symbol`, `String` and `cgrad` for categorical values.
+The next examples pass a colormap as a `Symbol`, as a `String` and, for categorical values, with `cgrad`.
 See `?cgrad` for more information.
 
 ```julia (label="fig:Reverse_colormap_sequential", caption="Reverse sequential colormap and colorrange.", width="60%")
@@ -70,8 +74,9 @@ fig
 
 ### Colormap, highclip, lowclip
 
-When setting a `colorrange` usually the values outside this range are colored with the first and last color from  the colormap.
-However, sometimes is better to specify the color you want at both ends. We do that with `highclip` and `lowclip`:
+When setting a `colorrange` usually the values outside this range are colored with the first and last color from the colormap.
+However, sometimes it is better to specify the color you want at both ends. We do that with `highclip` and `lowclip`.
+The colormap here, `"diverging_rainbow_bgymr_45_85_c67_n256"`, is one of the CET colormaps:
 
 ```julia
 using ColorSchemes
@@ -88,14 +93,16 @@ colsize!(fig.layout, 1, Aspect(1, 1.0))
 fig
 ```
 
-But we mentioned that also `RGB` vectors are valid options.
+We also mentioned that vectors of `RGB` colors are valid options.
 
 ### Colormap, categorical
 
-For our next example you could pass the custom colormap _perse_ or use `cgrad` to force a categorical `Colorbar`.
+For our next example you could pass the custom colormap _per se_ or use `cgrad` to force a categorical `Colorbar`.
 
 ```julia
 using Colors, ColorSchemes
+import Random
+Random.seed!(123)
 ```
 
 ```julia (label="fig:categorical_colormap", caption="Categorical Colormap.", width="60%")
@@ -113,12 +120,12 @@ colsize!(fig.layout, 1, Aspect(1, 1.0))
 fig
 ```
 
-Lastly, the ticks in the colorbar for the categorial case are not centered by default in each color.
+Lastly, the ticks in the colorbar for the categorical case are not centered by default in each color.
 This is fixed by passing custom ticks, as in `cbar.ticks = (positions, ticks)`.
 
 The last case is when passing multiple colors to `colormap`.
 You will get an interpolated colormap between those colors.
-Also, hexadecimal coded colors are accepted. So, on top of our heatmap let's put one semi-transparent point using this.
+Also, hexadecimal coded colors are accepted. So, on top of our heatmap let's put one semi-transparent point with a hexadecimal color.
 
 ```julia (label="fig:colormap_two_colors", caption="Colormap from two colors.", width="60%")
 figure = (; size=(600, 400), font="CMU Serif")
@@ -133,10 +140,10 @@ fig
 
 ### Custom cycle
 
-Here, we could define a global `Theme` with a new cycle for colors, however that is **not the recommend way** to do it.
-It's better to define a new theme and use as shown before.
-Let's define a new one with a `cycle` for `:color`, `:linestyle`, `:marker` and a new `colormap` default.
-And add these new attributes to our previous `publication_theme`.
+Here, we could define a global `Theme` with a new cycle for colors, however that is **not the recommended way** to do it.
+It's better to define a new theme and use it as shown before.
+Let's define a new one with a `cycle` for `:color`, `:linestyle`, `:marker` and a new `colormap` default, the CET colormap `:linear_bmy_10_95_c78_n256`.
+The other settings are the same as in our previous `publication_theme`.
 
 ```julia (output=false)
 function new_cycle_theme()

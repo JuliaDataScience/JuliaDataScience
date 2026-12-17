@@ -1,5 +1,17 @@
 ## Statistical Visualizations {#sec:aog_stats}
 
+```julia (editor=false, output=false)
+using AlgebraOfGraphics
+using CairoMakie
+# Makie exports a `density` too; the cells use the one from AlgebraOfGraphics.
+using AlgebraOfGraphics: density
+using DataFramesMeta
+using JDS: all_grades
+using Random: seed!
+
+df = @transform all_grades() :year = ["2020", "2020", "2020", "2020", "2021", "2021", "2021"]
+```
+
 `AlgebraOfGraphics.jl` can perform **statistical transformations** as layers with five functions:
 
 - **`expectation`**: calculates the mean (_expectation_) of the underlying Y-axis column
@@ -10,21 +22,11 @@
 
 Let's first cover `expectation`:
 
-```jl
-s = """
-    # aog_expectation # hide
-    CairoMakie.activate!() # hide
-    plt = data(df) *
-        mapping(:name, :grade) *
-        expectation()
-    f = draw(plt) # hide
-    draw(plt)
-    label = "aog_expectation" # hide
-    caption = "AlgebraOfGraphics bar plot with expectation." # hide
-    link_attributes = "width=60%" # hide
-    Options(f.figure; filename=label, caption, label, link_attributes) # hide
-    """
-sco(s)
+```julia (label="fig:aog_expectation", caption="AlgebraOfGraphics bar plot with expectation.", width="60%")
+plt = data(df) *
+    mapping(:name, :grade) *
+    expectation()
+draw(plt)
 ```
 
 Here, `expectation` adds a statistical transformation layer that tells `AlgebraOfGraphics.jl` to compute the mean of the Y-axis values for every unique X-axis values.
@@ -33,21 +35,11 @@ Note that we could safely remove the visual transformation layer (`visual(BarPlo
 
 Next, we'll show an example with `frequency`:
 
-```jl
-s = """
-    # aog_frequency # hide
-    CairoMakie.activate!() # hide
-    plt = data(df) *
-        mapping(:name) *
-        frequency()
-    f = draw(plt) # hide
-    draw(plt)
-    label = "aog_frequency" # hide
-    caption = "AlgebraOfGraphics bar plot with frequency." # hide
-    link_attributes = "width=60%" # hide
-    Options(f.figure; filename=label, caption, label, link_attributes) # hide
-    """
-sco(s)
+```julia (label="fig:aog_frequency", caption="AlgebraOfGraphics bar plot with frequency.", width="60%")
+plt = data(df) *
+    mapping(:name) *
+    frequency()
+draw(plt)
 ```
 
 Here we are passing just a single positional argument to `mapping` since this is the underlying column that `frequency` will use to calculate the raw count.
@@ -55,21 +47,11 @@ Note that, as previously, we could also safely remove the visual transformation 
 
 Now, an example with `density`:
 
-```jl
-s = """
-    # aog_density # hide
-    CairoMakie.activate!() # hide
-    plt = data(df) *
-        mapping(:grade) *
-        density()
-    f = draw(plt) # hide
-    draw(plt)
-    label = "aog_density" # hide
-    caption = "AlgebraOfGraphics bar plot with density estimation." # hide
-    link_attributes = "width=60%" # hide
-    Options(f.figure; filename=label, caption, label, link_attributes) # hide
-    """
-sco(s)
+```julia (label="fig:aog_density", caption="AlgebraOfGraphics bar plot with density estimation.", width="60%")
+plt = data(df) *
+    mapping(:grade) *
+    density()
+draw(plt)
 ```
 
 Analogous to the previous examples, `density` does not need a visual transformation layer.
@@ -82,34 +64,21 @@ This is because `*` fuses two or more layers into a _single_ layer.
 Hence, we need to **superimpose layers with the `+` operator**.
 First, let's generate some data:
 
-```jl
-sco("""
-# aog synthetic data # hide
+```julia
+seed!(123) # hide
 x = rand(1:5, 100)
 y = x + rand(100) .* 2
 synthetic_df = DataFrame(; x, y)
 first(synthetic_df, 5)
-"""; process=without_caption_label
-)
 ```
 
 Let's begin with `linear`:
 
-```jl
-s = """
-    # aog_linear # hide
-    CairoMakie.activate!() # hide
-    plt = data(synthetic_df) *
-        mapping(:x, :y) *
-        (visual(Scatter) + linear())
-    f = draw(plt) # hide
-    draw(plt)
-    label = "aog_linear" # hide
-    caption = "AlgebraOfGraphics scatter plot with linear trend estimation." # hide
-    link_attributes = "width=60%" # hide
-    Options(f.figure; filename=label, caption, label, link_attributes) # hide
-    """
-sco(s)
+```julia (label="fig:aog_linear", caption="AlgebraOfGraphics scatter plot with linear trend estimation.", width="60%")
+plt = data(synthetic_df) *
+    mapping(:x, :y) *
+    (visual(Scatter) + linear())
+draw(plt)
 ```
 
 We are using the **distribute property** (@sec:aog) for more efficient code inside our `mapping`,
@@ -124,21 +93,11 @@ where:
 
 Finally, the same example as before but now replacing `linear` with `smooth`:
 
-```jl
-s = """
-    # aog_smooth # hide
-    CairoMakie.activate!() # hide
-    plt = data(synthetic_df) *
-        mapping(:x, :y) *
-        (visual(Scatter) + smooth())
-    f = draw(plt) # hide
-    draw(plt)
-    label = "aog_smooth" # hide
-    caption = "AlgebraOfGraphics scatter plot with smooth trend estimation." # hide
-    link_attributes = "width=60%" # hide
-    Options(f.figure; filename=label, caption, label, link_attributes) # hide
-    """
-sco(s)
+```julia (label="fig:aog_smooth", caption="AlgebraOfGraphics scatter plot with smooth trend estimation.", width="60%")
+plt = data(synthetic_df) *
+    mapping(:x, :y) *
+    (visual(Scatter) + smooth())
+draw(plt)
 ```
 
 `smooth` adds a smooth trend between the X- and Y-axis mappings.

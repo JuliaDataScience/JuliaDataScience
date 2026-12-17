@@ -6,7 +6,7 @@ with a small plugin for this book. The chapters are plain markdown files in
 
 | File | What it is |
 |---|---|
-| `contents/book.toml` | Title, the chapters in reading order, and the chapters not converted yet. The only list of chapters. |
+| `contents/book.toml` | Title and the chapters in reading order. The only list of chapters. |
 | `contents/*.md` | The chapters, in the format below. |
 | `contents/references.bib` | The bibliography. |
 | `contents/.bonitobook/format.jl` | Parses a chapter and resolves references, citations and footnotes. Tested by `test/runtests.jl`. |
@@ -49,11 +49,15 @@ The build fails, printing every problem and exiting with status 1, when
 - a reference (`@sec:...`, `@fig:...`, `@tbl:...`) points to a label that does not exist;
 - a page fails to render.
 
-A reference to a chapter that is not converted yet prints as plain text, for example
-"Section 4.10", and is listed as a note at the end of the build.
+With `--only`, a reference to a chapter that is left out prints as plain text, for
+example "Section 4.10", and is listed as a note at the end of the build.
 
-A full build of the five converted pages takes about 2.5 minutes. 1.5 of them go to the
-home page, which loads the packages and draws the front cover.
+A full build takes about 10 minutes. The first 1.5 go to the home page, which loads the
+packages and draws the front cover, and 3 go to the cheat sheets.
+
+The first edition had one page per section, named after the section's label: `sec:join`
+was `join.html`. A full build writes a small page at each of those addresses that sends
+the reader to the section's new place, so old links keep working.
 
 ## The chapter format
 
@@ -178,9 +182,12 @@ A note^[Written inline.] and a named one[^n].
 [^n]: Written below the paragraph.
 ```
 
-Headings with a level of 3 or less are numbered like the first edition: `#` starts a
-chapter, `##` a section, `###` a subsection. Figures and tables are numbered through the
-whole book. A citation links to the references page, which lists every cited work.
+Headings with a level of 4 or less are numbered like the first edition: `#` starts a
+chapter, `##` a section, `###` a subsection. Chapters and sections appear in the table of
+contents on every page; a page's subsections appear there while the reader is on it.
+Figures and tables are numbered through the whole book. A citation links to the
+references page, which lists every cited work. Footnotes are numbered in the order they
+appear, and a named footnote may be defined anywhere in its chapter.
 
 ### Images, math and HTML
 
@@ -247,34 +254,3 @@ for its cells with `figure:` in its front matter. Which Makie backend a cell act
 not decide how its figure appears on the site.
 
 In dark mode, figures keep their own background and are dimmed slightly.
-
-## Converting a chapter from Books.jl
-
-1. Rewrite the chapter with the table below.
-2. Remove the chapter from `unconverted` in `contents/book.toml`.
-3. Build it alone, `julia --project make.jl --only name`, and read the page.
-4. Move the functions that the chapter shows from `src/` into its cells, and delete them from
-   `src/` when no other chapter uses them (`grep -rw name contents src`).
-
-| Books.jl | New format |
-|---|---|
-| ` ```jl` with `sco(s)` or `@sco f()` (code and output) | ` ```julia` with the code; for `@sco f()`, the definition of `f` followed by `f() # hide` |
-| `sc(s)` or `@sc f()` (code only) | ` ```julia (output=false)` |
-| `scob(s)`, `sco(s; process=string, post=output_block)` (plain-text output) | ` ```julia (output=text)` |
-| ` ```jl` with only an expression, e.g. `JDS.grades_for_2020()` (output only) | ` ```julia (editor=false)` |
-| `sce(s)` (expected error) | ` ```julia (error=true)` |
-| `Options(x; label="name", caption="...")` | `(label="fig:name", caption="...")` or `(label="tbl:name", ...)` |
-| `link_attributes = "width=60%"` | `(width="60%")` |
-| `without_caption_label(x)`, `process=without_caption_label` | drop it: unlabelled output has no caption |
-| `CairoMakie.activate!() # hide`, `GLMakie.activate!()` | drop it; use `figure=webgl` if WebGL is needed |
-| `help(f)` (fails on Julia 1.13) | `@doc f` |
-| `# hide` | the same |
-| ` ```{=html}` block | the HTML, written directly |
-| ` ```{=comment}` block | `<!-- ... -->` |
-| a plain ` ``` ` block of Julia meant to run, e.g. `using Dates` | ` ```julia` |
-| a ` ```julia` block meant only to be read | ` ```julia (eval=false)` |
-| inline `` `jl expr` `` | a cell |
-| a ` ```jl` block indented inside a list item | the same with `list=true`, e.g. ` ```julia (list=true)`, indented the same |
-| `output_block_inside_tempdir(f)` | not needed: cells already run in a temporary directory; use `(output=text)` |
-| `@sec:x`, `@fig:x`, `@tbl:x`, `[@key]`, `@key`, `^[...]`, `[^x]` | the same |
-| `{#sec:x}`, `{-}`, `![..](..){#fig:x}` | the same |

@@ -110,6 +110,7 @@ a:hover { text-decoration-thickness: 0.12em; }
 .jds-toc-l2 > a { padding-left: 1.4rem; }
 .jds-toc-l3 > a { padding-left: 2.2rem; }
 .jds-toc .jds-current > a { background: var(--accent-soft); border-left-color: var(--accent); color: var(--accent); }
+.jds-toc .jds-here > a { border-left-color: var(--accent); }
 .jds-toc-sections a { padding-left: 2.2rem; font-size: 0.85rem; color: var(--muted); }
 .jds-toc-l1 .jds-toc-sections a { padding-left: 1.4rem; }
 .jds-toc .secnum, .jds-navtitle .secnum { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 0.15rem; }

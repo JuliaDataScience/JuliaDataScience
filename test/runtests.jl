@@ -206,6 +206,8 @@ end
     @test [(h.level, h.number, h.id) for h in hs] ==
           [(1, "1", "sec:first"), (2, "1.1", "sub-section"), (3, "", "deeper")]
     @test idx.headings["second"][1].number == "1.2"
+    deep = build_index(["x" => parse_chapter("# A\n\n## B\n\n### C\n\n#### D\n\n##### E\n")]).headings["x"]
+    @test [h.number for h in deep] == ["1", "1.1", "1.1.1", "1.1.1.1", ""]
     @test idx.labels["tbl:data"].number == "1"
     @test idx.labels["fig:img"].number == "1"
     @test idx.labels["fig:plot"].number == "2"
@@ -266,6 +268,18 @@ end
     out = resolve_prose(ctx, Prose("At the second position[^m]:\n\n[^m]: The note.", 1))
     @test occursin("position<sup class=\"fn-ref\" id=\"fnref-1\"><a href=\"#fn-1\">1</a></sup>:", out)
     @test ctx.footnotes == ["<p>The note.</p>"]
+
+    # footnotes are numbered in the order they appear, whichever way they are written,
+    # and a named one may be defined in a later block of the chapter
+    ctx = Context("index", idx, ""; bib)
+    later = Prose("[^late]: Defined later.", 9)
+    JDSFormat.collect_footnote_defs!(ctx, later.text)
+    out = resolve_prose(ctx, Prose("Named[^late] first, then inline^[Inline.], then `[^code]`.", 1))
+    @test occursin("Named<sup class=\"fn-ref\" id=\"fnref-1\">", out)
+    @test occursin("inline<sup class=\"fn-ref\" id=\"fnref-2\">", out)
+    @test occursin("`[^code]`", out)
+    @test ctx.footnotes == ["<p>Defined later.</p>", "Inline."]
+    @test strip(resolve_prose(ctx, later)) == ""
 end
 
 @testset "bibliography" begin

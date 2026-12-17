@@ -28,12 +28,18 @@ using .JDSFormat: Context, footnotes_html, caption_html, render_inline, bib_sort
 # Site-wide information
 # ---------------------------------------------------------------------------
 
+"""
+One line of the table of contents: a heading of level 1 or 2. `first` marks the heading
+that opens its page; the other entries of a page link to an anchor on it.
+"""
 struct TocEntry
     name::String
-    title::String     # inline HTML of the first heading
+    title::String     # inline HTML of the heading
     number::String
     level::Int
     route::String
+    id::String
+    first::Bool
 end
 
 "Everything a page needs to know about the rest of the book."
@@ -50,11 +56,14 @@ struct Site
 end
 
 function Site(; title, subtitle, repo, license_html, index, bib, outdir, bibliography_chapter = "references")
-    toc = map(filter(in(index.built), index.chapters)) do name
+    toc = TocEntry[]
+    for name in filter(in(index.built), index.chapters)
         hs = index.headings[name]
         isempty(hs) && error("chapter $name has no heading")
-        h = hs[1]
-        TocEntry(name, render_inline(h.text), h.number, h.level, index.routes[name])
+        for (i, h) in enumerate(hs)
+            (i == 1 || h.level <= 2) || continue
+            push!(toc, TocEntry(name, render_inline(h.text), h.number, h.level, index.routes[name], h.id, i == 1))
+        end
     end
     return Site(title, subtitle, repo, license_html, index, bib, toc, outdir, bibliography_chapter)
 end
@@ -114,6 +123,10 @@ for its style.
 function load_chapter(name::String, source::String, workdir::String, site::Site)
     chapter = parse_chapter(read(source, String))
     ctx = Context(name, site.index, relroot(site, name); bib = site.bib)
+    # a footnote may be defined anywhere in the chapter, also after a later cell
+    for b in chapter.blocks
+        b isa Prose && JDSFormat.collect_footnote_defs!(ctx, b.text)
+    end
     blocks = Any[]
     io = IOBuffer()
     for b in chapter.blocks
@@ -279,7 +292,14 @@ function run!(cb::ChapterBook, site::Site; workdir = mktempdir())
         if res.status == :ok && b.options.output != :none && is_figure(res.value)
             fig = as_figure(res.value)
             if b.options.figure == :static
-                res.figure = save_static_figure(cb, site, k, fig)
+                try
+                    res.figure = Base.invokelatest(save_static_figure, cb, site, k, fig)
+                catch e
+                    res.status = :failed
+                    res.error = e
+                    res.message = sprint(showerror, e)
+                    push!(failures, "$where: CairoMakie could not save the figure: $(first(split(res.message, '\n'))) (figure=webgl draws it with WGLMakie instead)")
+                end
             end
         end
         # show the value as it is now: later cells may change it, or define how it is shown
@@ -368,7 +388,17 @@ function render_prose(md::AbstractString, cells = Dict{String,Any}())
     return Bonito.string_to_markdown(String(md), replacements)
 end
 
-text_output(s) = DontEscape("<pre class=\"jds-output\">$(htmlesc(s))</pre>")
+"""
+Paths of the machine that built the site, shortened as a reader would see them at home:
+the package depot becomes `~/.julia` and the Julia installation `julia`.
+"""
+function tidy_paths(s::AbstractString)
+    s = replace(s, rstrip(first(DEPOT_PATH), '/') => "~/.julia")
+    s = replace(s, dirname(Sys.BINDIR) => "julia")
+    return replace(s, rstrip(homedir(), '/') => "~")
+end
+
+text_output(s) = DontEscape("<pre class=\"jds-output\">$(htmlesc(tidy_paths(s)))</pre>")
 
 # `mod` is the chapter's module, so that its types print without the module's name
 function plain(value, mod = Main)
@@ -382,7 +412,7 @@ end
 function result_dom(cb::ChapterBook, k::Int, b::Cell, res::CellResult)
     v = res.value
     o = b.options
-    if res.status == :expected_error
+    if res.status in (:expected_error, :failed)
         return text_output("ERROR: " * res.message)
     end
     # with output=text, a cell that returns `nothing` and prints nothing shows it, as Books.jl did
@@ -422,7 +452,7 @@ function cell_dom(cb::ChapterBook, k::Int, b::Cell)
     if o.editor && !isempty(strip(shown))
         push!(parts, code_block(shown, "julia"))
     end
-    isempty(res.stdout) || push!(parts, DontEscape("<pre class=\"jds-stdout\">$(htmlesc(rstrip(res.stdout)))</pre>"))
+    isempty(res.stdout) || push!(parts, DontEscape("<pre class=\"jds-stdout\">$(htmlesc(tidy_paths(rstrip(res.stdout))))</pre>"))
     out = res.output
     if !isempty(o.label)
         cap = DontEscape(caption_html(cb.ctx, o))
@@ -439,13 +469,19 @@ end
 function toc_dom(site::Site, current::String)
     rr = relroot(site, current)
     items = map(site.toc) do e
-        cls = "jds-toc-l$(e.level)" * (e.name == current ? " jds-current" : "")
+        here = e.name == current
+        cls = "jds-toc-l$(e.level)" * (here && e.first ? " jds-current" : here ? " jds-here" : "")
         num = isempty(e.number) ? "" : "<span class=\"secnum\">$(e.number)</span> "
-        link = DontEscape("<a href=\"$(rr * (isempty(e.route) ? "./" : e.route))\"$(e.name == current ? " aria-current=\"page\"" : "")>$num$(e.title)</a>")
+        page = rr * (isempty(e.route) ? "./" : e.route)
+        href = e.first ? page : here ? "#$(e.id)" : "$page#$(e.id)"
+        link = DontEscape("<a href=\"$href\"$(here && e.first ? " aria-current=\"page\"" : "")>$num$(e.title)</a>")
         sub = Any[]
-        if e.name == current
+        if here
+            # the headings one level below this entry, up to the page's next entry
             hs = site.index.headings[current]
-            subs = filter(h -> h.level == hs[1].level + 1, hs[2:end])
+            i = findfirst(h -> h.id == e.id, hs)
+            j = something(findnext(h -> h.level <= 2, hs, i + 1), length(hs) + 1)
+            subs = filter(h -> h.level == e.level + 1 && h.level > 2, hs[(i + 1):(j - 1)])
             if !isempty(subs)
                 push!(sub, DOM.ul(map(subs) do h
                     n = isempty(h.number) ? "" : "<span class=\"secnum\">$(h.number)</span> "
@@ -459,17 +495,25 @@ function toc_dom(site::Site, current::String)
 end
 
 function prevnext_dom(site::Site, current::String)
-    names = [e.name for e in site.toc]
+    pages = filter(e -> e.first, site.toc)
+    names = [e.name for e in pages]
     i = findfirst(==(current), names)
     rr = relroot(site, current)
     link(e, rel, label) = DontEscape("<a class=\"jds-$rel\" rel=\"$rel\" href=\"$(rr * (isempty(e.route) ? "./" : e.route))\"><span class=\"jds-dir\">$label</span><span class=\"jds-navtitle\">$(isempty(e.number) ? "" : e.number * " ")$(e.title)</span></a>")
-    prev = i > 1 ? link(site.toc[i - 1], "prev", "Previous") : DOM.span()
-    next = i < length(names) ? link(site.toc[i + 1], "next", "Next") : DOM.span()
+    prev = i > 1 ? link(pages[i - 1], "prev", "Previous") : DOM.span()
+    next = i < length(names) ? link(pages[i + 1], "next", "Next") : DOM.span()
     return DOM.nav(prev, next; class = "jds-prevnext", var"aria-label" = "Chapters")
 end
 
-"The left and right arrow keys go to the previous and next chapter."
+"""
+The left and right arrow keys go to the previous and next chapter, and the table of
+contents starts scrolled to the current chapter.
+"""
 const ARROW_KEYS = """<script>
+(function () {
+  var side = document.querySelector(".jds-sidebar"), cur = side && side.querySelector(".jds-current");
+  if (cur) side.scrollTop = Math.max(0, cur.offsetTop - side.clientHeight / 3);
+})();
 document.addEventListener("keydown", function (e) {
   if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
   var t = e.target;

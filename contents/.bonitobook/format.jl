@@ -472,7 +472,7 @@ function build_index(chapters::Vector{<:Pair{String,Chapter}}; bib_keys = Set{St
             if b isa Prose
                 for (h, line) in prose_headings(b)
                     number = ""
-                    if h.numbered && h.level <= 3
+                    if h.numbered && h.level <= 4
                         counters[h.level] += 1
                         counters[(h.level + 1):end] .= 0
                         number = join(counters[1:h.level], '.')
@@ -644,14 +644,22 @@ function footnote_ref(ctx::Context, n::Int)
     return "<sup class=\"fn-ref\" id=\"fnref-$n\"><a href=\"#fn-$n\">$n</a></sup>"
 end
 
-"Replace pandoc inline footnotes `^[...]` (which may contain brackets and code)."
+"""
+Replace pandoc inline footnotes `^[...]` (which may contain brackets and code) and named
+references `[^id]`. Both kinds are handled in one scan, so that footnotes are numbered in
+the order the reader meets them.
+"""
 function inline_footnotes(ctx::Context, text::AbstractString)
     out = IOBuffer()
     i = firstindex(text)
     n = lastindex(text)
     while i <= n
         c = text[i]
-        if c == '`'
+        named = c == '[' ? match(r"\G\[\^([^\]\s]+)\]", text, i) : nothing
+        if named !== nothing
+            write(out, named_ref!(ctx, named.captures[1]))
+            i += ncodeunits(named.match)
+        elseif c == '`'
             # copy code spans verbatim
             j = i
             while j <= n && text[j] == '`'
@@ -727,19 +735,21 @@ function collect_footnote_defs!(ctx::Context, text::AbstractString)
     return join(keep, '\n')
 end
 
+"The reference mark of the named footnote `id`, which gets its number at its first use."
+function named_ref!(ctx::Context, id::AbstractString)
+    if !haskey(ctx.footnote_ids, id)
+        haskey(ctx.footnote_defs, id) || error("footnote [^$id] has no definition in $(ctx.chapter)")
+        push!(ctx.footnotes, "")
+        n = length(ctx.footnotes)
+        ctx.footnote_ids[id] = n
+        ctx.footnotes[n] = render_block(resolve_refs(ctx, ctx.footnote_defs[id]))
+    end
+    return footnote_ref(ctx, ctx.footnote_ids[id])
+end
+
 function named_footnotes(ctx::Context, line::AbstractString)
     # definitions are already removed (`collect_footnote_defs!`), so `[^id]:` is a reference too
-    return replace(line, r"\[\^([^\]\s]+)\]" => m -> begin
-        id = m[3:(end - 1)]
-        if !haskey(ctx.footnote_ids, id)
-            haskey(ctx.footnote_defs, id) || error("footnote [^$id] has no definition in $(ctx.chapter)")
-            push!(ctx.footnotes, "")
-            n = length(ctx.footnotes)
-            ctx.footnote_ids[id] = n
-            ctx.footnotes[n] = render_block(resolve_refs(ctx, ctx.footnote_defs[id]))
-        end
-        footnote_ref(ctx, ctx.footnote_ids[id])
-    end)
+    return replace(line, r"\[\^([^\]\s]+)\]" => m -> named_ref!(ctx, m[3:(end - 1)]))
 end
 
 "Make a root-relative or relative local URL relative to the current page."

@@ -193,12 +193,16 @@ function write_redirects(outdir, index)
             old = replace(h.id, r"^sec:" => "") * ".html"
             file = joinpath(outdir, old)
             (occursin('/', old) || ispath(file)) && continue
-            target = index.routes[name] * (i == 1 ? "" : "#" * h.id)
-            isempty(target) && (target = "./")
+            page = isempty(index.routes[name]) ? "./" : index.routes[name]
+            anchor = i == 1 ? "" : "#" * h.id
+            target = page * anchor
+            # An old link to a subsection (`syntax.html#sec:struct`) keeps its anchor: the
+            # subsection is on the same new page. Without a script, the section opens.
             write(file, """
                 <!DOCTYPE html>
                 <html lang="en"><head><meta charset="utf-8"><title>Julia Data Science</title>
                 <meta name="robots" content="noindex"><link rel="canonical" href="$target">
+                <script>location.replace("$page" + (location.hash || "$anchor"));</script>
                 <meta http-equiv="refresh" content="0; url=$target"></head>
                 <body><p>This page has moved to <a href="$target">$target</a>.</p></body></html>
                 """)
@@ -288,12 +292,6 @@ function build(opts)
         # (c) every cell runs, in a fresh module per chapter
         cb = JDSBook.load_chapter(name, joinpath(work, name * ".md"), bbdir, site)
         cb.source = source
-        for r in cb.ctx.unresolved
-            push!(failures, "$source: unknown reference @$r")
-        end
-        for r in unique(cb.ctx.unbuilt)
-            push!(notes, "$source: @$r is not a link, because that chapter is not built yet")
-        end
         # The cells load packages (`using JDS`), so everything that shows their values
         # must run in the newest world, or DataFrames' `show` methods are not seen.
         cellfails = Base.invokelatest(JDSBook.run!, cb, site; workdir = mktempdir(tmp))
@@ -302,6 +300,13 @@ function build(opts)
         title = name == index_name ? site.title : "$(plain_title(heading.text)) · $(site.title)"
         description = name == index_name ? site.subtitle : "$(plain_title(heading.text)), from $(site.title)"
         dom = Base.invokelatest(JDSBook.page, cb, site)
+        # references are checked once the page is made, because captions are resolved then
+        for r in unique(cb.ctx.unresolved)
+            push!(failures, "$source: unknown reference @$r")
+        end
+        for r in unique(cb.ctx.unbuilt)
+            push!(notes, "$source: @$r is not a link, because that chapter is not built yet")
+        end
         for e in Base.invokelatest(export_page, dom, title, description, outdir, index.routes[name], favicon)
             push!(failures, "$source: rendering the page failed: $e")
         end

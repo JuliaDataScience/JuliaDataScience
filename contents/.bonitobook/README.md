@@ -46,7 +46,7 @@ The build fails, printing every problem and exiting with status 1, when
 
 - a cell throws and is not marked `error=true`, or is marked `error=true` and does not throw
   (the message names the file, line and cell: `contents/dataframes.md:42 (cell 3) threw ...`);
-- a reference (`@sec:...`, `@fig:...`, `@tbl:...`) points to a label that does not exist;
+- a reference (`@sec:...`, `@fig:...`, `@tbl:...`), in the text or in a caption, points to a label that does not exist;
 - a page fails to render.
 
 With `--only`, a reference to a chapter that is left out prints as plain text, for
@@ -79,7 +79,7 @@ Options go in parentheses after `julia`. Values are bare words or double-quoted 
 
 | Option | Values | Effect |
 |---|---|---|
-| `output` | `true` (default), `false`, `text` | Show the rich output, no output, or the plain-text `show` of the value (with `text`, also a value of `nothing` when the cell prints nothing). |
+| `output` | `true` (default), `false`, `text` | Show the rich output, no output, or the plain-text `show` of the value (with `text`, also a value of `nothing` when the cell prints nothing). `false` also hides what the cell prints. |
 | `editor` | `true` (default), `false` | Show the code. With `editor=false`, only the output is shown. |
 | `eval` | `true` (default), `false` | Run the cell. `eval=false` shows code that does not run. |
 | `error` | `false` (default), `true` | The cell must throw; the error message is its output. |
@@ -206,6 +206,10 @@ $$
 
 An image with a `#fig:` label becomes a numbered figure. Write image paths as
 `images/name.png`; they are rewritten to work from every page.
+
+A comment that starts a line hides everything up to its `-->`, cells included, so a cell
+can be switched off by putting a comment around it. Text in a code block or a code span
+is an example: its headings, labels, references, citations and footnotes are left alone.
 
 ### Chapter options
 

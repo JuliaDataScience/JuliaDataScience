@@ -65,6 +65,9 @@ struct Chapter
 end
 
 const FENCE = r"^( *)(`{3,}|~{3,})(.*)$"
+# A line that opens an HTML comment block, as CommonMark reads it. The block ends with
+# the first line that contains `-->`, which may be the same line.
+const COMMENT_START = r"^ {0,3}<!--"
 
 """
     parse_info(info) -> (language, Dict{String,String})
@@ -204,9 +207,17 @@ function parse_chapter(src::AbstractString)
     blocks = Union{Cell,Prose}[]
     prose = String[]
     prose_start = 1 + offset
+    comment_start = 0   # the line where the HTML comment we are inside began, or 0
     i = 1
     while i <= length(lines)
         line = lines[i]
+        # an HTML comment hides everything up to its end, cells included
+        if comment_start > 0 || occursin(COMMENT_START, line)
+            comment_start = occursin("-->", line) ? 0 : (comment_start > 0 ? comment_start : i)
+            push!(prose, line)
+            i += 1
+            continue
+        end
         m = match(FENCE, line)
         # indented by four spaces or more, only a `julia` block inside a list is a fence
         if m === nothing || (length(m.captures[1]) > 3 && !startswith(lstrip(m.captures[3]), "julia"))
@@ -248,6 +259,7 @@ function parse_chapter(src::AbstractString)
         end
         i = j + 1
     end
+    comment_start > 0 && error("line $(comment_start + offset): HTML comment is never closed")
     text = join(prose, '\n')
     isempty(strip(text)) || push!(blocks, Prose(text, prose_start))
     return Chapter(blocks, meta)
@@ -297,8 +309,12 @@ For each line, whether it belongs to a fenced code block (fence lines included).
 function code_mask(lines)
     mask = falses(length(lines))
     fence = nothing
+    comment = false
     for (k, line) in enumerate(lines)
-        if fence === nothing
+        if comment || (fence === nothing && occursin(COMMENT_START, line))
+            mask[k] = true
+            comment = !occursin("-->", line)
+        elseif fence === nothing
             m = match(r"^\s*(`{3,}|~{3,})", line)
             if m !== nothing
                 fence = m.captures[1]
@@ -326,15 +342,10 @@ function map_lines(f, text::AbstractString)
     return join([mask[k] ? String(l) : f(l) for (k, l) in enumerate(lines)], '\n')
 end
 
-"""
-    map_text(f, line)
-
-Apply `f` to the parts of `line` that are outside inline code spans.
-"""
-function map_text(f, line::AbstractString)
-    out = IOBuffer()
+"The byte ranges of the inline code spans of `line`, backticks included."
+function code_span_ranges(line::AbstractString)
+    spans = UnitRange{Int}[]
     i = firstindex(line)
-    seg = i
     n = ncodeunits(line)
     while i <= n
         if line[i] == '`'
@@ -352,16 +363,43 @@ function map_text(f, line::AbstractString)
                 i = j
                 continue
             end
-            write(out, f(line[seg:prevind(line, i)]))
-            write(out, line[i:last(k)])
+            push!(spans, i:last(k))
             i = last(k) + 1
-            seg = i
         else
             i = nextind(line, i)
         end
     end
-    seg <= n && write(out, f(line[seg:end]))
+    return spans
+end
+
+"""
+    map_text(f, line; code = identity)
+
+Apply `f` to the parts of `line` that are outside inline code spans, and `code` to the
+spans themselves.
+"""
+function map_text(f, line::AbstractString; code = identity)
+    out = IOBuffer()
+    seg = firstindex(line)
+    for r in code_span_ranges(line)
+        write(out, f(line[seg:prevind(line, first(r))]))
+        write(out, code(line[r]))
+        seg = last(r) + 1
+    end
+    seg <= ncodeunits(line) && write(out, f(line[seg:end]))
     return String(take!(out))
+end
+
+"""
+    prose_lines(text) -> Vector{String}
+
+The lines of `text` that are read as prose: those outside fenced code blocks and HTML
+comments.
+"""
+function prose_lines(text::AbstractString)
+    lines = split(text, '\n')
+    mask = code_mask(lines)
+    return [String(l) for (k, l) in enumerate(lines) if !mask[k]]
 end
 
 # ---------------------------------------------------------------------------
@@ -410,7 +448,7 @@ function parse_heading(line::AbstractString)
                 numbered = false
             end
         end
-        text = String(rstrip(text[1:(a.offset - 1)]))
+        text = String(rstrip(text[1:prevind(text, a.offset)]))
     end
     return (; level, text, id, numbered)
 end
@@ -429,6 +467,12 @@ function prose_headings(p::Prose)
 end
 
 const FIGURE_IMAGE = r"!\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\(([^()\s]+)\)\{([^{}]*#fig:[^{}]*)\}"
+
+"The labelled images of a line of prose. One written inside a code span is an example, not a figure."
+function figure_images(line::AbstractString)
+    spans = code_span_ranges(line)
+    return [m for m in eachmatch(FIGURE_IMAGE, line) if !any(r -> m.offset in r, spans)]
+end
 
 struct BookIndex
     chapters::Vector{String}
@@ -464,6 +508,12 @@ function build_index(chapters::Vector{<:Pair{String,Chapter}}; bib_keys = Set{St
         haskey(labels, id) && error("label `$id` is defined twice (in $(labels[id].chapter) and $chapter)")
         labels[id] = Label(id, kind, chapter, number)
     end
+    function cite!(chapter, text)
+        for m in eachmatch(r"@([A-Za-z][A-Za-z0-9_\-]*[A-Za-z0-9])", text)
+            key = m.captures[1]
+            chapter in built && key in bib_keys && !(key in cited) && push!(cited, key)
+        end
+    end
     for (name, ch) in chapters
         routes[name] = name == index_name ? "" : name * "/"
         hs = Heading[]
@@ -492,16 +542,17 @@ function build_index(chapters::Vector{<:Pair{String,Chapter}}; bib_keys = Set{St
                         add_label!(h.id, :sec, name, number)
                     end
                 end
-                for m in eachmatch(FIGURE_IMAGE, b.text)
-                    id = match(r"#(fig:[A-Za-z0-9_\-]+)", m.captures[3]).captures[1]
-                    nfig += 1
-                    add_label!(id, :fig, name, string(nfig))
-                end
-                for m in eachmatch(r"@([A-Za-z][A-Za-z0-9_\-]*[A-Za-z0-9])", b.text)
-                    key = m.captures[1]
-                    name in built && key in bib_keys && !(key in cited) && push!(cited, key)
+                # code blocks, HTML comments and code spans hold examples, not figures or citations
+                for line in prose_lines(b.text)
+                    for m in figure_images(line)
+                        id = match(r"#(fig:[A-Za-z0-9_\-]+)", m.captures[3]).captures[1]
+                        nfig += 1
+                        add_label!(id, :fig, name, string(nfig))
+                    end
+                    cite!(name, map_text(identity, line; code = _ -> ""))
                 end
             elseif b isa Cell && !isempty(b.options.label)
+                cite!(name, map_text(identity, b.options.caption; code = _ -> ""))
                 id = b.options.label
                 if startswith(id, "fig:")
                     nfig += 1
@@ -717,10 +768,11 @@ end
 "Collect `[^id]: text` definitions (with indented continuation lines) and remove them."
 function collect_footnote_defs!(ctx::Context, text::AbstractString)
     lines = split(text, '\n')
+    mask = code_mask(lines)
     keep = String[]
     i = 1
     while i <= length(lines)
-        m = match(r"^\[\^([^\]\s]+)\]:\s?(.*)$", lines[i])
+        m = mask[i] ? nothing : match(r"^\[\^([^\]\s]+)\]:\s?(.*)$", lines[i])
         if m === nothing
             push!(keep, lines[i])
             i += 1
@@ -728,7 +780,7 @@ function collect_footnote_defs!(ctx::Context, text::AbstractString)
         end
         body = [String(m.captures[2])]
         i += 1
-        while i <= length(lines) && (startswith(lines[i], "    ") || (isempty(strip(lines[i])) && i < length(lines) && startswith(lines[i + 1], "    ")))
+        while i <= length(lines) && !mask[i] && (startswith(lines[i], "    ") || (isempty(strip(lines[i])) && i < length(lines) && startswith(lines[i + 1], "    ")))
             push!(body, String(strip(lines[i])))
             i += 1
         end
@@ -772,8 +824,8 @@ function figure_html(ctx::Context, alt, url, attrs)
     w = match(r"width=([^\s}]+)", attrs)
     label = ctx.index.labels[id]
     style = w === nothing ? "" : " style=\"width: $(w.captures[1])\""
-    cap = render_inline(resolve_refs(ctx, alt))
-    alt_text = replace(replace(alt, r"[`*_\[\]]" => ""), "\"" => "&quot;")
+    cap = render_inline(map_text(s -> resolve_refs(ctx, s), alt))
+    alt_text = replace(replace(alt, r"[`*_\[\]]" => ""), "&" => "&amp;", "<" => "&lt;", ">" => "&gt;", "\"" => "&quot;")
     return "<figure class=\"jds-figure\" id=\"$id\"><img src=\"$(local_url(ctx, url))\" alt=\"$alt_text\" loading=\"lazy\"$style>" *
            "<figcaption><span class=\"fignum\">Figure $(label.number):</span> $cap</figcaption></figure>"
 end
@@ -795,24 +847,33 @@ function resolve_prose(ctx::Context, p::Prose)
             ctx.heading_cursor += 1
             return "\n" * heading_html(ctx, hs[ctx.heading_cursor]) * "\n"
         end
-        line = map_text(line) do s
-            s = replace(s, FIGURE_IMAGE => m -> begin
-                mm = match(FIGURE_IMAGE, m)
-                "\n\n" * figure_html(ctx, mm.captures[1], mm.captures[2], mm.captures[3]) * "\n\n"
-            end)
-            s = named_footnotes(ctx, s)
-            s = resolve_refs(ctx, s)
-            # local links and images, including those in raw HTML
-            s = replace(s, r"(\]\()(/?)(?!(?:[a-zA-Z][a-zA-Z0-9+.-]*:|#|//))([^)\s]+)" => m -> begin
-                mm = match(r"(\]\()(/?)([^)\s]+)", m)
-                startswith(mm.captures[3], "../") ? m : mm.captures[1] * local_url(ctx, mm.captures[3])
-            end)
-            s = replace(s, r"((?:src|href)=\")/(?!/)" => SubstitutionString("\\1" * ctx.relroot))
-            return s
+        # a labelled image is taken whole, so that code in its caption does not split it
+        out = IOBuffer()
+        pos = firstindex(line)
+        for m in figure_images(line)
+            write(out, resolve_text(ctx, line[pos:prevind(line, m.offset)]))
+            write(out, "\n\n", figure_html(ctx, m.captures[1], m.captures[2], m.captures[3]), "\n\n")
+            pos = m.offset + ncodeunits(m.match)
         end
-        return line
+        write(out, resolve_text(ctx, line[pos:end]))
+        return String(take!(out))
     end
     return text
+end
+
+"References, footnote marks and local links of a piece of a line, outside its code spans."
+function resolve_text(ctx::Context, piece::AbstractString)
+    return map_text(piece) do s
+        s = named_footnotes(ctx, s)
+        s = resolve_refs(ctx, s)
+        # local links and images, including those in raw HTML
+        s = replace(s, r"(\]\()(/?)(?!(?:[a-zA-Z][a-zA-Z0-9+.-]*:|#|//))([^)\s]+)" => m -> begin
+            mm = match(r"(\]\()(/?)([^)\s]+)", m)
+            startswith(mm.captures[3], "../") ? m : mm.captures[1] * local_url(ctx, mm.captures[3])
+        end)
+        s = replace(s, r"((?:src|href)=\")/(?!/)" => SubstitutionString("\\1" * ctx.relroot))
+        return s
+    end
 end
 
 "HTML for the footnotes of a chapter, or an empty string."
@@ -926,6 +987,7 @@ const LETTERS = Dict("l" => "ł", "L" => "Ł", "o" => "ø", "O" => "Ø", "ss" =>
 function clean_tex(v::AbstractString)
     v = replace(v, r"[ \t\n]+" => " ")
     v = replace(v, "\\&" => "&", "\\%" => "%", "\\_" => "_", "---" => "—", "--" => "–")
+    v = replace(v, r"\\textemdash\b\s*" => "—", r"\\textendash\b\s*" => "–")
     # accents such as {\'n} or \"o become combining characters
     v = replace(v, r"\\(['\"^`~])\{?([A-Za-z])\}?" => m -> string(m[end] == '}' ? m[end - 1] : m[end], ACCENTS[m[2]]))
     v = replace(v, r"\\(l|L|o|O|ss|aa|ae)\b\s*" => m -> LETTERS[strip(m[2:end])])
@@ -975,14 +1037,16 @@ function bib_html(e::BibEntry)
     f = e.fields
     title = get(f, "title", "")
     parts = String[]
-    isempty(who) || push!(parts, esc(rstrip(who, '.')) * ".")
-    push!(parts, year(e) * ".")
+    # a work without an author is listed by its title, which then comes before the year
+    isempty(who) || push!(parts, esc(rstrip(who, '.')) * ".", year(e) * ".")
     container = get(f, "journal", get(f, "booktitle", ""))
     if e.type in ("book",)
         push!(parts, "<em>$(esc(title))</em>.")
+        isempty(who) && push!(parts, year(e) * ".")
         haskey(f, "publisher") && push!(parts, esc(f["publisher"]) * ".")
     else
         push!(parts, "“$(esc(title)).”")
+        isempty(who) && push!(parts, year(e) * ".")
         if !isempty(container)
             c = "<em>$(esc(container))</em>"
             haskey(f, "volume") && (c *= " $(esc(f["volume"]))")

@@ -325,6 +325,8 @@ const FACE_CLASS = Dict(
 )
 
 htmlesc(s) = replace(s, "&" => "&amp;", "<" => "&lt;", ">" => "&gt;")
+"Escape text for a double-quoted HTML attribute."
+attresc(s) = replace(htmlesc(s), "\"" => "&quot;")
 
 "HTML for Julia code, highlighted at build time with the JuliaSyntaxHighlighting stdlib."
 function highlight_julia(code::AbstractString)
@@ -413,6 +415,8 @@ function result_dom(cb::ChapterBook, k::Int, b::Cell, res::CellResult)
     v = res.value
     o = b.options
     if res.status in (:expected_error, :failed)
+        # output=false hides an expected error too; a failure is always shown
+        res.status == :expected_error && o.output == :none && return nothing
         return text_output("ERROR: " * res.message)
     end
     # with output=text, a cell that returns `nothing` and prints nothing shows it, as Books.jl did
@@ -423,8 +427,8 @@ function result_dom(cb::ChapterBook, k::Int, b::Cell, res::CellResult)
     o.output == :text && return text_output(plain(v, cb.mod))
     if res.figure !== nothing
         f = res.figure
-        style = isempty(o.width) ? "" : " style=\"width: $(htmlesc(o.width))\""
-        alt = isempty(o.caption) ? "Figure" : htmlesc(replace(o.caption, r"[`*_]|@\w+:" => ""))
+        style = isempty(o.width) ? "" : " style=\"width: $(attresc(o.width))\""
+        alt = isempty(o.caption) ? "Figure" : attresc(replace(o.caption, r"[`*_]|@\w+:" => ""))
         return DontEscape("<img class=\"jds-plot\" src=\"$(f.url)\" width=\"$(f.width)\" height=\"$(f.height)\" alt=\"$alt\" loading=\"lazy\" decoding=\"async\"$style>")
     end
     if is_figure(v)
@@ -435,6 +439,8 @@ function result_dom(cb::ChapterBook, k::Int, b::Cell, res::CellResult)
     if v isa Markdown.MD
         # docstrings link to each other with Documenter's `[name](@ref)`, which leads nowhere here
         html = replace(Markdown.html(v), r"<a href=\"@ref[^\"]*\">(.*?)</a>"s => s"\1")
+        # and with `[name]`, which Julia's markdown prints with its brackets
+        html = replace(html, r"&#91;(<code>[^<]*</code>)&#93;" => s"\1")
         return DOM.div(DontEscape(html); class = "jds-doc")
     end
     if showable(MIME"text/html"(), v)
@@ -456,7 +462,8 @@ function cell_dom(cb::ChapterBook, k::Int, b::Cell)
     if o.editor && !isempty(strip(shown))
         push!(parts, code_block(shown, "julia"))
     end
-    isempty(res.stdout) || push!(parts, DontEscape("<pre class=\"jds-stdout\">$(htmlesc(tidy_paths(rstrip(res.stdout))))</pre>"))
+    # output=false hides what the cell prints as well as its value
+    (isempty(res.stdout) || o.output == :none) || push!(parts, DontEscape("<pre class=\"jds-stdout\">$(htmlesc(tidy_paths(rstrip(res.stdout))))</pre>"))
     out = res.output
     if !isempty(o.label)
         cap = DontEscape(caption_html(cb.ctx, o))
@@ -510,13 +517,18 @@ function prevnext_dom(site::Site, current::String)
 end
 
 """
-The left and right arrow keys go to the previous and next chapter, and the table of
-contents starts scrolled to the current chapter.
+The left and right arrow keys go to the previous and next chapter, the table of contents
+starts scrolled to the current chapter, and on a narrow screen it closes when the reader
+picks a section of the page they are on.
 """
 const ARROW_KEYS = """<script>
 (function () {
   var side = document.querySelector(".jds-sidebar"), cur = side && side.querySelector(".jds-current");
   if (cur) side.scrollTop = Math.max(0, cur.offsetTop - side.clientHeight / 3);
+  var toggle = document.getElementById("jds-nav-toggle");
+  if (side && toggle) side.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest("a")) toggle.checked = false;
+  });
 })();
 document.addEventListener("keydown", function (e) {
   if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
@@ -533,7 +545,7 @@ document.addEventListener("keydown", function (e) {
 
 The static page of a chapter: a top bar (narrow screens), the table of contents, the
 chapter and links to the previous and next chapters. The table of contents opens and
-closes with a CSS-only toggle, so the page needs no script for its navigation.
+closes with a CSS-only toggle, so the navigation works without a script.
 """
 function page(cb::ChapterBook, site::Site)
     rr = relroot(site, cb.name)

@@ -282,6 +282,64 @@ end
     @test strip(resolve_prose(ctx, later)) == ""
 end
 
+@testset "comments, examples and odd input" begin
+    bib = parse_bibtex(BIB)
+    # a cell inside an HTML comment does not run, and a comment that never ends is an error
+    ch = parse_chapter("Text.\n\n<!--\n```julia\nerror(\"hidden\")\n```\n-->\n\n```julia\n1 + 1\n```\n")
+    @test [b.code for b in ch.blocks if b isa Cell] == ["1 + 1"]
+    ch = parse_chapter("<!-- a note -->\n\n```julia\n1\n```\n")
+    @test count(b -> b isa Cell, ch.blocks) == 1
+    @test_throws ErrorException parse_chapter("<!-- never closed\n\n```julia\n1\n```\n")
+
+    # a heading may end in a character of more than one byte
+    @test JDSFormat.parse_heading("# Café {#sec:cafe}") == (; level = 1, text = "Café", id = "sec:cafe", numbered = true)
+    h = JDSFormat.parse_heading("# Δ {-}")
+    @test (h.text, h.numbered) == ("Δ", false)
+
+    # what is written in code blocks, comments and code spans is an example
+    ch = parse_chapter("""
+    # One {#sec:one}
+
+    ```markdown
+    ![An example.](x.png){#fig:example}
+    [^n]: An example note.
+    ```
+
+    <!--
+    # Not a heading
+    See @sec:nowhere and [@two2020].
+    -->
+
+    Write `![Caption.](x.png){#fig:inline}` or `[@bezanson2017julia]` for these[^n].
+
+    ![A `code` caption with "quotes", see @sec:one.](images/x.png){#fig:real width=30%}
+
+    [^n]: The real note.
+
+    ```julia (label="fig:cell", caption="Cited in a caption [@domo2018data], see @fig:missing.")
+    1
+    ```
+    """)
+    idx = build_index(["x" => ch]; bib_keys = Set(keys(bib)))
+    @test sort(collect(keys(idx.labels))) == ["fig:cell", "fig:real", "sec:one"]
+    @test idx.labels["fig:real"].number == "1"
+    @test length(idx.headings["x"]) == 1
+    @test idx.citations == ["domo2018data"]
+    ctx = Context("x", idx, "../"; bib)
+    out = resolve_prose(ctx, ch.blocks[1])
+    @test occursin("[^n]: An example note.", out)
+    @test occursin("See @sec:nowhere and [@two2020].", out)
+    @test occursin("`![Caption.](x.png){#fig:inline}` or `[@bezanson2017julia]`", out)
+    @test ctx.footnotes == ["<p>The real note.</p>"]
+    @test occursin("<figure class=\"jds-figure\" id=\"fig:real\"><img src=\"../images/x.png\" alt=\"A code caption with &quot;quotes&quot;, see @sec:one.\" loading=\"lazy\" style=\"width: 30%\">", out)
+    @test occursin("Figure 1:</span> A <code>code</code> caption with", out)
+    @test occursin("see <a href=\"#sec:one\">Chapter 1</a>.</figcaption>", out)
+    @test isempty(ctx.unresolved)
+    # a reference in a cell's caption is checked when the caption is made
+    @test occursin("Cited in a caption (<a href=\"../references/#ref-domo2018data\">", caption_html(ctx, ch.blocks[2].options))
+    @test ctx.unresolved == ["fig:missing"]
+end
+
 @testset "bibliography" begin
     bib = parse_bibtex(BIB)
     @test sort(collect(keys(bib))) == ["bezanson2017julia", "domo2018data", "two2020"]
@@ -298,6 +356,10 @@ end
     tex = parse_bibtex(raw"@misc{k, author = {{TEDx Talks} and Kami{\'n}ski, Bogumi{\l}}, year = 2020}")["k"]
     @test JDSFormat.authors(tex) == [("TEDx\u00a0Talks", ""), ("Kamiński", "Bogumił")]
     @test cite_text(tex) == "TEDx\u00a0Talks and Kamiński 2020"
+    # a work without an author is listed and cited by its title
+    anon = parse_bibtex(raw"@misc{g, title = {A Guide\textemdash{{Second}} Part}, year = 2021, url = {https://example.com/g}}")["g"]
+    @test bib_html(anon) == "<li id=\"ref-g\">“A Guide—Second Part.” 2021. <a href=\"https://example.com/g\">https://example.com/g</a>.</li>"
+    @test cite_text(anon) == "A Guide—Second Part 2021"
     # the book's own bibliography parses
     real = parse_bibtex(read(joinpath(@__DIR__, "..", "contents", "references.bib"), String))
     @test length(real) == 20

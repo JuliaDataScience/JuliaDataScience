@@ -86,10 +86,14 @@ a:hover { text-decoration-thickness: 0.12em; }
   .jds-menu-button span { display: block; height: 2px; background: var(--fg); border-radius: 1px; }
   .jds-sidebar {
     z-index: 50; width: min(85vw, 20rem); transform: translateX(-102%);
-    transition: transform 0.2s ease-out;
+    /* hidden once it has slid out, so the keyboard does not reach its links */
+    visibility: hidden; transition: transform 0.2s ease-out, visibility 0s 0.2s;
   }
   /* The shadow belongs to the open drawer only; on the closed one it shows at the screen edge. */
-  .jds-nav-toggle:checked ~ .jds-sidebar { transform: none; box-shadow: 0 0 2rem rgba(0, 0, 0, 0.25); }
+  .jds-nav-toggle:checked ~ .jds-sidebar {
+    transform: none; box-shadow: 0 0 2rem rgba(0, 0, 0, 0.25);
+    visibility: visible; transition: transform 0.2s ease-out;
+  }
   .jds-nav-toggle:checked ~ .jds-scrim {
     display: block; position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.35);
   }

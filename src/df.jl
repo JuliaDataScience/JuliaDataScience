@@ -44,11 +44,3 @@ function responses()
     q5 = ["A", "E"]
     DataFrame(; id, q1, q2, q3, q4, q5)
 end
-
-function only_pass()
-    leftjoined = leftjoin(grades_2020(), grades_2021(); on=:name)
-    pass(A, B) = [5.5 < a || 5.5 < b for (a, b) in zip(A, B)]
-    leftjoined = transform(leftjoined, [:grade_2020, :grade_2021] => pass => :pass)
-    passed = subset(leftjoined, :pass; skipmissing=true)
-    return passed.name
-end

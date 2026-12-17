@@ -93,7 +93,6 @@ export peaks
 # DataFrames.
 export grades_2020, grades_2021, all_grades
 export responses
-export only_pass
 
 # Book cover.
 export front_cover

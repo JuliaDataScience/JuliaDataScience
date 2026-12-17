@@ -189,7 +189,8 @@ end
 mixed_mode_layout() # hide
 ```
 
-Here, the argument `alignmode=Mixed(bottom=0)` is shifting the bounding box to the bottom, so that this will align with the panel on the left filling the space.
+Here, the argument `alignmode=Mixed(bottom=0)` makes the tick labels and the axis label at the bottom count as part of each `Axis`, with no extra padding below them.
+The panel on the left, whose labels are short, then extends downward and fills the space that would otherwise stay empty next to the long tick labels of the panel on the right.
 
 Also, see how `colsize!` and `rowsize!` are being used for different columns and rows.
 You could also put a number instead of `Auto()`, but then that row or column gets a fixed size.
@@ -227,8 +228,10 @@ main_figure() # hide
 ```
 
 Note that different subplot functions can be called here.
-Also, each `Axis` here is an independent part of `Figure`.
-So that, if you need to do some `rowgap!`'s or `colsize!`'s operations, you will need to do it in each one of them independently or to all of them together.
+Also, each call to `nested_sub_plot!` puts its four `Axis` in a nested layout of its own.
+So, if you need to do some `rowgap!` or `colsize!` operations, you will need to apply them to each of those layouts separately.
+You get the layout at a position with `content`, as in `content(fig[1, 2])`.
+Applied to `fig.layout`, the same operations only arrange the groups.
 
 For grouped `Axis` (_subplots_) we can use `GridLayout()` which, then, could be used to compose a more complicated `Figure`.
 

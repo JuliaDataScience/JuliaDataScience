@@ -149,23 +149,26 @@ Now, the **great** trick is that you can also do this inside a function that cal
 For example, if some data type is passed into function `outer` and `outer` calls function `inner` and the data types passed to `inner` are known inside the specialized `outer` instance, then the generated function `inner` can be hardcoded into function `outer`!
 This means that Julia doesn't even have to lookup `MethodInstances` any more, and the code can run very efficiently.
 
+[^readable]: no C++ or FORTRAN API calls.
+[^LLVM]: LLVM stands for **L**ow **L**evel **V**irtual **M**achine, you can find more at the LLVM website (<http://llvm.org>).
+
 Let's show this in practice.
 We can define the two functions, `inner`:
 
-```jl
-sc("inner(x) = x + 3")
+```julia (output=false)
+inner(x) = x + 3
 ```
 
 and `outer`:
 
-```jl
-sc("outer(x) = inner(2 * x)")
+```julia (output=false)
+outer(x) = inner(2 * x)
 ```
 
 For example, we can now calculate `outer` for, let's say, 3:
 
-```jl
-scob("outer(3)")
+```julia (output=text)
+outer(3)
 ```
 
 If you step through this calculation of `outer`, you'll see that the program needs do do quite a lot of things:
@@ -176,7 +179,7 @@ If you step through this calculation of `outer`, you'll see that the program nee
 
 But, if we ask Julia for the optimized code via `@code_typed`, we see what instructions the computer actually get:
 
-```julia
+```julia (eval=false)
 @code_llvm debuginfo=:none outer(3)
 ```
 
@@ -244,87 +247,72 @@ We think that the "Two-Language problem" and the "One-To-One Code and Math Relat
 Multiple dispatch is a powerful feature that allows us to extend existing functions or to define custom and complex behavior for new types.
 Suppose that you want to define two new `struct`s to denote two different animals:
 
-```jl
-s = """
-    abstract type Animal end
-    struct Fox <: Animal
-        weight::Float64
-    end
-    struct Chicken <: Animal
-        weight::Float64
-    end
-    """
-sc(s)
+```julia (output=false)
+abstract type Animal end
+struct Fox <: Animal
+    weight::Float64
+end
+struct Chicken <: Animal
+    weight::Float64
+end
 ```
 
 Basically, this says "define a fox which is an animal" and "define a chicken which is an animal".
 Next, we might have one fox called Fiona and a chicken called Big Bird.
 
-```jl
-s = """
-    fiona = Fox(4.2)
-    big_bird = Chicken(2.9)
-    """
-sc(s)
+```julia (output=false)
+fiona = Fox(4.2)
+big_bird = Chicken(2.9)
 ```
 
 Next, we want to know how much they weight together, for which we can write a function:
 
-```jl
-sco("combined_weight(A1::Animal, A2::Animal) = A1.weight + A2.weight")
+```julia
+combined_weight(A1::Animal, A2::Animal) = A1.weight + A2.weight
 ```
 
 And we want to know whether they go well together.
 One way to implement that is to use conditionals:
 
-```jl
-s = """
-    function naive_trouble(A::Animal, B::Animal)
-        if A isa Fox && B isa Chicken
-            return true
-        elseif A isa Chicken && B isa Fox
-            return true
-        elseif A isa Chicken && B isa Chicken
-            return false
-        end
+```julia
+function naive_trouble(A::Animal, B::Animal)
+    if A isa Fox && B isa Chicken
+        return true
+    elseif A isa Chicken && B isa Fox
+        return true
+    elseif A isa Chicken && B isa Chicken
+        return false
     end
-    """
-sco(s)
+end
 ```
 
 Now, let's see whether leaving Fiona and Big Bird together would give trouble:
 
-```jl
-scob("naive_trouble(fiona, big_bird)")
+```julia (output=text)
+naive_trouble(fiona, big_bird)
 ```
 
 Okay, so this sounds right.
 Writing the `naive_trouble` function seems to be easy enough. However, using multiple dispatch to create a new function `trouble` can have their benefits. Let's create our new function as follows:
 
-```jl
-s = """
-    trouble(F::Fox, C::Chicken) = true
-    trouble(C::Chicken, F::Fox) = true
-    trouble(C1::Chicken, C2::Chicken) = false
-    """
-sco(s)
+```julia
+trouble(F::Fox, C::Chicken) = true
+trouble(C::Chicken, F::Fox) = true
+trouble(C1::Chicken, C2::Chicken) = false
 ```
 
 After defining these methods, `trouble` gives the same result as `naive_trouble`.
 For example:
 
-```jl
-scob("trouble(fiona, big_bird)")
+```julia (output=text)
+trouble(fiona, big_bird)
 ```
 
 And leaving Big Bird alone with another chicken called Dora is also fine
 
-```jl
-s = """
-    dora = Chicken(2.2)
-    trouble(dora, big_bird)
-    """
-scob(s)
+```julia (output=text)
+dora = Chicken(2.2)
+trouble(dora, big_bird)
 ```
 
 So, in this case, the benefit of multiple dispatch is that you can just declare types and Julia will find the correct method for your types.
@@ -358,41 +346,32 @@ end
 Another benefit of multiple dispatch is that when someone else now comes by and wants to compare the existing animals to their animal, a Zebra, then that's possible.
 In their package, they can define a Zebra:
 
-```jl
-s = """
-    struct Zebra <: Animal
-        weight::Float64
-    end
-    """
-sc(s)
+```julia (output=false)
+struct Zebra <: Animal
+    weight::Float64
+end
 ```
 
 and also how the interactions with the existing animals would go:
 
-```jl
-s = """
-    trouble(F::Fox, Z::Zebra) = false
-    trouble(Z::Zebra, F::Fox) = false
-    trouble(C::Chicken, Z::Zebra) = false
-    trouble(Z::Zebra, F::Fox) = false
-    """
-sco(s)
+```julia
+trouble(F::Fox, Z::Zebra) = false
+trouble(Z::Zebra, F::Fox) = false
+trouble(C::Chicken, Z::Zebra) = false
+trouble(Z::Zebra, F::Fox) = false
 ```
 
 Now, we can see whether Marty (our zebra) is safe with Big Bird:
 
-```jl
-s = """
-    marty = Zebra(412)
-    trouble(big_bird, marty)
-    """
-scob(s)
+```julia (output=text)
+marty = Zebra(412)
+trouble(big_bird, marty)
 ```
 
 Even better, we can also calculate **the combined weight of zebra's and other animals without defining any extra function at our side**:
 
-```jl
-scob("combined_weight(big_bird, marty)")
+```julia (output=text)
+combined_weight(big_bird, marty)
 ```
 
 So, in summary, the code that was written with only Fox and Chicken in mind works even for types that it **has never seen before**!
@@ -430,6 +409,3 @@ It was presented as a [poster](https://chrisrackauckas.com/assets/Posters/ACoP11
 1. [Brazil's national development bank (BNDES) ditched a paid solution and opted for open-source Julia modeling and gained a **10x speedup**.](https://youtu.be/NY0HcGqHj3g)
 
 If this is not enough, there are more case studies in [JuliaHub website](https://juliahub.com/case-studies/).
-
-[^readable]: no C++ or FORTRAN API calls.
-[^LLVM]: LLVM stands for **L**ow **L**evel **V**irtual **M**achine, you can find more at the LLVM website (<http://llvm.org>).

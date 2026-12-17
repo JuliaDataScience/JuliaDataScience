@@ -13,7 +13,7 @@ module JDSFormat
 
 using CommonMark
 
-export CellOptions, Cell, Prose, Chapter, parse_chapter, display_code
+export CellOptions, Cell, Prose, Chapter, parse_chapter, display_code, list_markdown
 export BookIndex, Heading, Label, build_index, resolve_prose, render_inline
 export BibEntry, parse_bibtex, cite_text, bib_html
 
@@ -31,6 +31,8 @@ Options of a Julia cell, written after the language: ```` ```julia (output=false
 - `label`, `caption`: number the output as a figure (`fig:...`) or table (`tbl:...`).
 - `figure`: `static` (CairoMakie image, default) or `webgl` (WGLMakie canvas).
 - `width`: CSS width of a figure, e.g. `"60%"`.
+- `list`: the cell is inside a list item, indented like the item's text; its code and
+  output are shown inside the item. Without it, a `julia` block inside a list is not run.
 """
 Base.@kwdef struct CellOptions
     eval::Bool = true
@@ -41,13 +43,16 @@ Base.@kwdef struct CellOptions
     caption::String = ""
     figure::Symbol = :default
     width::String = ""
+    list::Bool = false
 end
 
 struct Cell
     code::String
     options::CellOptions
     line::Int
+    indent::String    # the indentation of a cell inside a list item (`list=true`)
 end
+Cell(code, options, line) = Cell(code, options, line, "")
 
 struct Prose
     text::String
@@ -59,7 +64,7 @@ struct Chapter
     meta::Dict{String,String}
 end
 
-const FENCE = r"^( {0,3})(`{3,}|~{3,})(.*)$"
+const FENCE = r"^( *)(`{3,}|~{3,})(.*)$"
 
 """
     parse_info(info) -> (language, Dict{String,String})
@@ -138,7 +143,7 @@ end
 function cell_options(d::Dict{String,String}; default_figure::Symbol = :static)
     kw = Dict{Symbol,Any}()
     for (k, v) in d
-        if k in ("eval", "editor", "error")
+        if k in ("eval", "editor", "error", "list")
             kw[Symbol(k)] = parse_bool(k, v)
         elseif k == "output"
             v in ("true", "false", "text") || error("cell option `output` must be true, false or text, got `$v`")
@@ -187,7 +192,8 @@ end
     parse_chapter(src) -> Chapter
 
 Split a chapter into prose and Julia cells. A cell is a fenced block at the top level
-(not indented, not inside a list or quote) whose language is `julia`.
+(not indented, not inside a list or quote) whose language is `julia`, or an indented one
+inside a list item with the option `list=true`.
 """
 function parse_chapter(src::AbstractString)
     src = replace(src, "\r\n" => "\n")
@@ -202,11 +208,13 @@ function parse_chapter(src::AbstractString)
     while i <= length(lines)
         line = lines[i]
         m = match(FENCE, line)
-        if m === nothing
+        # indented by four spaces or more, only a `julia` block inside a list is a fence
+        if m === nothing || (length(m.captures[1]) > 3 && !startswith(lstrip(m.captures[3]), "julia"))
             push!(prose, line)
             i += 1
             continue
         end
+        indent = m.captures[1]
         fence = m.captures[2]
         lang, opts = try
             parse_info(m.captures[3])
@@ -215,12 +223,13 @@ function parse_chapter(src::AbstractString)
         end
         # find the closing fence
         j = i + 1
-        close = Regex("^ {0,3}" * (fence[1] == '`' ? "`" : "~") * "{$(length(fence)),}\\s*\$")
+        maxindent = length(indent) <= 3 ? 3 : length(indent) + 3
+        close = Regex("^ {0,$maxindent}" * (fence[1] == '`' ? "`" : "~") * "{$(length(fence)),}\\s*\$")
         while j <= length(lines) && !occursin(close, lines[j])
             j += 1
         end
         j > length(lines) && error("line $(i + offset): code block is never closed")
-        if lang == "julia" && isempty(m.captures[1])
+        if lang == "julia" && (isempty(indent) || get(opts, "list", "false") == "true")
             if !isempty(prose)
                 text = join(prose, '\n')
                 isempty(strip(text)) || push!(blocks, Prose(text, prose_start))
@@ -230,7 +239,8 @@ function parse_chapter(src::AbstractString)
             catch e
                 error("line $(i + offset): $(sprint(showerror, e))")
             end
-            push!(blocks, Cell(join(lines[(i + 1):(j - 1)], '\n'), options, i + offset))
+            code = [replace(l, Regex("^ {0,$(length(indent))}") => "") for l in lines[(i + 1):(j - 1)]]
+            push!(blocks, Cell(join(code, '\n'), options, i + offset, indent))
             prose = String[]
             prose_start = j + 1 + offset
         else
@@ -249,6 +259,30 @@ const HIDE = r"#\s*hide\s*$"
 function display_code(code::AbstractString)
     lines = filter(l -> !occursin(HIDE, l), split(code, '\n'))
     return strip(join(lines, '\n'), '\n')
+end
+
+"""
+    list_markdown(parts) -> String
+
+Put back together prose that holds cells inside its list items (`list=true`). `parts` are,
+in order, resolved prose (strings) and `id => cell` pairs. Each cell becomes an empty
+fenced block whose info string is `id`, indented like the cell, so that it stays inside
+its list item; the renderer replaces that block by the cell's code and output.
+"""
+function list_markdown(parts)
+    io = IOBuffer()
+    for (k, p) in enumerate(parts)
+        if k > 1
+            print(io, p isa Pair && parts[k - 1] isa Pair ? "\n\n" : "\n")
+        end
+        if p isa Pair
+            indent = p.second.indent
+            print(io, indent, "```", p.first, "\n", indent, "```")
+        else
+            print(io, p)
+        end
+    end
+    return String(take!(io))
 end
 
 # ---------------------------------------------------------------------------
@@ -311,7 +345,7 @@ function map_text(f, line::AbstractString)
             run = line[i:(j - 1)]
             k = findnext(run, line, j)
             # the closing run must be exactly as long as the opening one
-            while k !== nothing && ((last(k) < n && line[last(k) + 1] == '`') || (first(k) > 1 && line[first(k) - 1] == '`' && first(k) - 1 >= j))
+            while k !== nothing && ((last(k) < n && line[last(k) + 1] == '`') || (first(k) > 1 && line[prevind(line, first(k))] == '`' && first(k) - 1 >= j))
                 k = findnext(run, line, last(k) + 1)
             end
             if k === nothing
@@ -694,7 +728,8 @@ function collect_footnote_defs!(ctx::Context, text::AbstractString)
 end
 
 function named_footnotes(ctx::Context, line::AbstractString)
-    return replace(line, r"\[\^([^\]\s]+)\](?!:)" => m -> begin
+    # definitions are already removed (`collect_footnote_defs!`), so `[^id]:` is a reference too
+    return replace(line, r"\[\^([^\]\s]+)\]" => m -> begin
         id = m[3:(end - 1)]
         if !haskey(ctx.footnote_ids, id)
             haskey(ctx.footnote_defs, id) || error("footnote [^$id] has no definition in $(ctx.chapter)")

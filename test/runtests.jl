@@ -99,9 +99,61 @@ end
     @test_throws ErrorException parse_chapter("```julia (colour=red)\nx\n```\n")
 end
 
+@testset "cells inside list items" begin
+    src = """
+    1. First item:
+
+       ```julia (list=true, output=text)
+       a = 1
+       a + 1
+       ```
+
+    1. Second item:
+        - nested:
+
+           ```julia (list=true)
+           b = 2
+           ```
+
+           ```julia (list=true)
+           b
+           ```
+
+        - shown only:
+
+           ```julia
+           not_a_cell()
+           ```
+
+    After the list.
+    """
+    ch = parse_chapter(src)
+    kinds = map(b -> b isa Cell ? :cell : :prose, ch.blocks)
+    @test kinds == [:prose, :cell, :prose, :cell, :cell, :prose]
+    c1, c2, c3 = ch.blocks[2], ch.blocks[4], ch.blocks[5]
+    @test c1.code == "a = 1\na + 1" && c1.indent == "   " && c1.line == 3
+    @test c1.options.list && c1.options.output == :text
+    @test c2.code == "b = 2" && c2.indent == "       "
+    @test c3.code == "b"
+    @test occursin("not_a_cell()", ch.blocks[6].text)
+    @test cell_options(Dict("list" => "true")).list
+    @test !cell_options(Dict{String,String}()).list
+
+    # put back together, the placeholders sit inside their list items
+    parts = Any[ch.blocks[1].text, "c1" => c1, ch.blocks[3].text, "c2" => c2, "c3" => c3, ch.blocks[6].text]
+    md = list_markdown(parts)
+    @test occursin("1. First item:\n\n   ```c1\n   ```\n\n1. Second item:", md)
+    @test occursin("       ```c2\n       ```\n\n       ```c3\n       ```\n", md)
+    html = JDSFormat.CommonMark.html(JDSFormat.CommonMark.Parser()(md))
+    @test occursin(r"<li>\s*<p>First item:</p>\s*<pre><code class=\"language-c1\">"s, html)
+    @test occursin(r"<li>\s*<p>nested:</p>\s*<pre><code class=\"language-c2\"></code></pre>\s*<pre><code class=\"language-c3\">"s, html)
+    @test count("<ol>", html) == 1
+end
+
 @testset "code spans and fences are left alone" begin
     @test map_text(uppercase, "a `b` c ``d ` e`` f") == "A `b` C ``d ` e`` F"
     @test map_text(uppercase, "unclosed `x") == "UNCLOSED `X"
+    @test map_text(uppercase, "a `my_matrix_π` b") == "A `my_matrix_π` B"
     @test map_lines(uppercase, "a\n```\nb\n```\nc") == "A\n```\nb\n```\nC"
     @test map_lines(uppercase, "a\n````\n```\nb\n````\nc") == "A\n````\n```\nb\n````\nC"
 end
@@ -132,7 +184,9 @@ function two_chapter_book()
     Back to @sec:first and @fig:img; also [@fig:plot]. Unknown @sec:nope.
     A citation [@bezanson2017julia], two [see @domo2018data, p. 3; @two2020] and
     narrative @bezanson2017julia, but not `@bezanson2017julia` or me@example.com or @time.
-    A note^[With `code]` and @sec:first.] and a named one[^n].
+    A note^[With `code]` and @sec:first.] and a named one[^n]. One before a colon[^c]:
+
+    [^c]: Before a colon.
 
     [^n]: The named note,
         with a second line.
@@ -188,6 +242,8 @@ end
     @test occursin("narrative [Bezanson et al. (2017)](../references/#ref-bezanson2017julia), but not `@bezanson2017julia` or me@example.com or @time.", out)
     @test occursin("A note<sup class=\"fn-ref\" id=\"fnref-1\"><a href=\"#fn-1\">1</a></sup> and a named one<sup class=\"fn-ref\" id=\"fnref-2\"><a href=\"#fn-2\">2</a></sup>.", out)
     @test !occursin("[^n]:", out)
+    @test occursin("One before a colon<sup class=\"fn-ref\" id=\"fnref-3\"><a href=\"#fn-3\">3</a></sup>:", out)
+    @test ctx.footnotes[3] == "<p>Before a colon.</p>"
     @test ctx.footnotes[1] == "With <code>code]</code> and <a href=\"../#sec:first\">Section 1</a>."
     @test occursin("The named note,\nwith a second line.", ctx.footnotes[2])
     fn = footnotes_html(ctx)

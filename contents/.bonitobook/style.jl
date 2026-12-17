@@ -65,7 +65,7 @@ a:hover { text-decoration-thickness: 0.12em; }
 }
 .jds-main { margin-left: var(--side-width); padding: 0 2.5rem; }
 .jds-chapter, .jds-prevnext, .jds-footer { max-width: 44rem; margin: 0 auto; }
-.jds-chapter { padding: 2.5rem 0 1rem; }
+.jds-chapter { padding: 2.5rem 0 1rem; overflow-wrap: break-word; }
 .jds-topbar { display: none; }
 .jds-scrim { display: none; }
 

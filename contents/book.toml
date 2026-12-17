@@ -59,9 +59,6 @@ chapters = [
 # Chapters still written for Books.jl. They keep their place above but are left out of
 # the build until they are converted to the new format.
 unconverted = [
-    "preface",
-    "why_julia",
-    "julia_basics",
     "dataframes_load_save",
     "dataframes_indexing",
     "dataframes_select",
@@ -91,6 +88,4 @@ unconverted = [
     "data_vis_aog_stats",
     "data_vis_aog_custom",
     "data_vis_aog_makie",
-    "appendix",
-    "notation",
 ]

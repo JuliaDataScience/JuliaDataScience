@@ -9,5 +9,5 @@ function pkg_deps()
     deps = filter(p -> !isnothing(p.version), deps)
     list = ["$(p.name) $(p.version)" for p in deps]
     sort!(list)
-    return Text(join(list, '\n'))
+    return Base.Text(join(list, '\n'))
 end

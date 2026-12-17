@@ -83,8 +83,8 @@ In this context, a symbol means an identifier to an object.
 For example, even if it doesn't look like it normally, internally `DataFrame`, `π` and `CSV` are all symbols.
 We notice this when we use an introspective method from Julia such as `isdefined`:
 
-```jl
-scob("isdefined(Main, :π)")
+```julia (output=text)
+isdefined(Main, :π)
 ```
 
 Next to being explicit when using `using`, also prefer `using A: foo` over `import A: foo` because the latter makes it easy to accidentally extend `foo`.

@@ -75,7 +75,7 @@ Options go in parentheses after `julia`. Values are bare words or double-quoted 
 
 | Option | Values | Effect |
 |---|---|---|
-| `output` | `true` (default), `false`, `text` | Show the rich output, no output, or the plain-text `show` of the value. |
+| `output` | `true` (default), `false`, `text` | Show the rich output, no output, or the plain-text `show` of the value (with `text`, also a value of `nothing` when the cell prints nothing). |
 | `editor` | `true` (default), `false` | Show the code. With `editor=false`, only the output is shown. |
 | `eval` | `true` (default), `false` | Run the cell. `eval=false` shows code that does not run. |
 | `error` | `false` (default), `true` | The cell must throw; the error message is its output. |
@@ -83,6 +83,7 @@ Options go in parentheses after `julia`. Values are bare words or double-quoted 
 | `caption` | text, may contain markdown and references | The caption under a figure or above a table. |
 | `figure` | `static` (default), `webgl` | How a Makie figure is drawn; see below. |
 | `width` | a CSS width, e.g. `"60%"` | The width of a figure. |
+| `list` | `true`, `false` (default) | The cell is inside a list item; see below. |
 
 ````markdown
 ```julia (output=false)
@@ -145,6 +146,17 @@ To show the documentation of a function, use `@doc` (in the REPL: `?hidespines!`
 
 Fenced blocks in any other language (` ```plaintext`, ` ```sh`, a ` ```julia` block inside a
 list) are shown and never run.
+
+A cell can sit inside a list item: indent it like the item's text and give it `list=true`.
+It runs in order with the other cells, and its code and output are shown inside the item:
+
+````markdown
+1. `lowercase`:
+
+   ```julia (list=true, output=text)
+   lowercase("Julia")
+   ```
+````
 
 ### Headings, references, citations and footnotes
 
@@ -262,6 +274,7 @@ In dark mode, figures keep their own background and are dimmed slightly.
 | a plain ` ``` ` block of Julia meant to run, e.g. `using Dates` | ` ```julia` |
 | a ` ```julia` block meant only to be read | ` ```julia (eval=false)` |
 | inline `` `jl expr` `` | a cell |
+| a ` ```jl` block indented inside a list item | the same with `list=true`, e.g. ` ```julia (list=true)`, indented the same |
 | `output_block_inside_tempdir(f)` | not needed: cells already run in a temporary directory; use `(output=text)` |
 | `@sec:x`, `@fig:x`, `@tbl:x`, `[@key]`, `@key`, `^[...]`, `[^x]` | the same |
 | `{#sec:x}`, `{-}`, `![..](..){#fig:x}` | the same |

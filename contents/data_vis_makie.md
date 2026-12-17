@@ -62,7 +62,7 @@ or
 save("filename.pdf", fig; pt_per_unit=0.5)
 ```
 
-For PNGs you specify `px_per_unit`.
+For a PNG you specify `px_per_unit`.
 Makie measures the size of a figure in units that become pixels on a screen.
 By default, `CairoMakie.jl` saves a PNG with 2 pixels per unit, and a PDF or SVG with 0.75 points per unit.
 See [Figure size and resolution](https://docs.makie.org/stable/explanations/figure.html#Figure-size-and-resolution) in Makie's documentation for details.

@@ -15,8 +15,9 @@ y = x + rand(100) .* 2
 synthetic_df = DataFrame(; x, y)
 ```
 
+The axes, the figure, the legend and the scales of a single `AlgebraOfGraphics.jl` plot can be configured in `draw` (@sec:aog_draw).
 Since `AlgebraOfGraphics.jl` is built on **`Makie.jl`**,
-some **advanced customizations**, such as layouts that combine different plots, are only possible by interacting directly with `Makie.jl`.
+we can go further by interacting directly with `Makie.jl`, for example to build layouts that combine different plots.
 `Makie.jl` layouts use `Figure`, `Axis` and other types (see @sec:makie_layouts).
 
 You can instantiate a `Figure` and use the *mutating* `draw!` function to draw a layer into an existing `Figure` or `Axis`.

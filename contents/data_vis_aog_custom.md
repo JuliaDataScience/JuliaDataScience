@@ -40,3 +40,4 @@ With `subvisual` we style each of them separately, because a line and a band acc
 - `:ci` band: `color=:red`, which comes out semi-transparent because `linear` gives the band an `alpha` of 0.15
 
 You can use as many customizations as you want in your plot.
+To change the axes, the figure, the legend or the colors given to a mapping, we pass options to `draw` (@sec:aog_draw).

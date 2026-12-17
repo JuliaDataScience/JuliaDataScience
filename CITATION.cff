@@ -1,7 +1,7 @@
 # Based on https://github.com/citation-file-format/citation-file-format/blob/main/examples/1.2.0/pass/key-complete/CITATION.cff.
 
 cff-version: "1.2.0"
-message: "If you use this software, please cite it as below."
+message: "If you use this book, please cite it as below."
 
 authors:
   - family-names: Storopoli

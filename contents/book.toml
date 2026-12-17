@@ -78,7 +78,6 @@ unconverted = [
     "dataframesmeta_orderby",
     "dataframesmeta_combine",
     "dataframesmeta_chain",
-    "data_vis_makie",
     "data_vis_makie_cairo",
     "makie_cheat_sheets",
     "data_vis_makie_themes",

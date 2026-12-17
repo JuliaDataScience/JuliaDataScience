@@ -25,7 +25,12 @@ jobs:
           version: "1.13"
 
       - name: Install JuliaFormatter
-        run: julia --color=yes --project=format -e 'using Pkg; Pkg.instantiate()'
+        run: |
+          julia --color=yes --project=format -e '
+            using Pkg
+            Pkg.instantiate()
+            Pkg.is_manifest_current(dirname(Base.active_project())) === true ||
+              error("format/Manifest.toml does not match format/Project.toml. Run Pkg.resolve() and commit the result.")'
 
       - name: Run the formatter
         run: julia --color=yes --project=format format/format.jl

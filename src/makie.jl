@@ -5,8 +5,8 @@ function custom_plot()
     x = 1:10
     fig, ax, _ = lines(x, x .^ 2, color=:black, linewidth=2, linestyle=".-",
         label="x²", figure=(; size=(700, 450), fontsize=18,
-            backgroundcolor="#D0DFE6FF"), axis=(xlabel="x", ylabel="x²",
-            backgroundcolor=:white))
+        backgroundcolor="#D0DFE6FF"), axis=(xlabel="x", ylabel="x²",
+        backgroundcolor=:white))
     axislegend("legend", position=:lt)
     limits!(ax, 0, 10, 0, 100)
     fig
@@ -19,8 +19,8 @@ function custom_plot2()
     x = 1:10
     lines(x, x .^ 2, color=:black, linewidth=2, linestyle=".-",
         label="x²", figure=(; size=(700, 450), fontsize=18,
-            backgroundcolor="#D0DFE6FF"), axis=(xlabel="x", ylabel="x²",
-            backgroundcolor=:white))
+        backgroundcolor="#D0DFE6FF"), axis=(xlabel="x", ylabel="x²",
+        backgroundcolor=:white))
     axislegend("legend", position=:lt)
     limits!(0, 10, 0, 100)
     caption = "An example plot with Makie.jl."
@@ -61,8 +61,8 @@ function LaTeX_Strings()
     x = 0:0.05:4π
     lines(x, x -> sin(3x) / (cos(x) + 2) / x;
         label=L"\frac{\sin(3x)}{x(\cos(x)+2)}",
-        figure=(; size=(600, 400)), axis=(; xlabel=L"x")
-        )
+        figure=(; size=(600, 400)), axis=(; xlabel=L"x"),
+    )
     lines!(x, x -> cos(x) / x; label=L"\cos(x)/x")
     lines!(x, x -> exp(-x); label=L"e^{-x}")
     limits!(-0.5, 13, -0.6, 1.05)
@@ -74,12 +74,12 @@ publication_theme() = Theme(
     fontsize=16,
     font="CMU Serif",
     Axis=(
-        xlabelsize=20,xlabelpadding=-5,
+        xlabelsize=20, xlabelpadding=-5,
         xgridstyle=:dash, ygridstyle=:dash,
         xtickalign=1, ytickalign=1,
         yticksize=10, xticksize=10,
-        xlabel="x", ylabel="y"
-        ),
+        xlabel="x", ylabel="y",
+    ),
     Legend=(framecolor=(:black, 0.5), backgroundcolor=(:white, 0.5)),
     Colorbar=(ticksize=16, tickalign=1, spinewidth=0.5),
 )
@@ -182,42 +182,42 @@ end
 function demo_figure()
     CairoMakie.activate!() # hide
     # contourf
-    x=y= range(-2.3, 2.3, length=100)
+    x=y = range(-2.3, 2.3, length=100)
     z=-2x .* exp.(-x .^ 2 .- (y') .^ 2)
     # density
-    μσpairs=[[4,2],[2,0.5],[-1,2],[0.25,1],[-4, 2],[8, 1.5]]
+    μσpairs=[[4, 2], [2, 0.5], [-1, 2], [0.25, 1], [-4, 2], [8, 1.5]]
     # lines
     xs=range(0, 4π, 100)
-    ys=[sin.(xs),cos.(xs),-sin.(xs),-cos.(xs),0.5cos.(xs),-0.5cos.(xs)]
-    labs=["sin(x)","cos(x)","-sin(x)","-cos(x)","cos(x)/2","-cos(x)/2"]
+    ys=[sin.(xs), cos.(xs), -sin.(xs), -cos.(xs), 0.5cos.(xs), -0.5cos.(xs)]
+    labs=["sin(x)", "cos(x)", "-sin(x)", "-cos(x)", "cos(x)/2", "-cos(x)/2"]
     # figure
-    fig = Figure(figure_padding=(10,15,5,35),
-        size = (900,600), fontsize = 20)
-    ax1 = Axis(fig[1,1]; xlabel="x", ylabel="y")
-    ax2 = Axis(fig[1,2]; xlabel="x", ylabel="pdf")
-    ax3 = Axis(fig[2,1:2]; xlabel="x", ylabel="y")
-    obj = contourf!(ax1, x,y,z; levels=30)
-    Colorbar(fig[1,1, Top()], obj;
+    fig = Figure(figure_padding=(10, 15, 5, 35),
+        size=(900, 600), fontsize=20)
+    ax1 = Axis(fig[1, 1]; xlabel="x", ylabel="y")
+    ax2 = Axis(fig[1, 2]; xlabel="x", ylabel="pdf")
+    ax3 = Axis(fig[2, 1:2]; xlabel="x", ylabel="y")
+    obj = contourf!(ax1, x, y, z; levels=30)
+    Colorbar(fig[1, 1, Top()], obj;
         vertical=false,
         tellheight=false,
         tellwidth=false,
-        valign=:top
-        )
+        valign=:top,
+    )
     for μσ in μσpairs
-        density!(ax2, rand(Distributions.Normal(μσ...),1000);
+        density!(ax2, rand(Distributions.Normal(μσ...), 1000);
             label="$(μσ[1]),$(μσ[2])")
     end
-    Legend(fig[1,2, Top()], ax2;
+    Legend(fig[1, 2, Top()], ax2;
         orientation=:horizontal,
         nbanks=2,
-        backgroundcolor =:transparent,
+        backgroundcolor=:transparent,
         tellheight=false,
         valign=:center,
-        )
-    limits!(ax2, -10,15,0,1)
-    [lines!(ax3, xs, y, label = "$(labs[i])") for (i,y) in enumerate(ys)]
-    limits!(ax3, 0,4π,-1,1)
-    Legend(fig[2,1:2, Top()], ax3, orientation=:horizontal)
+    )
+    limits!(ax2, -10, 15, 0, 1)
+    [lines!(ax3, xs, y, label="$(labs[i])") for (i, y) in enumerate(ys)]
+    limits!(ax3, 0, 4π, -1, 1)
+    Legend(fig[2, 1:2, Top()], ax3, orientation=:horizontal)
     fig
     Makie.colorbuffer(fig.scene) # hide
 end
@@ -225,7 +225,7 @@ end
 function themes_gallery()
     GLMakie.activate!() # hide
     fig = Figure(size=(1200, 1250))
-    aximg = [Axis(fig[i,j], aspect = DataAspect()) for i in 1:3 for j in 1:2]
+    aximg = [Axis(fig[i, j], aspect=DataAspect()) for i = 1:3 for j = 1:2]
     img = demo_figure()
     image!(aximg[1], rotr90(img), interpolate=false)
     aximg[1].title="demo_figure()"
@@ -246,8 +246,8 @@ function themes_gallery()
     aximg[6].title="with_theme(demo_figure, theme_black())"
     hidedecorations!.(aximg)
     hidespines!.(aximg)
-    rowgap!(fig.layout,0)
-    colgap!(fig.layout,10)
+    rowgap!(fig.layout, 0)
+    colgap!(fig.layout, 10)
     fig
     caption="Predefined themes." # hide
     label="makie_themes" # hide
@@ -292,7 +292,7 @@ function new_cycle_theme()
         palette=(color=my_colors, marker=my_markers, linestyle=my_linestyle),
         Lines=(cycle=cycle,),
         Scatter=(cycle=cycle,),
-        Axis=(xlabelsize=20,xlabelpadding=-5,
+        Axis=(xlabelsize=20, xlabelpadding=-5,
             xgridstyle=:dash, ygridstyle=:dash,
             xtickalign=1, ytickalign=1,
             yticksize=10, xticksize=10,
@@ -465,13 +465,13 @@ url = "https://raw.githubusercontent.com/JuliaImages/TestImages.jl/images/images
 img = load(Downloads.download(url))
 
 function arrows_and_streamplot_in_3d()
-    ps = [Point3f(x, y, z) for x=-3:1:3 for y=-3:1:3 for z=-3:1:3]
+    ps = [Point3f(x, y, z) for x = -3:1:3 for y = -3:1:3 for z = -3:1:3]
     ns = map(p -> 0.1 * rand() * Vec3f(p[2], p[3], p[1]), ps)
     lengths = norm.(ns)
     flowField(x, y, z) = Point(-y + x * (-1 + x^2 + y^2)^2,
         x + y * (-1 + x^2 + y^2)^2, z + x * (y - z^2))
     fig = Figure(size=(1200, 800), fontsize=26)
-    axs = [Axis3(fig[1, i]; aspect=(1,1,1), perspectiveness=0.5) for i=1:2]
+    axs = [Axis3(fig[1, i]; aspect=(1, 1, 1), perspectiveness=0.5) for i = 1:2]
     # http://makie.juliaplots.org/stable/plotting_functions/arrows.html # hide
     arrows3d!(axs[1], ps, ns, color=lengths, tiplength=0.25)
     streamplot!(axs[2], flowField, -4 .. 4, -4 .. 4, -4 .. 4,
@@ -496,7 +496,7 @@ function mesh_volume_contour()
     x = y = z = 1..10
     vals = randn(10, 10, 10)
     fig = Figure(size=(1200, 400))
-    axs = [Axis3(fig[1, i]; aspect=(1,1,1), perspectiveness=0.5) for i=1:3]
+    axs = [Axis3(fig[1, i]; aspect=(1, 1, 1), perspectiveness=0.5) for i = 1:3]
     mesh!(axs[1], recmesh; color=colors, colormap=:rainbow, shading=NoShading)
     mesh!(axs[1], spheremesh; color=(:white, 0.25), transparency=true)
     volume!(axs[2], x, y, z, vals; colormap=Reverse(:plasma))
@@ -508,9 +508,9 @@ function filled_line_and_linesegments_in_3D()
     xs = range(-3, 3, 10)
     lower = [Point3f(i, -i, 0) for i in range(0, 3, 100)]
     upper = [Point3f(i, -i, sin(i) * exp(-(i + i)))
-        for i in range(0, 3, length=100)]
+             for i in range(0, 3, length=100)]
     fig = Figure(size=(1200, 800))
-    axs = [Axis3(fig[1, i]; elevation=π/6, perspectiveness=0.5) for i=1:2]
+    axs = [Axis3(fig[1, i]; elevation=π/6, perspectiveness=0.5) for i = 1:2]
     band!(axs[1], lower, upper; color=repeat(norm.(upper), outer=2),
         colormap=:CMRmap)
     lines!(axs[1], upper, color=:black)
@@ -565,9 +565,9 @@ function histogram_or_bars_in_3d()
     cmap2 = reshape(cmap, size(z)) # hide
     ztmp2 = abs.(z) ./ maximum(abs.(z)) .+ 0.15 # hide
     fig = Figure(size=(1200, 800), fontsize=26)
-    ax1 = Axis3(fig[1, 1]; aspect=(1,1,1), elevation=π/6,
+    ax1 = Axis3(fig[1, 1]; aspect=(1, 1, 1), elevation=π/6,
         perspectiveness=0.5)
-    ax2 = Axis3(fig[1, 2]; aspect=(1,1,1), perspectiveness=0.5)
+    ax2 = Axis3(fig[1, 2]; aspect=(1, 1, 1), perspectiveness=0.5)
     rectMesh = Rect3f(Vec3f(-0.5, -0.5, 0), Vec3f(1, 1, 1))
     meshscatter!(ax1, x, y, 0 * z; marker=rectMesh, color=z[:],
         markersize=Vec3f.(2δx, 2δy, z[:]), colormap=:Spectral_11,
@@ -577,7 +577,7 @@ function histogram_or_bars_in_3d()
         markersize=Vec3f.(2δx, 2δy, z[:]), colormap=(:Spectral_11, 0.25),
         shading=NoShading, transparency=true)
     for (idx, i) in enumerate(x), (idy, j) in enumerate(y)
-        rectMesh=Rect3f(Vec3f(i-δx, j-δy, 0), Vec3f(2δx, 2δy, z[idx,idy]))
+        rectMesh=Rect3f(Vec3f(i-δx, j-δy, 0), Vec3f(2δx, 2δy, z[idx, idy]))
         recmesh=GeometryBasics.mesh(rectMesh)
         lines!(ax2, recmesh; color=(cmap2[idx, idy], ztmp2[idx, idy]))
     end

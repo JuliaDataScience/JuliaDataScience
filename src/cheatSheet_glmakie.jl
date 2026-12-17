@@ -196,7 +196,7 @@ function cheatsheet_glmakie()
         #pos = [Point3f(i, j, 0) for i in 1:10 for j in 1:10]
         #z = rand(10,10)
         mesh!(axs[19], rectmesh, color=colors, shading=NoShading,
-            colormap=:tableau_blue_green, #[:black, :yellow, :red]
+            colormap=:tableau_blue_green #[:black, :yellow, :red]
         )
         axs[19].title = "mesh(;color)"
 
@@ -243,7 +243,7 @@ function cheatsheet_glmakie()
         =#
         text!(axs[24], Point3f(0, 0, -1),
             text=rich(rich("M", font=:bold, color=:dodgerblue,
-                    fontsize=32), "akie", fontsize=24),
+                fontsize=32), "akie", fontsize=24),
             align=(:center, :center))
         axs[24].title = "text(pos, rich(string))"
 

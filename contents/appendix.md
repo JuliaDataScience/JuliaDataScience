@@ -1,19 +1,26 @@
 # Appendix {#sec:appendix}
 
+```julia (editor=false, output=false)
+using Dates
+import JDS
+```
+
 ## Packages Versions {#sec:appendix_pkg}
 
-This book is built with Julia `jl string(VERSION)` and the following packages:
+```julia (editor=false)
+HTML("<p>This book is built with Julia $(string(VERSION)) and the following packages:</p>")
+```
 
-```jl
+```julia (editor=false)
 JDS.pkg_deps()
 ```
 
-```jl
+```julia (editor=false)
 let
     date = today()
     hour = Dates.hour(now())
     min = Dates.minute(now())
 
-    "Build: $date $hour:$min UTC"
+    HTML("<p>Build: $date $hour:$min UTC</p>")
 end
 ```

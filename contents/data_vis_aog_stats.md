@@ -3,8 +3,6 @@
 ```julia (editor=false, output=false)
 using AlgebraOfGraphics
 using CairoMakie
-# Makie exports a `density` too; the cells use the one from AlgebraOfGraphics.
-using AlgebraOfGraphics: density
 using DataFramesMeta
 using JDS: all_grades
 using Random: seed!
@@ -12,7 +10,7 @@ using Random: seed!
 df = @transform all_grades() :year = ["2020", "2020", "2020", "2020", "2021", "2021", "2021"]
 ```
 
-`AlgebraOfGraphics.jl` can perform **statistical transformations** as layers with five functions:
+`AlgebraOfGraphics.jl` can perform **statistical transformations** as layers with functions such as:
 
 - **`expectation`**: calculates the mean (_expectation_) of the underlying Y-axis column
 - **`frequency`**: computes the frequency (_raw count_) of the underlying X-axis column
@@ -20,6 +18,7 @@ df = @transform all_grades() :year = ["2020", "2020", "2020", "2020", "2021", "2
 - **`linear`**: computes a linear trend relationship between the underlying X- and Y-axis columns
 - **`smooth`**: computes a smooth relationship between the underlying X- and Y-axis columns
 
+The first three examples use `df`, the grades with a `:year` column from @sec:aog_layers_keyword.
 Let's first cover `expectation`:
 
 ```julia (label="fig:aog_expectation", caption="AlgebraOfGraphics bar plot with expectation.", width="60%")
@@ -29,9 +28,9 @@ plt = data(df) *
 draw(plt)
 ```
 
-Here, `expectation` adds a statistical transformation layer that tells `AlgebraOfGraphics.jl` to compute the mean of the Y-axis values for every unique X-axis values.
+Here, `expectation` adds a statistical transformation layer that tells `AlgebraOfGraphics.jl` to compute the mean of the Y-axis values for every unique X-axis value.
 In our case, it computed the mean of grades for every student.
-Note that we could safely remove the visual transformation layer (`visual(BarPlot)`) since it is the default visual transformation for `expectation`.
+Note that we don't need a visual transformation layer (`visual(BarPlot)`) since it is the default visual transformation for `expectation`.
 
 Next, we'll show an example with `frequency`:
 
@@ -43,25 +42,26 @@ draw(plt)
 ```
 
 Here we are passing just a single positional argument to `mapping` since this is the underlying column that `frequency` will use to calculate the raw count.
-Note that, as previously, we could also safely remove the visual transformation layer (`visual(BarPlot)`) since it is the default visual transformation for `frequency`.
+Note that, as previously, we don't need a visual transformation layer (`visual(BarPlot)`) since it is the default visual transformation for `frequency`.
 
-Now, an example with `density`:
+Now, an example with `density`.
+Both `AlgebraOfGraphics.jl` and `Makie.jl` export a function named `density`, so we write `AlgebraOfGraphics.density()` to tell Julia which one we want:
 
-```julia (label="fig:aog_density", caption="AlgebraOfGraphics bar plot with density estimation.", width="60%")
+```julia (label="fig:aog_density", caption="AlgebraOfGraphics density plot.", width="60%")
 plt = data(df) *
     mapping(:grade) *
-    density()
+    AlgebraOfGraphics.density()
 draw(plt)
 ```
 
 Analogous to the previous examples, `density` does not need a visual transformation layer.
 Additionally, we only need to pass a single continuous variable as the only positional argument inside `mapping`.
-`density` will compute the distribution density of this variable which we can fuse all the layers together and visualize the plot with `draw`.
+`density` will compute the distribution density of this variable, and we can fuse all the layers together and visualize the plot with `draw`.
 
-For the last two statistical transformations, `linear` and `smooth`, they cannot be used with the `*` operator.
+For the last two statistical transformations, `linear` and `smooth`, we usually want to see the data points along with the trend.
+If we fuse them with the `*` operator, as in `mapping(:x, :y) * linear()`, we only get the trend.
 This is because `*` fuses two or more layers into a _single_ layer.
-`AlgebraOfGraphics.jl` cannot represent these transformations with a _single_ layer.
-Hence, we need to **superimpose layers with the `+` operator**.
+To draw the points as well, we need to **superimpose layers with the `+` operator**.
 First, let's generate some data:
 
 ```julia
@@ -81,8 +81,8 @@ plt = data(synthetic_df) *
 draw(plt)
 ```
 
-We are using the **distribute property** (@sec:aog) for more efficient code inside our `mapping`,
-`a  * (b + c) = (a * b) + (a + b)`,
+We are using the **distributive property** (@sec:aog) so that we don't have to repeat the `data` and `mapping` layers,
+`a * (b + c) = (a * b) + (a * c)`,
 where:
 
 - `a`: the `data` and `mapping` layers fused into a single layer
@@ -100,4 +100,4 @@ plt = data(synthetic_df) *
 draw(plt)
 ```
 
-`smooth` adds a smooth trend between the X- and Y-axis mappings.
+`smooth` adds a smooth trend between the X- and Y-axis mappings, also with a 95% confidence interval shaded region.

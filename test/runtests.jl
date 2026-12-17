@@ -153,6 +153,7 @@ end
 @testset "code spans and fences are left alone" begin
     @test map_text(uppercase, "a `b` c ``d ` e`` f") == "A `b` C ``d ` e`` F"
     @test map_text(uppercase, "unclosed `x") == "UNCLOSED `X"
+    @test map_text(uppercase, "a `my_matrix_π` b") == "A `my_matrix_π` B"
     @test map_lines(uppercase, "a\n```\nb\n```\nc") == "A\n```\nb\n```\nC"
     @test map_lines(uppercase, "a\n````\n```\nb\n````\nc") == "A\n````\n```\nb\n````\nC"
 end
@@ -183,7 +184,9 @@ function two_chapter_book()
     Back to @sec:first and @fig:img; also [@fig:plot]. Unknown @sec:nope.
     A citation [@bezanson2017julia], two [see @domo2018data, p. 3; @two2020] and
     narrative @bezanson2017julia, but not `@bezanson2017julia` or me@example.com or @time.
-    A note^[With `code]` and @sec:first.] and a named one[^n].
+    A note^[With `code]` and @sec:first.] and a named one[^n]. One before a colon[^c]:
+
+    [^c]: Before a colon.
 
     [^n]: The named note,
         with a second line.
@@ -239,6 +242,8 @@ end
     @test occursin("narrative [Bezanson et al. (2017)](../references/#ref-bezanson2017julia), but not `@bezanson2017julia` or me@example.com or @time.", out)
     @test occursin("A note<sup class=\"fn-ref\" id=\"fnref-1\"><a href=\"#fn-1\">1</a></sup> and a named one<sup class=\"fn-ref\" id=\"fnref-2\"><a href=\"#fn-2\">2</a></sup>.", out)
     @test !occursin("[^n]:", out)
+    @test occursin("One before a colon<sup class=\"fn-ref\" id=\"fnref-3\"><a href=\"#fn-3\">3</a></sup>:", out)
+    @test ctx.footnotes[3] == "<p>Before a colon.</p>"
     @test ctx.footnotes[1] == "With <code>code]</code> and <a href=\"../#sec:first\">Section 1</a>."
     @test occursin("The named note,\nwith a second line.", ctx.footnotes[2])
     fn = footnotes_html(ctx)

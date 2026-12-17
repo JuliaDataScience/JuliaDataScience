@@ -345,7 +345,7 @@ function map_text(f, line::AbstractString)
             run = line[i:(j - 1)]
             k = findnext(run, line, j)
             # the closing run must be exactly as long as the opening one
-            while k !== nothing && ((last(k) < n && line[last(k) + 1] == '`') || (first(k) > 1 && line[first(k) - 1] == '`' && first(k) - 1 >= j))
+            while k !== nothing && ((last(k) < n && line[last(k) + 1] == '`') || (first(k) > 1 && line[prevind(line, first(k))] == '`' && first(k) - 1 >= j))
                 k = findnext(run, line, last(k) + 1)
             end
             if k === nothing
@@ -728,7 +728,8 @@ function collect_footnote_defs!(ctx::Context, text::AbstractString)
 end
 
 function named_footnotes(ctx::Context, line::AbstractString)
-    return replace(line, r"\[\^([^\]\s]+)\](?!:)" => m -> begin
+    # definitions are already removed (`collect_footnote_defs!`), so `[^id]:` is a reference too
+    return replace(line, r"\[\^([^\]\s]+)\]" => m -> begin
         id = m[3:(end - 1)]
         if !haskey(ctx.footnote_ids, id)
             haskey(ctx.footnote_defs, id) || error("footnote [^$id] has no definition in $(ctx.chapter)")

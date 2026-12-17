@@ -208,6 +208,26 @@ function write_redirects(outdir, index)
     return n
 end
 
+"""
+The page GitHub Pages shows for an address that does not exist. It can be served from any
+depth, so it finds the site's root from its own address.
+"""
+function write_404(outdir, title)
+    write(joinpath(outdir, "404.html"), """
+        <!DOCTYPE html>
+        <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="color-scheme" content="light dark"><meta name="robots" content="noindex"><title>Page not found · $title</title>
+        <style>body { font-family: system-ui, sans-serif; max-width: 34rem; margin: 20vh auto; padding: 0 1.25rem; line-height: 1.6; }</style></head>
+        <body><h1>Page not found</h1>
+        <p>There is no page at this address. The <a id="home" href="/">table of contents</a> lists every chapter of $title.</p>
+        <script>
+        // on github.io the site lives under the repository's name
+        var first = location.pathname.split("/")[1];
+        if (location.hostname.endsWith(".github.io") && first) document.getElementById("home").href = "/" + first + "/";
+        </script></body></html>
+        """)
+end
+
 function build(opts)
     book_toml = opts["book"]
     cfg = TOML.parsefile(book_toml)
@@ -295,6 +315,7 @@ function build(opts)
     cp(joinpath(ROOT, "images"), joinpath(outdir, "images"); force = true)
     katex_fonts(outdir)
     opts["only"] === nothing && println("Wrote $(write_redirects(outdir, index)) redirects from the first edition's addresses")
+    write_404(outdir, cfg["title"])
     touch(joinpath(outdir, ".nojekyll"))
     rm(tmp; recursive = true, force = true)
 

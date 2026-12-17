@@ -92,8 +92,8 @@ export peaks
 
 # DataFrames.
 export grades_2020, grades_2021, all_grades
-export responses, wrong_types
-export only_pass, correct_types, fix_age_column, fix_date_column
+export responses
+export only_pass
 
 # Book cover.
 export front_cover

@@ -1,126 +1,265 @@
-# Julia Data Science BonitoBook Configuration
+# Building the book
 
-This directory contains the configuration files for the Julia Data Science interactive book.
+The website is built by [BonitoBook](https://github.com/SimonDanisch/BonitoBook.jl)
+with a small plugin for this book. The chapters are plain markdown files in
+`contents/`, with Julia cells that run when the site is built.
 
-## Files
+| File | What it is |
+|---|---|
+| `contents/book.toml` | Title, the chapters in reading order, and the chapters not converted yet. The only list of chapters. |
+| `contents/*.md` | The chapters, in the format below. |
+| `contents/references.bib` | The bibliography. |
+| `contents/.bonitobook/format.jl` | Parses a chapter and resolves references, citations and footnotes. Tested by `test/runtests.jl`. |
+| `contents/.bonitobook/book.jl` | Runs the cells and lays out a page: table of contents, previous and next links, figures. |
+| `contents/.bonitobook/style.jl` | The style sheet. It follows the reader's light or dark system setting. |
+| `make.jl` | Builds the site, or serves a built one. |
+| `images/` | Images used by the chapters, and the favicon. Copied to the site. |
 
-- `book.jl` - Main book configuration with table of contents and book structure
-- `style.jl` - Complete styling and theming for the book (light/dark themes, Julia branding)
-- `README.md` - This documentation file
+## Build and preview
 
-## Book Structure
+You need Julia 1.13. From the repository root:
 
-The book is organized with the following structure:
-
-1. **Front Matter**
-   - Welcome (index.md)
-   - Preface (preface.md)
-   - Notation (notation.md)
-
-2. **Introduction**
-   - Why Julia? (why_julia.md)
-   - Julia Basics (julia_basics.md)
-
-3. **DataFrames**
-   - DataFrames.jl (dataframes.md)
-   - Loading and Saving Files (dataframes_load_save.md)
-   - Indexing (dataframes_indexing.md)
-   - Select (dataframes_select.md)
-   - Transform (dataframes_transform.md)
-   - Split-Apply-Combine (dataframes_groupby_combine.md)
-   - Joins (dataframes_join.md)
-   - Missing Data (dataframes_missing.md)
-   - Performance Tips (dataframes_performance.md)
-
-4. **DataFramesMeta**
-   - DataFramesMeta.jl (dataframesmeta.md)
-   - DataFramesMeta Macros (dataframesmeta_macros.md)
-   - DataFramesMeta Select (dataframesmeta_select.md)
-   - DataFramesMeta Subset (dataframesmeta_subset.md)
-   - DataFramesMeta Transform (dataframesmeta_transform.md)
-   - DataFramesMeta Combine (dataframesmeta_combine.md)
-   - DataFramesMeta Order By (dataframesmeta_orderby.md)
-   - DataFramesMeta Chain (dataframesmeta_chain.md)
-
-5. **Statistics**
-   - Statistics (stats.md)
-   - Probability Distributions (stats_distributions.md)
-   - Statistical Visualization (stats_vis.md)
-
-6. **Data Visualization - Makie**
-   - Data Visualization with Makie.jl (data_vis_makie.md)
-   - Creating Figures (data_vis_makie_create_figure.md)
-   - CairoMakie.jl (data_vis_makie_cairo.md)
-   - GLMakie.jl (data_vis_makie_glmakie.md)
-   - Layouts (data_vis_makie_layouts.md)
-   - Themes (data_vis_makie_themes.md)
-   - Colors (data_vis_makie_colors.md)
-   - LaTeX (data_vis_makie_latex.md)
-   - Recipe (data_vis_makie_recipe.md)
-
-7. **Data Visualization - AlgebraOfGraphics**
-   - Data Visualization with AlgebraOfGraphics.jl (data_vis_aog.md)
-   - Plot Customizations (data_vis_aog_custom.md)
-   - Layouts (data_vis_aog_layouts.md)
-   - Statistical Plotting (data_vis_aog_stats.md)
-   - AlgebraOfGraphics and Makie (data_vis_aog_makie.md)
-
-8. **Appendices**
-   - Makie Cheat Sheets (makie_cheat_sheets.md)
-   - References (references.md)
-   - Appendix (appendix.md)
-
-## Usage
-
-From the project root directory:
-
-```bash
-# Start development server
-julia make.jl serve
-
-# Build static site
-julia make.jl build
+```sh
+julia --project -e 'using Pkg; Pkg.instantiate()'   # once
+julia --project make.jl                              # build the site into build/
+julia --project make.jl --serve                      # serve build/ at http://127.0.0.1:8000/
+julia --project make.jl --serve --prefix /JuliaDataScience/   # as GitHub Pages serves it
+julia --project test/runtests.jl                     # test the format
 ```
 
-The main book page provides a table of contents with links to individual chapter notebooks.
+Building does not serve and serving does not build. Other options:
 
-## Customization
+- `--only dataframes,data_vis_makie_layouts` builds only these chapters, plus the home and
+  references pages. Chapter numbers and figure numbers stay the same as in a full build.
+- `--out DIR` writes somewhere else than `build/`. make.jl refuses to empty a directory that
+  it did not write.
+- `--book FILE` builds another book, for example a small test book.
+- `--port N` sets the port for `--serve`.
 
-To modify the book structure:
+make.jl copies `contents/` to a temporary directory and works on the copy, because
+BonitoBook rewrites the markdown files it loads, so a build never changes your files.
+Each chapter's cells run in order, in a fresh module, with a fresh Makie theme and a
+temporary working directory. Pages link to each other and to their assets with
+relative paths, so the site works at `/` and under any prefix.
 
-1. Edit the `BOOK_STRUCTURE` constant in `book.jl`
-2. Add or remove chapters as needed
-3. Modify styling in the `book_styles()` function
-4. Update table of contents generation in `generate_toc()`
+The build fails, printing every problem and exiting with status 1, when
 
-## Chapter Format
+- a cell throws and is not marked `error=true`, or is marked `error=true` and does not throw
+  (the message names the file, line and cell: `contents/dataframes.md:42 (cell 3) threw ...`);
+- a reference (`@sec:...`, `@fig:...`, `@tbl:...`) points to a label that does not exist;
+- a page fails to render.
 
-Each chapter should be a markdown file with:
+A reference to a chapter that is not converted yet prints as plain text, for example
+"Section 4.10", and is listed as a note at the end of the build.
 
-- A title heading starting with `# Title {#sec:id}` or just `# Title`
-- Standard markdown content
-- Julia code blocks with proper syntax highlighting
+A full build of the five converted pages takes about 2.5 minutes. 1.5 of them go to the
+home page, which loads the packages and draws the front cover.
 
-The system automatically extracts chapter titles and generates appropriate navigation.
+## The chapter format
 
-## Styling Features
+A chapter is CommonMark markdown with the additions below. The examples are taken from
+the chapters.
 
-The `style.jl` file provides:
+### Julia cells
 
-- **Automatic Light/Dark Theme**: Adapts to browser preference or can be forced
-- **Julia Branding**: Uses official Julia colors (purple, green, blue, red)
-- **Responsive Design**: Works on desktop and mobile devices
-- **Monaco Editor Theming**: Matches the book theme
-- **Makie Plot Integration**: Automatically adjusts plot themes
-- **Interactive Elements**: Styled buttons, inputs, dropdowns with Julia colors
-- **Print Support**: Optimized styles for PDF export
-- **Accessibility**: High contrast ratios and proper focus indicators
+A fenced block whose language is `julia`, not indented, is a cell. It runs, and the reader
+sees its code and then its output:
 
-### Theme Variables
+````markdown
+```julia
+df = grades_2020()
+```
+````
 
-The styling uses CSS custom properties that automatically adapt:
-- `--julia-purple`: Primary brand color (#9558b2)
-- `--julia-green`: Secondary color (#389826) 
-- `--julia-red`: Accent color (#cb3c33)
-- `--julia-blue`: Link color (#4063d8)
-- Light/dark variants automatically applied
+Options go in parentheses after `julia`. Values are bare words or double-quoted strings.
+
+| Option | Values | Effect |
+|---|---|---|
+| `output` | `true` (default), `false`, `text` | Show the rich output, no output, or the plain-text `show` of the value. |
+| `editor` | `true` (default), `false` | Show the code. With `editor=false`, only the output is shown. |
+| `eval` | `true` (default), `false` | Run the cell. `eval=false` shows code that does not run. |
+| `error` | `false` (default), `true` | The cell must throw; the error message is its output. |
+| `label` | `fig:name` or `tbl:name` | Number the output as a figure or a table, so `@fig:name` can refer to it. |
+| `caption` | text, may contain markdown and references | The caption under a figure or above a table. |
+| `figure` | `static` (default), `webgl` | How a Makie figure is drawn; see below. |
+| `width` | a CSS width, e.g. `"60%"` | The width of a figure. |
+
+````markdown
+```julia (output=false)
+function grades_array()
+    name = ["Bob", "Sally", "Alice", "Hank"]
+    (; name)
+end
+```
+
+```julia (output=text)
+row_alice()
+```
+
+```julia (eval=false)
+CSV.write("grades.csv", df)
+```
+
+```julia (error=true)
+sqrt(-1)
+```
+
+```julia (editor=false, label="tbl:grades_for_2020", caption="Grades for 2020.")
+JDS.grades_for_2020()
+```
+
+```julia (label="fig:bubble", caption="Bubble plot.", width="60%")
+function fig_bubbles(xyz)
+    fig = Figure(size=(600, 400))
+    scatter(fig[1, 1], xyz[:, 1], xyz[:, 2])
+    fig
+end
+fig_bubbles(xyz) # hide
+```
+````
+
+A line that ends in `# hide` runs but is not shown, as in the last cell. A cell whose last
+line ends in `;` shows no value. What a cell prints is shown above its value.
+
+A chapter usually starts with a hidden setup cell that loads what it needs, so that each
+chapter stands alone:
+
+````markdown
+```julia (editor=false, output=false)
+using DataFrames
+import JDS
+```
+````
+
+Data shared by many chapters, such as `JDS.grades_2020()`, stays in the `JDS` module in
+`src/`. When a chapter shows a function's definition, the function is defined in the
+chapter, as above, and not in `src/`.
+
+To show the documentation of a function, use `@doc` (in the REPL: `?hidespines!`):
+
+````markdown
+```julia
+@doc hidespines!
+```
+````
+
+Fenced blocks in any other language (` ```plaintext`, ` ```sh`, a ` ```julia` block inside a
+list) are shown and never run.
+
+### Headings, references, citations and footnotes
+
+```markdown
+# DataFrames.jl {#sec:dataframes}        <- a chapter, numbered 4; its label is sec:dataframes
+## Layouts {#sec:makie_layouts}          <- a section, 6.8
+### Citation Info {-}                    <- not numbered
+
+See @sec:makie_layouts.                  -> "See Section 6.8." (a link)
+Section -@sec:makie_layouts.             -> "Section 6.8." (the number only)
+see @fig:bubble and @tbl:TV_shows        -> "see Figure 8 and Table 1"
+
+Julia is fast [@bezanson2017julia].      -> "Julia is fast (Bezanson et al. 2017)."
+[see @domo2018data, p. 3; @two2020]      -> "(see Domo 2018, p. 3; Smith and Jones 2020)"
+@bezanson2017julia showed that ...       -> "Bezanson et al. (2017) showed that ..."
+
+A note^[Written inline.] and a named one[^n].
+
+[^n]: Written below the paragraph.
+```
+
+Headings with a level of 3 or less are numbered like the first edition: `#` starts a
+chapter, `##` a section, `###` a subsection. Figures and tables are numbered through the
+whole book. A citation links to the references page, which lists every cited work.
+
+### Images, math and HTML
+
+```markdown
+![Makie's logo.](images/logoMakie.png){#fig:logo width=30%}
+
+Inline math $x^2$ and display math:
+
+$$
+\int_0^1 x \, dx = \frac{1}{2}
+$$
+
+<!-- a comment, not shown -->
+<div class="note">Raw HTML is passed through.</div>
+```
+
+An image with a `#fig:` label becomes a numbered figure. Write image paths as
+`images/name.png`; they are rewritten to work from every page.
+
+### Chapter options
+
+A chapter may start with front matter. Today the only key is the default for `figure`:
+
+```markdown
+---
+figure: webgl
+---
+```
+
+## How a figure is drawn
+
+A cell whose value is a Makie `Figure`, a `FigureAxisPlot` (`lines(...)`), a `Scene`, or an
+AlgebraOfGraphics `draw(...)` result is a figure.
+
+- **`figure=static`, the default.** The figure is saved by CairoMakie as a PNG at twice
+  its size and shown as an image. It looks like the first edition, loads fast, and has no
+  limit on how many a page can have. Use it for every figure that does not need WebGL.
+- **`figure=webgl`.** The figure is drawn by WGLMakie on a canvas, from data saved with the
+  page. Use it for what CairoMakie cannot draw, such as volumes. A static site has no Julia
+  behind it, so zooming, panning and rotating with the mouse do nothing. Browsers allow
+  about 16 WebGL canvases per page; keep it to 8.
+- **Interactive figures** are cells that return a Bonito `App` whose widgets drive the
+  figure, wrapped in `Bonito.record_states`. The states are recorded when the site is
+  built, so the slider works without Julia:
+
+  ````markdown
+  ```julia (figure=webgl)
+  import Bonito
+  Bonito.App() do session
+      s = Bonito.Slider(1:10)
+      points = map(n -> Point2f.(1:n, (1:n) .^ 2), s.value)
+      fig, ax, _ = scatter(points; axis = (; limits = (0, 11, 0, 110)))
+      Bonito.record_states(session, Bonito.DOM.div(s, fig))
+  end
+  ```
+  ````
+
+  Each recorded state is saved in the page, so keep the number of slider positions small.
+
+A cell picks `static` or `webgl` with its `figure` option; a chapter can change the default
+for its cells with `figure:` in its front matter. Which Makie backend a cell activates does
+not decide how its figure appears on the site.
+
+In dark mode, figures keep their own background and are dimmed slightly.
+
+## Converting a chapter from Books.jl
+
+1. Rewrite the chapter with the table below.
+2. Remove the chapter from `unconverted` in `contents/book.toml`.
+3. Build it alone, `julia --project make.jl --only name`, and read the page.
+4. Move the functions that the chapter shows from `src/` into its cells, and delete them from
+   `src/` when no other chapter uses them (`grep -rw name contents src`).
+
+| Books.jl | New format |
+|---|---|
+| ` ```jl` with `sco(s)` or `@sco f()` (code and output) | ` ```julia` with the code; for `@sco f()`, the definition of `f` followed by `f() # hide` |
+| `sc(s)` or `@sc f()` (code only) | ` ```julia (output=false)` |
+| `scob(s)`, `sco(s; process=string, post=output_block)` (plain-text output) | ` ```julia (output=text)` |
+| ` ```jl` with only an expression, e.g. `JDS.grades_for_2020()` (output only) | ` ```julia (editor=false)` |
+| `sce(s)` (expected error) | ` ```julia (error=true)` |
+| `Options(x; label="name", caption="...")` | `(label="fig:name", caption="...")` or `(label="tbl:name", ...)` |
+| `link_attributes = "width=60%"` | `(width="60%")` |
+| `without_caption_label(x)`, `process=without_caption_label` | drop it: unlabelled output has no caption |
+| `CairoMakie.activate!() # hide`, `GLMakie.activate!()` | drop it; use `figure=webgl` if WebGL is needed |
+| `help(f)` (fails on Julia 1.13) | `@doc f` |
+| `# hide` | the same |
+| ` ```{=html}` block | the HTML, written directly |
+| ` ```{=comment}` block | `<!-- ... -->` |
+| a plain ` ``` ` block of Julia meant to run, e.g. `using Dates` | ` ```julia` |
+| a ` ```julia` block meant only to be read | ` ```julia (eval=false)` |
+| inline `` `jl expr` `` | a cell |
+| `output_block_inside_tempdir(f)` | not needed: cells already run in a temporary directory; use `(output=text)` |
+| `@sec:x`, `@fig:x`, `@tbl:x`, `[@key]`, `@key`, `^[...]`, `[^x]` | the same |
+| `{#sec:x}`, `{-}`, `![..](..){#fig:x}` | the same |

@@ -75,7 +75,7 @@ Options go in parentheses after `julia`. Values are bare words or double-quoted 
 
 | Option | Values | Effect |
 |---|---|---|
-| `output` | `true` (default), `false`, `text` | Show the rich output, no output, or the plain-text `show` of the value. |
+| `output` | `true` (default), `false`, `text` | Show the rich output, no output, or the plain-text `show` of the value (with `text`, also a value of `nothing` when the cell prints nothing). |
 | `editor` | `true` (default), `false` | Show the code. With `editor=false`, only the output is shown. |
 | `eval` | `true` (default), `false` | Run the cell. `eval=false` shows code that does not run. |
 | `error` | `false` (default), `true` | The cell must throw; the error message is its output. |

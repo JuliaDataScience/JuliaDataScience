@@ -74,7 +74,10 @@ mutable struct CellResult
     message::String           # error text shown to the reader or the build log
     figure::Union{Nothing,NamedTuple}   # static image written for a Makie figure
     seconds::Float64
+    output::Any               # the reader's view of the value, made right after the cell ran
 end
+CellResult(status, value, stdout, error, message, figure, seconds) =
+    CellResult(status, value, stdout, error, message, figure, seconds, nothing)
 CellResult(status) = CellResult(status, nothing, "", nothing, "", nothing, 0.0)
 
 "A chapter: the BonitoBook `Book` plus what the book format adds to each cell."
@@ -279,6 +282,8 @@ function run!(cb::ChapterBook, site::Site; workdir = mktempdir())
                 res.figure = save_static_figure(cb, site, k, fig)
             end
         end
+        # show the value as it is now: later cells may change it, or define how it is shown
+        res.output = Base.invokelatest(result_dom, cb, k, b, res)
         editor.output[] = res.status in (:failed, :expected_error) ?
             BonitoBook.InteractiveError(res.error, [], cb.book) : BonitoBook.book_display(res.value)
         cb.results[k] = res
@@ -365,9 +370,10 @@ end
 
 text_output(s) = DontEscape("<pre class=\"jds-output\">$(htmlesc(s))</pre>")
 
-function plain(value)
+# `mod` is the chapter's module, so that its types print without the module's name
+function plain(value, mod = Main)
     io = IOBuffer()
-    ctx = IOContext(io, :limit => true, :displaysize => (40, 88), :color => false)
+    ctx = IOContext(io, :limit => true, :displaysize => (40, 88), :color => false, :module => mod)
     show(ctx, MIME"text/plain"(), value)
     return String(take!(io))
 end
@@ -379,8 +385,12 @@ function result_dom(cb::ChapterBook, k::Int, b::Cell, res::CellResult)
     if res.status == :expected_error
         return text_output("ERROR: " * res.message)
     end
+    # with output=text, a cell that returns `nothing` and prints nothing shows it, as Books.jl did
+    if o.output == :text && v === nothing && isempty(res.stdout) && !endswith(rstrip(JDSFormat.display_code(b.code)), ';')
+        return text_output("nothing")
+    end
     (o.output == :none || v === nothing) && return nothing
-    o.output == :text && return text_output(plain(v))
+    o.output == :text && return text_output(plain(v, cb.mod))
     if res.figure !== nothing
         f = res.figure
         style = isempty(o.width) ? "" : " style=\"width: $(htmlesc(o.width))\""
@@ -398,7 +408,7 @@ function result_dom(cb::ChapterBook, k::Int, b::Cell, res::CellResult)
     end
     # images and anything else Bonito knows how to show
     (showable(MIME"image/svg+xml"(), v) || showable(MIME"image/png"(), v)) && return v
-    return text_output(plain(v))
+    return text_output(plain(v, cb.mod))
 end
 
 "Whether block `k` of the chapter is a cell inside a list item."
@@ -413,7 +423,7 @@ function cell_dom(cb::ChapterBook, k::Int, b::Cell)
         push!(parts, code_block(shown, "julia"))
     end
     isempty(res.stdout) || push!(parts, DontEscape("<pre class=\"jds-stdout\">$(htmlesc(rstrip(res.stdout)))</pre>"))
-    out = result_dom(cb, k, b, res)
+    out = res.output
     if !isempty(o.label)
         cap = DontEscape(caption_html(cb.ctx, o))
         istable = startswith(o.label, "tbl:")

@@ -7,8 +7,9 @@ using Random: seed!
 
 The basic container object in Makie is `Figure`, a canvas where we can add objects like `Axis`, `Colorbar`, `Legend`, etc.
 
-For `Figure`, we have have attributes like `backgroundcolor`, `size`, `font` and `fontsize` as well as the `figure_padding` which changes the amount of space around the figure content, see the colored area in @fig:fig_axis.
-It can take one number for all sides, or a tuple of four numbers for left, right, bottom and top. Let's dive into these components.
+For `Figure`, we have attributes like `backgroundcolor`, `size`, `font` and `fontsize` as well as the `figure_padding` which changes the amount of space around the figure content, see the colored area in @fig:fig.
+It can take one number for all sides, or a tuple of four numbers for left, right, bottom and top.
+The following subsections add the components one at a time.
 
 ### Figure
 
@@ -25,7 +26,7 @@ figure_canvas() # hide
 
 ### Figure + Axis
 
-`Axis` has a lot more, some of them are  `backgroundcolor`, `xgridcolor` and `title`.
+`Axis` has many more attributes, such as `backgroundcolor`, `xgridcolor` and `title`.
 For a full list, type `?Axis` in the REPL.
 
 ```julia (label="fig:fig_axis", caption="Figure and Axis.", width="60%")
@@ -45,7 +46,7 @@ end
 figure_axis() # hide
 ```
 
-You can hide decorations and axis' spines with:
+You can hide decorations and axis spines with:
 
 > - `hidedecorations!(ax; kwargs...)`
 > - `hidexdecorations!(ax; kwargs...)`
@@ -69,9 +70,9 @@ For elements that **you don't want to hide**, pass `false`, e.g., `hideydecorati
 
 Setting `limits` at once or independently for each axis is done by calling
 
-> - `limits!(ax; l, r, b, t)`, where `l` is left, `r` right, `b` bottom, and `t` top.
+> - `limits!(ax, l, r, b, t)`, where `l` is left, `r` right, `b` bottom, and `t` top.
 >
-> You can also do `ylims!(low, high)` or `xlims!(low, high)`, and even open ones by doing `ylims!(low=0)` or `xlims!(high=1)`.
+> You can also do `ylims!(low, high)` or `xlims!(low, high)`, and leave one side open with `ylims!(low=0)` or `xlims!(high=1)`.
 
 ### Figure + Axis + plot
 
@@ -99,15 +100,14 @@ end
 figure_axis_plot() # hide
 ```
 
-This example already includes many of the attributes that are typically used.
-Additionally, it would be beneficial to include a "legend" for reference, especially if the example has more than one function.
-This will make it easier to understand.
+This example already uses many of the attributes you will typically need.
+When a plot shows more than one function, it also needs a legend, so that readers can tell the curves apart.
 
 ### Figure + Axis + plot + axislegend
 
-So, let's `append` another mutation `plot` object and add the corresponding legends by calling `axislegend`.
+So, let's add a second plot with a mutating function and a legend with `axislegend`.
 This will collect all the `labels` you might have passed to your plotting functions and by default will be located in the right top position.
-For a different one, the `position=:ct` argument is called, where `:ct` means let's put our label in the `center` and at the `top`,  see @fig:plot_legend:
+Here we ask for that position explicitly with `position=:rt`, where `:rt` means `right` and `top`; see @fig:plot_legend:
 
 
 ```julia (label="fig:plot_legend", caption="Figure, Axis, plot and legend.", width="60%")
@@ -169,7 +169,7 @@ set_theme!(;
 
 Plotting the previous figure should take the new default settings defined by `set_theme!(kwargs)`:
 
-```julia (label="fig:setTheme", caption="Set theme!() example.", width="60%")
+```julia (label="fig:setTheme", caption="Example of `set_theme!`.", width="60%")
 function fig_theme()
     fig = Figure()
     ax = Axis(fig[1,1])
@@ -199,10 +199,10 @@ For more on `themes` please go to @sec:themes.
 
 ### Figure + Axis + plot + Legend + Colorbar
 
-Before moving on into the next section, it's worthwhile to see an example where an `array` of attributes is passed at once to a plotting function.
+Before moving on into the next section, it's worthwhile to see an example where an array of attributes is passed at once to a plotting function.
 For this example, we will use the `scatter` plotting function to do a bubble plot.
 
-The data for this could be an `array` with 100 rows and 3 columns, which we generated at random from a normal distribution.
+The data for this could be an array with 100 rows and 3 columns, which we generated at random from a normal distribution.
 Here, the first column could be the positions in the `x` axis, the second one the positions in `y` and the third one an intrinsic associated value for each point.
 The latter could be represented in a plot by a different `color` or with a different marker size. In a bubble plot we can do both.
 
@@ -219,13 +219,13 @@ Next, the corresponding plot can be seen in @fig:bubble:
 function fig_bubbles(xyz)
     fig = Figure(size=(600,400))
     ax = Axis(fig[1,1]; aspect = DataAspect())
-    pltobj = scatter!(xyz[:, 1], xyz[:, 2];
+    pltobj = scatter!(ax, xyz[:, 1], xyz[:, 2];
         color=xyz[:, 3],
         label="Bubbles",
         colormap=:plasma,
         markersize=15 * abs.(xyz[:, 3]),
         )
-    limits!(-3, 3, -3, 3)
+    limits!(ax, -3, 3, -3, 3)
     Legend(fig[1, 2], ax, valign=:top)
     Colorbar(fig[1, 2], pltobj, height=Relative(3/4))
     fig
@@ -233,7 +233,7 @@ end
 fig_bubbles(xyz) # hide
 ```
 
-where we have decomposed the tuple `FigureAxisPlot` into `fig, ax, pltobj`, in order to be able to add a `Legend` and `Colorbar` outside of the plotted object.
+where we create the `Figure` and the `Axis` ourselves and keep the plot object `pltobj`, so that we can add a `Legend` and a `Colorbar` next to the axis.
 We will discuss layout options in more detail in @sec:makie_layouts.
 
-We have done some basic but still interesting examples to show how to use `Makie.jl` and by now you might be wondering: what else can we do?
+We have seen some basic but still interesting examples to show how to use `Makie.jl` and by now you might be wondering: what else can we do?

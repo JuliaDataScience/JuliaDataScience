@@ -8,9 +8,9 @@ using Random: seed!
 
 A complete _canvas/layout_ is defined by `Figure`, which can be filled with content after creation.
 We will start with a simple arrangement of one `Axis`, one `Legend` and one `Colorbar`.
-For this task we can think of the canvas as an arrangement of `rows` and `columns` in indexing a `Figure` much like a regular `Array`/`Matrix`.
-The `Axis` content will be in _row 1, column 1_, e.g. `fig[1, 1]`, the `Colorbar` in _row 1, column 2_, namely `fig[1, 2]`.
-And the `Legend` in _row 2_ and across _column 1 and 2_, namely `fig[2, 1:2]`.
+For this task we can think of the canvas as an arrangement of rows and columns, and index a `Figure` much like a regular `Array`/`Matrix`.
+The `Axis` content will be in _row 1, column 1_, i.e. `fig[1, 1]`, the `Colorbar` in _row 1, column 2_, namely `fig[1, 2]`,
+and the `Legend` in _row 2_ and across _columns 1 and 2_, namely `fig[2, 1:2]`.
 
 ```julia (label="fig:first_layout", caption="First Layout.", width="60%")
 function first_layout()
@@ -46,10 +46,10 @@ The space between columns and rows is specified as
 > - `colgap!(fig.layout, col, separation)`
 > - `rowgap!(fig.layout, row, separation)`
 >
-> _Column gap_ (`colgap!`), if `col` is given then the gap will be applied to that specific column.
->_Row gap_ (`rowgap!`), if `row` is given then the gap will be applied to that specific row.
+> _Column gap_ (`colgap!`), if `col` is given then the gap is set between column `col` and column `col + 1`; otherwise all column gaps are set.
+>_Row gap_ (`rowgap!`), if `row` is given then the gap is set between row `row` and row `row + 1`; otherwise all row gaps are set.
 
-Also, we will see how to put content into the **protrusions**, _i.e._ the space reserved for _title: `x` and `y`; either `ticks` or `label`_.
+Also, we will see how to put content into the **protrusions**, _i.e._ the space around an axis reserved for its title, tick labels and axis labels.
 We do this by plotting into `fig[i, j, protrusion]` where _`protrusion`_ can be `Left()`, `Right()`, `Bottom()` and `Top()`, or for each corner `TopLeft()`, `TopRight()`, `BottomRight()`, `BottomLeft()`.
 See below how these options are being used:
 
@@ -78,16 +78,16 @@ end
 first_layout_fixed() # hide
 ```
 
-Here, having the label `(a)` in the `TopLeft()` is probably not necessary, this will only make sense for more than one plot. Also, note the use of `padding`, which allows more fine control over his position.
+Here, having the label `(a)` in the `TopLeft()` is probably not necessary; this will only make sense for more than one plot. Also, note the use of `padding`, which allows more fine control over its position.
 
-For our next example let's keep using the previous tools and some more to create a richer and complex figure.
+For our next example let's keep using the previous tools and some more to create a richer and more complex figure.
 
 Having the same limits across different plots can be done via your `Axis` with:
 
 > - `linkaxes!`, `linkyaxes!` and `linkxaxes!`
 >
-> This could be useful when shared axis are desired.
-> Another way of getting shared axis will be by setting `limits!`.
+> This could be useful when shared axes are desired.
+> Another way of getting shared axes is by setting the same `limits!`.
 
 Now, the example:
 
@@ -127,7 +127,7 @@ complex_layout_double_axis() # hide
 
 So, now our `Colorbar` is horizontal and the bar ticks are in the lower part.
 This is done by setting `vertical=false` and `flipaxis=false`.
-Additionally, note that we can call many `Axis` into `fig`, or even `Colorbar`'s and `Legend`'s, and then afterwards build the layout.
+Additionally, note that we can create several `Axis`, `Colorbar` and `Legend` objects first, and then afterwards build the layout (`fig[1, 1] = ax1`).
 
 Another common layout is a grid of squares for heatmaps:
 
@@ -150,10 +150,10 @@ end
 squares_layout() # hide
 ```
 
-where all labels are in the **protrusions** and each `Axis` has an `AspectData()` ratio.
+where all labels are in the **protrusions** and each `Axis` has a `DataAspect()` ratio.
 The `Colorbar` is located in the third column and expands from row 1 up to row 2.
 
-The next case uses the so called `Mixed()` **alignmode**, which is especially useful when dealing with large empty spaces between `Axis` due to long ticks.
+The next case uses the so-called `Mixed()` **alignmode**, which is especially useful when dealing with large empty spaces between `Axis` due to long tick labels.
 Also, the `Dates` module from Julia's standard library will be needed for this example.
 
 ```julia
@@ -193,7 +193,7 @@ mixed_mode_layout() # hide
 Here, the argument `alignmode=Mixed(bottom=0)` is shifting the bounding box to the bottom, so that this will align with the panel on the left filling the space.
 
 Also, see how `colsize!` and `rowsize!` are being used for different columns and rows.
-You could also put a number instead of `Auto()` but then everything will be fixed.
+You could also put a number instead of `Auto()`, but then that row or column gets a fixed size.
 And, additionally, one could also give a `height` or `width` when defining the `Axis`, as in `Axis(fig, height=50)` which will be fixed as well.
 
 ### Nested `Axis` (_subplots_)
@@ -212,7 +212,7 @@ function nested_sub_plot!(f)
 end
 ```
 
-which, when used to build a more complex figure by doing several calls, we obtain:
+Calling it several times builds a more complex figure:
 
 ```julia (label="fig:main_figure", caption="Main figure.", width="60%")
 function main_figure()
@@ -240,6 +240,7 @@ Here, using our previous `nested_sub_plot!` we define three sub-groups and one n
 
 ```julia (label="fig:nested_Grid_Layouts", caption="Nested Grid Layouts.", width="60%")
 function nested_Grid_Layouts()
+    seed!(123) # hide
     fig = Figure(backgroundcolor=RGBf(0.96, 0.96, 0.96))
     ga = fig[1, 1] = GridLayout()
     gb = fig[1, 2] = GridLayout()
@@ -259,12 +260,12 @@ end
 nested_Grid_Layouts() # hide
 ```
 
-Now, using `rowgap!` or `colsize!` over each group is possible and `rowsize!, colsize!` can also be applied to the set of `GridLayout()`s.
+Now, using `rowgap!` or `colsize!` over each group is possible and `rowsize!` and `colsize!` can also be applied to the set of `GridLayout()`s.
 
-### Inset plots
+### Inset Plots
 
-Currently, doing `inset` plots is a little bit tricky.
-Here, we show two possible ways of doing it by initially defining auxiliary functions.
+Here, we show two possible ways of doing `inset` plots by initially defining auxiliary functions.
+Makie's documentation also has a tutorial on [creating an inset plot](https://docs.makie.org/stable/tutorials/inset-plot-tutorial.html).
 The first one is by doing a `BBox`, which lives in the whole `Figure` space:
 
 ```julia (output=false)
@@ -296,13 +297,13 @@ end
 figure_box_inset() # hide
 ```
 
-where the `Box` dimensions are bound by the `Figure`'s `size`.
-Note, that an inset can be also outside the `Axis`.
-The other approach, is by defining a new `Axis` into a position `fig[i, j]` specifying his `width`, `height`, `halign` and `valign`.
+where the `BBox` dimensions are given in pixels of the `Figure`, so the inset does not move or resize with the `Axis`.
+Note that an inset can also lie outside the `Axis`.
+The other approach is to place a new `Axis` at a position `fig[i, j]` and set its `width`, `height`, `halign` and `valign`.
 We do that in the following function:
 
 ```julia (output=false)
-function add_axis_inset(pos=fig[1, 1]; backgroundcolor=:snow2,
+function add_axis_inset(pos; backgroundcolor=:snow2,
     halign, valign, width=Relative(0.5),height=Relative(0.35),
     alignmode=Mixed(left=5, right=5))
     inset_box = Axis(pos; width, height, halign, valign, alignmode,
@@ -313,7 +314,7 @@ function add_axis_inset(pos=fig[1, 1]; backgroundcolor=:snow2,
 end
 ```
 
-See that in the following example the `Axis` with gray background will be rescaled if the total figure size changes.
+In the following example, the inset `Axis` with the light gray background would be rescaled if the total figure size changed.
 The _insets_ are bound by the `Axis` positioning.
 
 ```julia (label="fig:figure_axis_inset", caption="Figure axis inset.", width="60%")
@@ -335,5 +336,5 @@ end
 figure_axis_inset() # hide
 ```
 
-And this should cover most used cases for layouting with Makie.
-Now, let's do some nice 3D examples with  `GLMakie.jl`.
+And this should cover the most common layout cases in Makie.
+Now, let's do some nice 3D examples, some of which you can turn with the mouse (@sec:glmakie).

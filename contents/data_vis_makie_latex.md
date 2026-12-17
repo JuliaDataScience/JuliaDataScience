@@ -6,7 +6,8 @@ using LaTeXStrings
 using JDS: publication_theme
 ```
 
-LaTeX support in `Makie.jl` is also available via `LaTeXStrings.jl`:
+`Makie.jl` provides the `L"..."` string macro for LaTeX strings, which we used in the previous section.
+For anything else, such as building a LaTeX string from other strings with `latexstring`, load `LaTeXStrings.jl`:
 
 ```julia
 using LaTeXStrings
@@ -34,7 +35,7 @@ end
 with_theme(LaTeX_Strings, publication_theme())
 ```
 
-A more involved example will be one with an equation as `text` and increasing legend numbering for curves in a plot:
+A more involved example adds an equation with `text` and numbers each curve in the legend:
 
 ```julia (label="fig:multiple_lines", caption="Multiple lines.", width="60%")
 function multiple_lines()
@@ -51,12 +52,12 @@ end
 multiple_lines() # hide
 ```
 
-Where `latexstring` from `LaTeXStrings.jl` has been used to parse the string. An alternative to this simple case is `L"%$i x"`, which is used in the next example.
+Here `latexstring` from `LaTeXStrings.jl` builds each label from an interpolated string. An alternative to this simple case is `L"%$i x"`, which is used in the next example.
 
-But, before that, there is another problem, some lines have repeated colors and that's no good.
+But, before that, there is another problem: some lines have repeated colors and that's no good.
 Adding some markers and line styles usually helps.
-So, let's do that using [Cycles](https://docs.makie.org/stable/documentation/theming/#cycles) for these types.
-Setting `covary=true` allows to cycle all elements together:
+So, let's do that using [Cycles](https://docs.makie.org/stable/explanations/theming/themes.html#Cycles) for these types.
+Setting `covary=true` cycles all elements together:
 
 ```julia (label="fig:multiple_scatters_and_lines", caption="Multiple Scatters and Lines.", width="60%")
 function multiple_scatters_and_lines()
@@ -81,5 +82,5 @@ multiple_scatters_and_lines() # hide
 And voilà.
 A publication quality plot is here.
 What more can we ask for?
-Well, what about different default colors or palettes.
-In our next section, we will see how to use again [Cycles](https://docs.makie.org/stable/documentation/theming/#cycles) and learn a little bit more about them, plus some additional keywords in order to achieve this.
+Well, what about different default colors or palettes?
+In our next section, we will use [Cycles](https://docs.makie.org/stable/explanations/theming/themes.html#Cycles) again and learn a little bit more about them, plus some additional keywords in order to achieve this.

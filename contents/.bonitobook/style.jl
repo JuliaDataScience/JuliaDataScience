@@ -86,9 +86,10 @@ a:hover { text-decoration-thickness: 0.12em; }
   .jds-menu-button span { display: block; height: 2px; background: var(--fg); border-radius: 1px; }
   .jds-sidebar {
     z-index: 50; width: min(85vw, 20rem); transform: translateX(-102%);
-    transition: transform 0.2s ease-out; box-shadow: 0 0 2rem rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s ease-out;
   }
-  .jds-nav-toggle:checked ~ .jds-sidebar { transform: none; }
+  /* The shadow belongs to the open drawer only; on the closed one it shows at the screen edge. */
+  .jds-nav-toggle:checked ~ .jds-sidebar { transform: none; box-shadow: 0 0 2rem rgba(0, 0, 0, 0.25); }
   .jds-nav-toggle:checked ~ .jds-scrim {
     display: block; position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.35);
   }
@@ -227,6 +228,8 @@ img.jds-plot, .jds-figure img { max-width: 100%; height: auto; border-radius: 0.
   .jds-prevnext { flex-direction: column; }
   .jds-prevnext a { max-width: none; }
   pre.jds-code, pre.jds-output, pre.jds-stdout { font-size: 0.8rem; }
+  /* A figure's `width` option is meant for a wide page; a phone gives it the full column. */
+  img.jds-plot, .jds-figure img { width: auto !important; }
 }
 @media print {
   .jds-sidebar, .jds-topbar, .jds-prevnext { display: none; }

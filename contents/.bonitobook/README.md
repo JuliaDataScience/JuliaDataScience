@@ -207,9 +207,11 @@ AlgebraOfGraphics `draw(...)` result is a figure.
   its size and shown as an image. It looks like the first edition, loads fast, and has no
   limit on how many a page can have. Use it for every figure that does not need WebGL.
 - **`figure=webgl`.** The figure is drawn by WGLMakie on a canvas, from data saved with the
-  page. Use it for what CairoMakie cannot draw, such as volumes. A static site has no Julia
-  behind it, so zooming, panning and rotating with the mouse do nothing. Browsers allow
-  about 16 WebGL canvases per page; keep it to 8.
+  page. Use it for what CairoMakie cannot draw, such as volumes, and for 3D figures the
+  reader should turn around. A static site has no Julia behind it, and that decides what
+  the mouse can do. A 3D scene in an `LScene` rotates and zooms, because WGLMakie moves
+  that camera in the browser. An `Axis3` and a 2D `Axis` stay fixed, because their
+  interactions run in Julia. Browsers allow about 16 WebGL canvases per page; keep it to 8.
 - **Interactive figures** are cells that return a Bonito `App` whose widgets drive the
   figure, wrapped in `Bonito.record_states`. The states are recorded when the site is
   built, so the slider works without Julia:

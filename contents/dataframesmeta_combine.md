@@ -5,17 +5,18 @@ using DataFramesMeta
 using Statistics
 import JDS
 leftjoined = leftjoin(JDS.grades_2020(), JDS.grades_2021(); on=:name)
-@rtransform! leftjoined :grade_2021 = coalesce(:grade_2021, 5)
+@rtransform! leftjoined :grade_2021 = coalesce(:grade_2021, 5.0)
 ```
 
 Similar to the `combine` `DataFrames.jl` function (@sec:groupby_combine),
 `DataFramesMeta.jl` has a **`@combine` macro**.
+We use it on the `leftjoined` data from @sec:dataframesmeta_transform, in which the missing 2021 grades were replaced by `5.0`:
 
 ```julia
 @combine leftjoined :mean_grade_2020 = mean(:grade_2020)
 ```
 
-`@combine` also supports multiple operations inside a `begin ... end` statement:
+`@combine` also supports multiple operations inside a `begin ... end` block:
 
 ```julia
 @combine leftjoined begin
@@ -24,7 +25,7 @@ Similar to the `combine` `DataFrames.jl` function (@sec:groupby_combine),
 end
 ```
 
-Most of the time we would use `@combine` in a grouped dataframe by pairing it with `groupby`:
+Most of the time we would use `@combine` on a grouped `DataFrame` by pairing it with `groupby`:
 
 ```julia
 gdf = groupby(leftjoined, :name)

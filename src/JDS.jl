@@ -88,7 +88,7 @@ include("front-cover.jl")
 # Makie.
 export publication_theme, plot_with_legend_and_colorbar
 export LaTeX_Strings, demo_themes, new_cycle_theme, scatters_and_lines
-export nested_sub_plot!, add_box_inset, add_axis_inset, peaks
+export peaks
 
 # DataFrames.
 export grades_2020, grades_2021, all_grades, grade_2020

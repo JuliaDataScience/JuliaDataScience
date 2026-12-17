@@ -168,7 +168,7 @@ function cheatsheet_cairomakie()
         Label(fig[end+1, :], rich("Learn more at ", rich("https://juliadatascience.github.io/JuliaDataScience,", fontsize=18, color=:dodgerblue, font=:bold), " https://docs.makie.org, " * join([dep_version(x) for x in packages], " ") * ", Updated: $(today())"))
         Label(fig[0, :], rich("Plotting Functions in Makie.jl ::", rich(" CHEAT SHEET", fontsize=32, font=:bold, color=:black), fontsize=32))
         ax0 = Axis(fig[0, 1], aspect=1, height=60)
-        image!(ax0, rotr90(load(joinpath("images", "logoMakie.png"))))
+        image!(ax0, rotr90(load(joinpath(dirname(@__DIR__), "images", "logoMakie.png"))))
         lines!(fig.scene, [22, 978], [1520, 1520], linestyle=:dash)
         lines!(fig.scene, [22, 978], [37, 37], linestyle=:dot, color=:grey)
         hidedecorations!(ax0)
@@ -176,8 +176,5 @@ function cheatsheet_cairomakie()
         rowgap!(fig.layout, 8)
         fig
     end
-    caption = "Plotting functions: CHEAT SHEET. Output given by CairoMakie." # hide
-    label = "cheat_sheet_cairo" # hide
-    link_attributes = "width=100%" # hide
-    Options(fig; caption, label, link_attributes) # hide
+    fig
 end

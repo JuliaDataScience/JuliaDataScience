@@ -2,7 +2,6 @@ function cheatsheet_glmakie()
     packages = ["Makie", "GLMakie"]
 
     seed!(123)
-    GLMakie.activate!()
     fig = with_theme(theme_light()) do
         fig = Figure(; size=(1000, 1600))
         axs1 = Axis(fig[1, 1], aspect=1)
@@ -147,7 +146,7 @@ function cheatsheet_glmakie()
         axs[11].title = "surface(x,y,z)"
 
 
-        image!(axs[12], 0 .. 1, 0 .. 1, rotr90(testimage("earth_apollo17")),
+        image!(axs[12], 0 .. 1, 0 .. 1, rotr90(testimage("earth_apollo17")[1:4:end, 1:4:end]),
             transformation=(:yz, 1))
         axs[12].title = "image(;transformation=(:yz,1))"
         zlims!(axs[12], 0, 1)
@@ -269,7 +268,7 @@ function cheatsheet_glmakie()
         Label(fig[end+1, :], rich("Learn more at ", rich("https://juliadatascience.github.io/JuliaDataScience,", fontsize=18, color=:dodgerblue, font=:bold), " https://docs.makie.org, " * join([dep_version(x) for x in packages], " ") * ", Updated: $(today())"))
         Label(fig[0, :], rich("Plotting Functions in Makie.jl ::", rich(" CHEAT SHEET", fontsize=32, font=:bold, color=:black), fontsize=32))
         ax0 = Axis(fig[0, 1], aspect=1, height=50)
-        image!(ax0, rotr90(load(joinpath("images", "logoMakie.png"))))
+        image!(ax0, rotr90(load(joinpath(dirname(@__DIR__), "images", "logoMakie.png"))))
         lines!(fig.scene, [22, 978], [1525, 1525], linestyle=:dash)
         lines!(fig.scene, [22, 978], [37, 37], linestyle=:dot, color=:grey)
         hidedecorations!(ax0)
@@ -277,8 +276,5 @@ function cheatsheet_glmakie()
         rowgap!(fig.layout, 8)
         fig
     end
-    caption = "Plotting functions: CHEAT SHEET. Output given by GLMakie." # hide
-    label = "cheat_sheet_glmakie" # hide
-    link_attributes = "width=100%" # hide
-    Options(fig; caption, label, link_attributes) # hide
+    fig
 end

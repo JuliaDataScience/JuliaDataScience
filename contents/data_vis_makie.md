@@ -43,7 +43,7 @@ In this book we will only show examples for `CairoMakie.jl` and `GLMakie.jl`.
 You can activate any backend by using the appropriate package and calling his corresponding `activate!` function.
 For example:
 
-```
+```julia (eval=false)
 using GLMakie
 GLMakie.activate!()
 ```

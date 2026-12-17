@@ -1,0 +1,96 @@
+# The book: its title and its chapters in reading order.
+# This is the only place that lists the chapters; make.jl reads it.
+
+title = "Julia Data Science"
+subtitle = "Data science with Julia, from basics to visualization"
+repo = "https://github.com/JuliaDataScience/JuliaDataScience"
+license = """
+<a href="https://github.com/JuliaDataScience/JuliaDataScience">Source on GitHub</a> ·
+Jose Storopoli, Rik Huijzer and Lazaro Alonso ·
+<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>
+"""
+bibliography = "references.bib"
+# The chapter whose page lists the cited works.
+bibliography_chapter = "references"
+
+# File names in contents/ without ".md". The first one is the home page.
+chapters = [
+    "index",
+    "preface",
+    "why_julia",
+    "julia_basics",
+    "dataframes",
+    "dataframes_load_save",
+    "dataframes_indexing",
+    "dataframes_select",
+    "dataframes_join",
+    "dataframes_transform",
+    "dataframes_groupby_combine",
+    "dataframes_missing",
+    "dataframes_performance",
+    "dataframesmeta",
+    "dataframesmeta_macros",
+    "dataframesmeta_select",
+    "dataframesmeta_transform",
+    "dataframesmeta_subset",
+    "dataframesmeta_orderby",
+    "dataframesmeta_combine",
+    "dataframesmeta_chain",
+    "data_vis_makie",
+    "data_vis_makie_cairo",
+    "data_vis_makie_create_figure",
+    "makie_cheat_sheets",
+    "data_vis_makie_themes",
+    "data_vis_makie_latex",
+    "data_vis_makie_colors",
+    "data_vis_makie_layouts",
+    "data_vis_makie_glmakie",
+    "data_vis_makie_recipe",
+    "data_vis_aog",
+    "data_vis_aog_layouts",
+    "data_vis_aog_stats",
+    "data_vis_aog_custom",
+    "data_vis_aog_makie",
+    "appendix",
+    "notation",
+    "references",
+]
+
+# Chapters still written for Books.jl. They keep their place above but are left out of
+# the build until they are converted to the new format.
+unconverted = [
+    "preface",
+    "why_julia",
+    "julia_basics",
+    "dataframes_load_save",
+    "dataframes_indexing",
+    "dataframes_select",
+    "dataframes_join",
+    "dataframes_transform",
+    "dataframes_groupby_combine",
+    "dataframes_missing",
+    "dataframes_performance",
+    "dataframesmeta",
+    "dataframesmeta_macros",
+    "dataframesmeta_select",
+    "dataframesmeta_transform",
+    "dataframesmeta_subset",
+    "dataframesmeta_orderby",
+    "dataframesmeta_combine",
+    "dataframesmeta_chain",
+    "data_vis_makie",
+    "data_vis_makie_cairo",
+    "makie_cheat_sheets",
+    "data_vis_makie_themes",
+    "data_vis_makie_latex",
+    "data_vis_makie_colors",
+    "data_vis_makie_glmakie",
+    "data_vis_makie_recipe",
+    "data_vis_aog",
+    "data_vis_aog_layouts",
+    "data_vis_aog_stats",
+    "data_vis_aog_custom",
+    "data_vis_aog_makie",
+    "appendix",
+    "notation",
+]

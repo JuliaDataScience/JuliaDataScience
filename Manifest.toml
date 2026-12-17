@@ -2,7 +2,7 @@
 
 julia_version = "1.13.5"
 manifest_format = "2.1"
-project_hash = "aea64ed704500fca9c2eda86941f4e2a999578b3"
+project_hash = "a03fddb7659b1a6ca9d7aa6f266060456f95caa9"
 
 [[deps.ANSIColoredPrinters]]
 git-tree-sha1 = "574baf8110975760d391c710b6341da1afa48d8c"
@@ -1132,7 +1132,7 @@ uuid = "82899510-4779-5014-852e-03e436cf321d"
 version = "1.0.0"
 
 [[deps.JDS]]
-deps = ["AlgebraOfGraphics", "Bonito", "BonitoBook", "CSV", "CairoMakie", "CategoricalArrays", "ColorSchemes", "Colors", "CommonMark", "DataFrames", "DataFramesMeta", "Dates", "Distributions", "Downloads", "FileIO", "GLMakie", "GeometryBasics", "InteractiveUtils", "JuliaSyntaxHighlighting", "LaTeXStrings", "LinearAlgebra", "Makie", "Pkg", "Random", "Reexport", "SparseArrays", "Statistics", "StyledStrings", "TestImages", "WGLMakie", "XLSX"]
+deps = ["AlgebraOfGraphics", "Bonito", "BonitoBook", "CSV", "CairoMakie", "CategoricalArrays", "ColorSchemes", "Colors", "CommonMark", "DataFrames", "DataFramesMeta", "Dates", "Distributions", "Downloads", "FileIO", "GLMakie", "GeometryBasics", "HTTP", "InteractiveUtils", "JuliaSyntaxHighlighting", "LaTeXStrings", "LinearAlgebra", "Makie", "Pkg", "Random", "Reexport", "SparseArrays", "Statistics", "StyledStrings", "TestImages", "WGLMakie", "XLSX"]
 path = "."
 uuid = "6c596d62-2771-44f8-8373-3ec4b616ee9d"
 version = "0.0.0"

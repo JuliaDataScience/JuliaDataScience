@@ -350,8 +350,18 @@ const MARKDOWN_REPLACEMENTS = Dict{Any,Function}(
     end,
 )
 
-"Render resolved prose through Bonito's CommonMark renderer (footnotes, tables, math, raw HTML)."
-render_prose(md::AbstractString) = Bonito.string_to_markdown(String(md), MARKDOWN_REPLACEMENTS)
+"""
+Render resolved prose through Bonito's CommonMark renderer (footnotes, tables, math, raw HTML).
+`cells` maps the info string of a placeholder block (see `JDSFormat.list_markdown`) to the
+DOM of a cell that sits inside a list item.
+"""
+function render_prose(md::AbstractString, cells = Dict{String,Any}())
+    isempty(cells) && return Bonito.string_to_markdown(String(md), MARKDOWN_REPLACEMENTS)
+    replacements = copy(MARKDOWN_REPLACEMENTS)
+    code = replacements[CommonMark.CodeBlock]
+    replacements[CommonMark.CodeBlock] = node -> get(() -> code(node), cells, strip(node.t.info))
+    return Bonito.string_to_markdown(String(md), replacements)
+end
 
 text_output(s) = DontEscape("<pre class=\"jds-output\">$(htmlesc(s))</pre>")
 
@@ -390,6 +400,9 @@ function result_dom(cb::ChapterBook, k::Int, b::Cell, res::CellResult)
     (showable(MIME"image/svg+xml"(), v) || showable(MIME"image/png"(), v)) && return v
     return text_output(plain(v))
 end
+
+"Whether block `k` of the chapter is a cell inside a list item."
+is_list_cell(cb::ChapterBook, k::Int) = k <= length(cb.chapter.blocks) && cb.blocks[k] isa Cell && cb.blocks[k].options.list
 
 function cell_dom(cb::ChapterBook, k::Int, b::Cell)
     res = get(cb.results, k, CellResult(:not_run))
@@ -467,13 +480,32 @@ closes with a CSS-only toggle, so the page needs no script for its navigation.
 function page(cb::ChapterBook, site::Site)
     rr = relroot(site, cb.name)
     body = Any[]
-    for (k, b) in enumerate(cb.blocks)
-        if b isa Cell
+    k = 1
+    while k <= length(cb.blocks)
+        b = cb.blocks[k]
+        if is_list_cell(cb, k) || (b isa AbstractString && is_list_cell(cb, k + 1))
+            # prose whose list items hold cells is rendered in one piece, with the cells in place
+            parts = Any[]
+            cells = Dict{String,Any}()
+            while k <= length(cb.chapter.blocks) && (cb.blocks[k] isa AbstractString || is_list_cell(cb, k))
+                if cb.blocks[k] isa Cell
+                    id = "jds-cell-$k"
+                    push!(parts, id => cb.blocks[k])
+                    cells[id] = something(cell_dom(cb, k, cb.blocks[k]), DontEscape(""))
+                else
+                    push!(parts, cb.blocks[k])
+                end
+                k += 1
+            end
+            push!(body, render_prose(JDSFormat.list_markdown(parts), cells))
+            continue
+        elseif b isa Cell
             d = cell_dom(cb, k, b)
             d === nothing || push!(body, d)
         else
             push!(body, render_prose(b))
         end
+        k += 1
     end
     style = cb.book.style_eval.last_valid_output[]
     home = rr == "" ? "./" : rr

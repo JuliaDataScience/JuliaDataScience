@@ -99,6 +99,57 @@ end
     @test_throws ErrorException parse_chapter("```julia (colour=red)\nx\n```\n")
 end
 
+@testset "cells inside list items" begin
+    src = """
+    1. First item:
+
+       ```julia (list=true, output=text)
+       a = 1
+       a + 1
+       ```
+
+    1. Second item:
+        - nested:
+
+           ```julia (list=true)
+           b = 2
+           ```
+
+           ```julia (list=true)
+           b
+           ```
+
+        - shown only:
+
+           ```julia
+           not_a_cell()
+           ```
+
+    After the list.
+    """
+    ch = parse_chapter(src)
+    kinds = map(b -> b isa Cell ? :cell : :prose, ch.blocks)
+    @test kinds == [:prose, :cell, :prose, :cell, :cell, :prose]
+    c1, c2, c3 = ch.blocks[2], ch.blocks[4], ch.blocks[5]
+    @test c1.code == "a = 1\na + 1" && c1.indent == "   " && c1.line == 3
+    @test c1.options.list && c1.options.output == :text
+    @test c2.code == "b = 2" && c2.indent == "       "
+    @test c3.code == "b"
+    @test occursin("not_a_cell()", ch.blocks[6].text)
+    @test cell_options(Dict("list" => "true")).list
+    @test !cell_options(Dict{String,String}()).list
+
+    # put back together, the placeholders sit inside their list items
+    parts = Any[ch.blocks[1].text, "c1" => c1, ch.blocks[3].text, "c2" => c2, "c3" => c3, ch.blocks[6].text]
+    md = list_markdown(parts)
+    @test occursin("1. First item:\n\n   ```c1\n   ```\n\n1. Second item:", md)
+    @test occursin("       ```c2\n       ```\n\n       ```c3\n       ```\n", md)
+    html = JDSFormat.CommonMark.html(JDSFormat.CommonMark.Parser()(md))
+    @test occursin(r"<li>\s*<p>First item:</p>\s*<pre><code class=\"language-c1\">"s, html)
+    @test occursin(r"<li>\s*<p>nested:</p>\s*<pre><code class=\"language-c2\"></code></pre>\s*<pre><code class=\"language-c3\">"s, html)
+    @test count("<ol>", html) == 1
+end
+
 @testset "code spans and fences are left alone" begin
     @test map_text(uppercase, "a `b` c ``d ` e`` f") == "A `b` C ``d ` e`` F"
     @test map_text(uppercase, "unclosed `x") == "UNCLOSED `X"

@@ -248,6 +248,9 @@ AlgebraOfGraphics `draw(...)` result is a figure.
   ````
 
   Each recorded state is saved in the page, so keep the number of slider positions small.
+  The book has no such figure yet. With Bonito 5.3 and WGLMakie 0.13 the recorded slider
+  moves the figure but logs `Maximum call stack size exceeded` in the browser console at
+  every step, so try one with the console open before you add it.
 
 A cell picks `static` or `webgl` with its `figure` option; a chapter can change the default
 for its cells with `figure:` in its front matter. Which Makie backend a cell activates does

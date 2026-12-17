@@ -239,7 +239,7 @@ Other interesting examples are a `mesh(obj)`, a `volume(x, y, z, vals)`, and a `
 
 ### Meshes and Volumes
 
-Drawing meshes comes in handy when you want to plot geometries, like a `Sphere` or a box, i.e. `Rect3f`.
+Drawing meshes comes in handy when you want to plot geometries, such as a `Sphere` or a box (`Rect3f`).
 Another approach to visualize points in 3D space is by calling the functions `volume` and `contour` on a 3D array, which draw it by casting rays through the data ([volume rendering](https://en.wikipedia.org/wiki/Volume_rendering)).
 `CairoMakie.jl` cannot draw these two, so the next figure is drawn in your browser, in `LScene`s that you can turn:
 

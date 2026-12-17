@@ -6,9 +6,9 @@ The syntax is similar to the [`dplyr`](https://dplyr.tidyverse.org) package from
 Compared to using pure `DataFrames.jl`, `DataFramesMeta.jl` commands are typically more convenient to write and more similar to `dplyr` which makes `DataFramesMeta.jl` particularly suitable for people familiar with the R programming language.
 
 A major advantage of `DataFramesMeta.jl` is that,
-contrary to `dplyr`,
+unlike `dplyr`,
 there are fewer commands that you need to learn.
-Specifically we'll cover **6 commands**:
+Specifically, we'll cover **six commands**:
 
 - **`@select`**: column selection
 - **`@transform`**: column transformation

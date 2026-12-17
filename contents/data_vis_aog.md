@@ -1,5 +1,12 @@
 # Data Visualization with AlgebraOfGraphics.jl {#sec:aog}
 
+```julia (editor=false, output=false)
+using AlgebraOfGraphics
+using CairoMakie
+using DataFramesMeta
+using JDS: grades_2020, all_grades
+```
+
 `AlgebraOfGraphics.jl` is a higher-level plotting package that uses `Makie.jl` under the hood.
 It is geared towards data visualization workflows with support for `DataFrame`s.
 `AlgebraOfGraphics.jl` abstracts away some common patterns in data visualization using an interface similar to R's `ggplot2` package.
@@ -42,10 +49,8 @@ using CairoMakie
 We'll cover the **data layer** first,
 which can be created with the `data` function:
 
-```jl
-sco("""
+```julia
 data_layer = data(grades_2020())
-""")
 ```
 
 As you can see, `data` takes any `DataFrame` and returns a `Layer` type.
@@ -59,7 +64,7 @@ That will need to be specified in different layer type with different functions.
 Let's see how to encode data information in a **mapping layer** with the `mapping` function.
 This function has the following signature:
 
-```julia
+```julia (eval=false)
 mapping(
     x, y, z;
     color,
@@ -72,10 +77,8 @@ The positional arguments `x`, `y`, and `z` correspond to the X-, Y- and Z-axis m
 The purpose of `mapping` is to encode in a `Layer` information about which columns of the underlying data `AlgebraOfGraphics.jl` will map onto the axis and other visualization aesthetics, e.g. color and size.
 Let's use `mapping` to encode information regarding X- and Y-axis:
 
-```jl
-sco("""
+```julia
 mapping_layer = mapping(:name, :grade_2020)
-""")
 ```
 
 We pass the columns as `Symbol`s in a similar manner as we did for `DataFrames.jl` (Chapter -@sec:dataframes) and `DataFramesMeta.jl` (Chapter -@sec:dataframesmeta).
@@ -85,10 +88,8 @@ Finally, we can use a **visual transformation layer** to encode which type of pl
 This is done with the `visual` function which takes a **`Makie.jl` plotting type** as a single positional argument.
 All of the mappings specified in the mapping layer will be passed to the plotting type.
 
-```jl
-sco("""
+```julia
 visual_layer = visual(BarPlot)
-""")
 ```
 
 The `visual_layer` is a visual transformation layer that encodes information about which type of visual transformation you want to use in your visualization plus keyword arguments that might apply to the selected plotting type.
@@ -103,37 +104,17 @@ The `visual_layer` is a visual transformation layer that encodes information abo
 Once we have all of the necessary layers we can fuse them together with `*` and apply the `draw` function to get a plot.
 The **`draw` function** will use all of the information from the layer it is being supplied and will send it as **plotting instructions to the activated `Makie.jl` backend**:
 
-```jl
-s = """
-    # aog_basic # hide
-    CairoMakie.activate!() # hide
-    f = draw(data_layer * mapping_layer * visual_layer) # hide
-    draw(data_layer * mapping_layer * visual_layer)
-    label = "aog_basic" # hide
-    caption = "AlgebraOfGraphics bar plot." # hide
-    link_attributes = "width=60%" # hide
-    Options(f.figure; filename=label, caption, label, link_attributes) # hide
-    """
-sco(s)
+```julia (label="fig:aog_basic", caption="AlgebraOfGraphics bar plot.", width="60%")
+draw(data_layer * mapping_layer * visual_layer)
 ```
 
 `AlgebraOfGraphics.jl` will automatically pass the underlying columns of the mapping layer from the data layer's `DataFrame` as the X- and Y-labels.
 
 Note that you can just perform the `*` operations inside `draw` if you don't want to create intermediate variables:
 
-```jl
-s = """
-    # aog_basic_verbose # hide
-    CairoMakie.activate!() # hide
-    plt = data(grades_2020()) * mapping(:name, :grade_2020) * visual(BarPlot)
-    f = draw(plt) # hide
-    draw(plt)
-    label = "aog_basic_verbose" # hide
-    caption = "AlgebraOfGraphics bar plot." # hide
-    link_attributes = "width=60%" # hide
-    Options(f.figure; filename=label, caption, label, link_attributes) # hide
-    """
-sco(s)
+```julia (label="fig:aog_basic_verbose", caption="AlgebraOfGraphics bar plot.", width="60%")
+plt = data(grades_2020()) * mapping(:name, :grade_2020) * visual(BarPlot)
+draw(plt)
 ```
 
 ### Mapping Layer Keyword Arguments {#sec:aog_layers_keyword}
@@ -142,35 +123,21 @@ Let's try to use other mappings such as the keyword arguments `color` and `dodge
 since they are supported by the `BarPlot` plotting type.
 First, let's revisit our example `all_grades()` data defined in Chapter -@sec:dataframes and add a `:year` column:
 
-```jl
-sco("""
-# aog grades # hide
+```julia
 df = @transform all_grades() :year = ["2020", "2020", "2020", "2020", "2021", "2021", "2021"]
-"""; process=without_caption_label
-)
 ```
 
 Now we can pass the `:year` column to be mapped as both a `color` and  `dodge` aesthetic inside `mapping`:
 
-```jl
-s = """
-    # aog_color # hide
-    CairoMakie.activate!() # hide
-    plt = data(df) *
-        mapping(
-            :name,
-            :grade;
-            color=:year,
-            dodge=:year) *
-        visual(BarPlot)
-    f = draw(plt) # hide
-    draw(plt)
-    label = "aog_color" # hide
-    caption = "AlgebraOfGraphics bar plot with colors as year." # hide
-    link_attributes = "width=60%" # hide
-    Options(f.figure; filename=label, caption, label, link_attributes) # hide
-    """
-sco(s)
+```julia (label="fig:aog_color", caption="AlgebraOfGraphics bar plot with colors as year.", width="60%")
+plt = data(df) *
+    mapping(
+        :name,
+        :grade;
+        color=:year,
+        dodge=:year) *
+    visual(BarPlot)
+draw(plt)
 ```
 
 `AlgebraOfGraphics.jl` creates for us a legend with the underlying information from the `color` mapping column inside the data layer's `DataFrame`.
@@ -183,48 +150,28 @@ Where `source` is the original column name and `target` is a `String` representi
 If we simply use `source => target`, the underlying transformation will be the `identity` function, i.e., no transformation is performed and the data is passed as it is.
 Here's an example:
 
-```jl
-s = """
-    # aog_color_custom # hide
-    CairoMakie.activate!() # hide
-    plt = data(df) *
-        mapping(
-            :name => "Name",
-            :grade => "Grade";
-            color=:year => "Year",
-            dodge=:year) *
-        visual(BarPlot)
-    f = draw(plt) # hide
-    draw(plt)
-    label = "aog_color_custom" # hide
-    caption = "AlgebraOfGraphics bar plot with colors as year and custom labels." # hide
-    link_attributes = "width=60%" # hide
-    Options(f.figure; filename=label, caption, label, link_attributes) # hide
-    """
-sco(s)
+```julia (label="fig:aog_color_custom", caption="AlgebraOfGraphics bar plot with colors as year and custom labels.", width="60%")
+plt = data(df) *
+    mapping(
+        :name => "Name",
+        :grade => "Grade";
+        color=:year => "Year",
+        dodge=:year) *
+    visual(BarPlot)
+draw(plt)
 ```
 
 Let's make use of the `transformation` in `source => transformation => target` to transform our grades scale from 0-10 to 0-100 and also our names to uppercase:
 
-```jl
-s = """
-    # aog_color_custom2 # hide
-    CairoMakie.activate!() # hide
-    plt = data(df) *
-        mapping(
-            :name => uppercase => "Name",
-            :grade => (x -> x*10) => "Grade";
-            color=:year => "Year",
-            dodge=:year) *
-        visual(BarPlot)
-    f = draw(plt) # hide
-    draw(plt)
-    label = "aog_color_custom2" # hide
-    caption = "AlgebraOfGraphics bar plot with colors as year, custom labels and transformations." # hide
-    link_attributes = "width=60%" # hide
-    Options(f.figure; filename=label, caption, label, link_attributes) # hide
-    """
-sco(s)
+```julia (label="fig:aog_color_custom2", caption="AlgebraOfGraphics bar plot with colors as year, custom labels and transformations.", width="60%")
+plt = data(df) *
+    mapping(
+        :name => uppercase => "Name",
+        :grade => (x -> x*10) => "Grade";
+        color=:year => "Year",
+        dodge=:year) *
+    visual(BarPlot)
+draw(plt)
 ```
 
 As you can see, we can pass both regular or anonymous functions.

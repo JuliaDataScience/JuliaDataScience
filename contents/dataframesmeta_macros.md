@@ -55,7 +55,7 @@ col = :col
 ```
 
 This tells `DataFramesMeta.jl` to evaluate `col` and to select the column whose name it holds.
-The column selectors `Not`, `Between`, `Cols` and `All` from @sec:select work in `@select` without `$()`, for example `@select df Not(:col)`.
+Some column selectors, such as `Not` from @sec:select, work in `@select` without `$()`, for example `@select df Not(:col)`.
 Other selectors, such as regular expressions, need it: `@select df $(r"^col")`.
 
 Third, most `DataFramesMeta.jl` macros have **two different versions**:

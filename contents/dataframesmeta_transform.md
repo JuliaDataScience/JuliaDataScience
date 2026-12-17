@@ -7,11 +7,11 @@ using JDS: grades_2020, grades_2021
 df = JDS.all_grades()
 ```
 
-Whereas the `@select` macro variants performs column selection,
+Whereas the `@select` macro variants perform column selection,
 the `@transform` macro variants do _not_ perform any column selection.
-It can either _overwrite_ existent columns or _create_ new columns that will be added to the right of our `DataFrame`.
+They can either _overwrite_ existing columns or _create_ new columns that will be added to the right of our `DataFrame`.
 
-For example, the previous operation on `:grade` can be invoked as a transformation with:
+For example, the previous operation on `:grade` in the `all_grades()` data (@sec:dataframesmeta_select) can be invoked as a transformation with:
 
 ```julia
 @rtransform df :grade_100 = :grade * 10
@@ -20,7 +20,7 @@ For example, the previous operation on `:grade` can be invoked as a transformati
 As you can see, `@transform` does not perform column selection,
 and the `:grade_100` column is created as a new column and added to the right of our `DataFrame`.
 
-`DataFramesMeta.jl` macros also support `begin ... end` statements.
+`DataFramesMeta.jl` macros also support `begin ... end` blocks.
 For example, suppose that you are creating two columns in a `@transform` macro:
 
 ```julia
@@ -28,7 +28,7 @@ For example, suppose that you are creating two columns in a `@transform` macro:
 ```
 
 It can be cumbersome and difficult to read the performed transformations.
-To facilitate that, we can use `begin ... end` statements and put one transformation per line:
+To facilitate that, we can use `begin ... end` blocks and put one transformation per line:
 
 ```julia
 @rtransform df begin
@@ -40,17 +40,22 @@ end
 We can also use other columns in our transformations,
 which makes `DataFramesMeta.jl` more appealing than `DataFrames.jl` due to the easier syntax.
 
-First, let's revisit the leftjoined `DataFrame` from Chapter -@sec:dataframes:
+First, let's revisit the left joined `DataFrame` from @sec:multiple_transform:
 
 ```julia
-leftjoined = leftjoin(grades_2020(), grades_2021(); on=:name)
-copy(leftjoined) # hide
+leftjoin(grades_2020(), grades_2021(); on=:name)
 ```
 
-Additionally, we'll replace the missing values with `5` (@sec:missing, also note the `!` in in-place variant `@rtransform!`):
+Additionally, we'll replace the missing values with `5.0` (@sec:missing).
+Note the `!` in the in-place variant `@rtransform!`.
+We use it inside a function, so that it only changes the `DataFrame` that the function has just made:
 
 ```julia
-@rtransform! leftjoined :grade_2021 = coalesce(:grade_2021, 5)
+function leftjoined_grades()
+    leftjoined = leftjoin(grades_2020(), grades_2021(); on=:name)
+    @rtransform! leftjoined :grade_2021 = coalesce(:grade_2021, 5.0)
+end
+leftjoined = leftjoined_grades()
 ```
 
 This is how you calculate the mean of grades in both years using `DataFramesMeta.jl`:

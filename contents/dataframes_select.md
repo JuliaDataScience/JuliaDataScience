@@ -38,18 +38,18 @@ We can also use **strings** if we want:
 select(responses(), "id", "q1", "q2")
 ```
 
-Additionally, we can use **Regular Expressions** with [Julia's regex string literal](https://docs.julialang.org/en/v1/manual/strings/#man-regex-literals).
-A string literal in Julia is a prefix that you use while constructing a `String`.
-For example, the regex string literal can be created with `r"..."` where `...` is the Regular Expression.
-For example, suppose you only want to select the columns that start with `q`:
+Additionally, we can use **regular expressions** with [Julia's regex string literal](https://docs.julialang.org/en/v1/manual/strings/#man-regex-literals).
+Julia has special string literals, where a prefix before the quotes changes what is built.
+For example, the regex string literal can be created with `r"..."` where `...` is the regular expression.
+Suppose you only want to select the columns that start with `q`:
 
 ```julia
 select(responses(), r"^q")
 ```
 
 > **_NOTE:_**
-We won't cover regular expressions in this book, but you are encouraged to learn about them.
-To build and test regular expressions interactively, we advice to use online tools for them such as <https://regex101.com/>.
+> We won't cover regular expressions in this book, but you are encouraged to learn about them.
+> To build and test regular expressions interactively, we advise using online tools such as <https://regex101.com/>.
 
 To select **everything _except_ one or more columns**, use **`Not`** with either a single column:
 
@@ -87,15 +87,18 @@ select(responses(), 1, :q5, :)
 ```
 
 > **_NOTE:_**
-> As you might have observed there are several ways to select a column.
+> As you might have observed, there are several ways to select a column.
 > These are known as [_column selectors_](https://bkamins.github.io/julialang/2021/02/06/colsel.html).
 >
 > We can use:
 >
-> * **`Symbol`**: `select(df, :col)`
-> * **`String`**: `select(df, "col")`
-> * **`Integer`**: `select(df, 1)`
-> * **`RegEx`**: `select(df, r"RegEx")`
+> - **`Symbol`**: `select(df, :col)`
+> - **`String`**: `select(df, "col")`
+> - **`Integer`**: `select(df, 1)`
+> - **`Regex`**: `select(df, r"RegEx")`
+> - **`Not`**: `select(df, Not(:col))`
+> - **`:`**, all the columns that we didn't include yet: `select(df, :col, :)`
+> - **`Vector`** of the above: `select(df, [:col1, :col2])`
 
 Even renaming columns is possible via `select` using the **`source => target`** pair syntax:
 
@@ -112,7 +115,7 @@ select(responses(), renames...)
 
 ## Types and Categorical Data {#sec:types}
 
-As discussed in @sec:load_save, `CSV.jl` will do its best to guess what kind of types your data have as columns.
+As discussed in @sec:load_save, `CSV.jl` will do its best to guess the type of each column.
 However, this won't always work perfectly.
 In this section, we show why suitable types are important and we fix wrong data types.
 To be more clear about the types, we show the text output for `DataFrame`s instead of a pretty-formatted table.
@@ -128,17 +131,14 @@ end
 wrong_types() # hide
 ```
 
+`sort(df, :col)` sorts the rows of `df` by the column `:col`.
 Because the date column has the wrong type, sorting won't work correctly:
-
-<!--
-Whoa! You haven't introduced the reader to sorting with `sort` yet.
--->
 
 ```julia (output=text)
 sort(wrong_types(), :date)
 ```
 
-To fix the sorting, we can use the `Date` module from Julia's standard library as described in @sec:dates:
+To fix the sorting, we can use the `Dates` module from Julia's standard library as described in @sec:dates:
 
 <!--
 Not using `transform(df, :date => str2date; renamecols=false)`, because it's less readable.
@@ -168,7 +168,7 @@ sort(wrong_types(), :age)
 ```
 
 This isn't right, because an infant is younger than adults and adolescents.
-The solution for this issue and any sort of categorical data is to use `CategoricalArrays.jl`:
+The solution for this issue and any sort of categorical data is to use `CategoricalArrays.jl`.
 
 ### CategoricalArrays.jl {#sec:categoricalarrays}
 
@@ -189,8 +189,8 @@ fix_age_column(wrong_types()) # hide
 ```
 
 > **_NOTE:_**
-> Also note that we are passing the argument `ordered=true` which tells `CategoricalArrays.jl`'s `categorical` function that our categorical data is "ordered".
-> Without this any type of sorting or bigger/smaller comparisons would not be possible.
+> Note that we are passing the argument `ordered=true` which tells `CategoricalArrays.jl`'s `categorical` function that our categorical data is "ordered".
+> Without this, bigger/smaller comparisons such as `<` would throw an error.
 
 Now, we can sort the data correctly on the age column:
 

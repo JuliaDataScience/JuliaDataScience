@@ -1,6 +1,6 @@
 function grades_ages()
-    name = ["Bob", "Sally", "Bob 2", "Alice", "Hank"]
-    age = [17, 18, 17, 20, 19]
+    name = ["Bob", "Sally", "Alice", "Hank"]
+    age = [17, 18, 20, 19]
     DataFrame(; name, age)
 end
 
@@ -27,12 +27,12 @@ function all_grades()
 end
 
 function grades_for_2020()
-    innerjoin(grades_ages(), grades_2020(); on=:name)
+    innerjoin(grades_ages(), grades_2020(); on=:name, order=:left)
 end
 
-function grades_2020(names::Vector{Int})
+function grades_2020(rows::Vector{Int})
     df = grades_2020()
-    df[names, :]
+    df[rows, :]
 end
 
 function responses()

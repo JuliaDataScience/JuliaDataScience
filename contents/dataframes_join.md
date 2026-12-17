@@ -6,15 +6,15 @@ import JDS
 using JDS: grades_2020, grades_2021
 ```
 
-At the start of this chapter, we showed multiple tables and raised questions also related to multiple tables.
+At the start of this chapter, we showed multiple tables.
 However, we haven't talked about combining tables yet, which we will do in this section.
 In `DataFrames.jl`, combining multiple tables is done via _joins_.
 Joins are extremely powerful, but it might take a while to wrap your head around them.
 It is not necessary to know the joins below by heart, because the [`DataFrames.jl` documentation](https://DataFrames.juliadata.org/stable/man/joins/), along with this book, will list them for you.
 But, it's essential to know that joins exist.
-If you ever find yourself looping over rows in a `DataFrame` and comparing it with other data, then you probably need one of the joins below.
+If you ever find yourself looping over rows in a `DataFrame` and comparing them with other data, then you probably need one of the joins below.
 
-In @sec:dataframes, we've introduced the grades for 2020 with `grades_2020`:
+In @sec:dataframes, we introduced the grades for 2020 with `grades_2020`:
 
 ```julia
 grades_2020()
@@ -26,15 +26,17 @@ Now, we're going to combine `grades_2020` with grades from 2021:
 grades_2021()
 ```
 
+Note that "Bob 2" is the same student as "Bob": his name was typed inconsistently in the 2021 file, so the joins below treat the two names as different students.
+
 To do this, we are going to use joins.
-`DataFrames.jl` lists no less than seven kinds of join.
+`DataFrames.jl` lists no fewer than seven kinds of join.
 This might seem daunting at first, but hang on because they are all useful and we will showcase them all.
 
 ### innerjoin {#sec:innerjoin}
 
-This first is **`innerjoin`**.
+The first is **`innerjoin`**.
 Suppose that we have two datasets `A` and `B` with respectively columns `A_1, A_2, ..., A_n` and `B_1, B_2, ..., B_m` **and** one of the columns has the same name, say `A_1` and `B_1` are both called `:id`.
-Then, the inner join on `:id` will go through all the elements in `A_1` and compare it to the elements in `B_1`.
+Then, the inner join on `:id` will go through all the elements in `A_1` and compare them to the elements in `B_1`.
 If the elements are **the same**, then it will add all the information from `A_2, ..., A_n` and `B_2, ..., B_m` after the `:id` column.
 
 Okay, so no worries if you didn't get this description.
@@ -62,8 +64,8 @@ So, this method can create `missing` data even though none of the original datas
 
 ### crossjoin {#sec:crossjoin}
 
-We can get even more `missing` data if we use the **`crossjoin`**.
-This gives the **Cartesian product of the rows**, which is basically multiplication of rows, that is, for every row create a combination with any other row:
+We get even more rows if we use the **`crossjoin`**.
+This gives the **Cartesian product of the rows**, which is basically multiplication of rows, that is, it combines every row of the first table with every row of the second:
 
 ```julia (error=true)
 crossjoin(grades_2020(), grades_2021(); on=:id)
@@ -77,7 +79,7 @@ crossjoin(grades_2020(), grades_2021())
 ```
 
 Oops again.
-This is a very common error with `DataFrame`s and `join`s.
+This is a very common error with `DataFrame`s and joins.
 The tables for the 2020 and 2021 grades have a duplicate column name, namely `:name`.
 Like before, the error that `DataFrames.jl` outputs shows a simple suggestion that might fix the issue.
 We can just pass `makeunique=true` to solve this:
@@ -86,7 +88,7 @@ We can just pass `makeunique=true` to solve this:
 crossjoin(grades_2020(), grades_2021(); makeunique=true)
 ```
 
-So, now, we have one row for each grade from everyone in grades 2020 and grades 2021 datasets.
+So, now, we have one row for each combination of a row from the 2020 table with a row from the 2021 table.
 For direct queries, such as "who has the highest grade?", the Cartesian product is usually not so useful, but for "statistical" queries, it can be.
 
 ### leftjoin and rightjoin {#sec:leftjoin_rightjoin}
@@ -98,7 +100,9 @@ The left join gives all the elements in the _left_ `DataFrame`:
 leftjoin(grades_2020(), grades_2021(); on=:name)
 ```
 
-Here, grades for "Bob" and "Alice" were `missing` in the grades 2021 table, so that's why there are also `missing` elements.
+Here, the grades 2021 table has no row for "Bob" or "Alice", so that's why there are also `missing` elements.
+Note also that the rows are not in the order of the left `DataFrame`: by default, the order of the rows in the result of a join is not defined.
+Pass `order=:left` to keep the order of the left `DataFrame`.
 The right join does sort of the opposite:
 
 ```julia

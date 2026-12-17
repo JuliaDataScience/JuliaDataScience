@@ -36,7 +36,6 @@ using Reexport: @reexport
         combine,
         crossjoin,
         dropmissing,
-        filter,
         groupby,
         innerjoin,
         leftjoin,

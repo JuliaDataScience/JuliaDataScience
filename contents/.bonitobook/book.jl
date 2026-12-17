@@ -445,6 +445,18 @@ function prevnext_dom(site::Site, current::String)
     return DOM.nav(prev, next; class = "jds-prevnext", var"aria-label" = "Chapters")
 end
 
+"The left and right arrow keys go to the previous and next chapter."
+const ARROW_KEYS = """<script>
+document.addEventListener("keydown", function (e) {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
+  var t = e.target;
+  if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)\$/.test(t.tagName))) return;
+  var rel = e.key === "ArrowLeft" ? "prev" : e.key === "ArrowRight" ? "next" : null;
+  var a = rel && document.querySelector('.jds-prevnext a[rel="' + rel + '"]');
+  if (a) window.location.href = a.href;
+});
+</script>"""
+
 """
     page(cb, site) -> DOM
 
@@ -482,7 +494,8 @@ function page(cb::ChapterBook, site::Site)
             DOM.article(body...; class = "jds-chapter"),
             prevnext_dom(site, cb.name),
             DOM.footer(DontEscape(site.license_html); class = "jds-footer");
-            class = "jds-main");
+            class = "jds-main"),
+        DontEscape(ARROW_KEYS);
         class = "jds-book")
 end
 

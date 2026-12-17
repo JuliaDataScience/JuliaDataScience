@@ -15,7 +15,7 @@ updates:
     schedule:
       interval: weekly
     groups:
-      # One pull request per directory: Makie, CairoMakie, GLMakie and
+      # One pull request per directory: Makie, CairoMakie, WGLMakie and
       # AlgebraOfGraphics have to move together to resolve.
       julia:
         patterns:

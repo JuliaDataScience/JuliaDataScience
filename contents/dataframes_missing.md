@@ -1,5 +1,10 @@
 ## Missing Data {#sec:missing}
 
+```julia (editor=false, output=false)
+using DataFrames
+using Statistics
+```
+
 Let's dive into how to **handle missing values** in `DataFrames.jl`.
 We'll cover **three** main approaches for dealing with missing data:
 
@@ -9,14 +14,12 @@ We'll cover **three** main approaches for dealing with missing data:
 
 First, we need a `DataFrame` filled  with missing values to showcase these approaches:
 
-```jl
-sco("""
+```julia
 df_missing = DataFrame(;
     name=[missing, "Sally", "Alice", "Hank"],
     age=[17, missing, 20, 19],
     grade_2020=[5.0, 1.0, missing, 4.0],
 )
-"""; process=without_caption_label)
 ```
 
 This is the same `DataFrame` from @sec:dataframes but with some `missing` values added.
@@ -27,8 +30,8 @@ Some languages have several types to represent missing values.
 One such example is R which uses `NA`, `NA_integer_`, `NA_real_`, `NA_character_`, and `NA_complex_`.
 **Julia**, on the contrary, has **only one**: `Missing`.
 
-```jl
-sco("typeof(missing)"; process=without_caption_label)
+```julia
+typeof(missing)
 ```
 
 As you can see `missing` is an instance of the type `Missing`.
@@ -41,46 +44,38 @@ As you can see `missing` is an instance of the type `Missing`.
 The first thing we need to cover for `missing` values is that they **propagate through several operations**.
 For example, addition, subtraction, multiplication, and division:
 
-```jl
-# addition # hide
-sco("missing + 1"; process=without_caption_label)
+```julia
+missing + 1
 ```
 
-```jl
-# subtraction # hide
-sco("missing - 1"; process=without_caption_label)
+```julia
+missing - 1
 ```
 
-```jl
-# multiplication # hide
-sco("missing * 1"; process=without_caption_label)
+```julia
+missing * 1
 ```
 
-```jl
-# division # hide
-sco("missing / 1"; process=without_caption_label)
+```julia
+missing / 1
 ```
 
 They also propagate **through equality and comparison operators**:
 
-```jl
-# equal 1 # hide
-sco("missing == 1"; process=without_caption_label)
+```julia
+missing == 1
 ```
 
-```jl
-# equal missing # hide
-sco("missing == missing"; process=without_caption_label)
+```julia
+missing == missing
 ```
 
-```jl
-# higher 1 # hide
-sco("missing > 1"; process=without_caption_label)
+```julia
+missing > 1
 ```
 
-```jl
-# higher missing # hide
-sco("missing > missing"; process=without_caption_label)
+```julia
+missing > missing
 ```
 
 That's why we need to be very cautious when comparing and testing equalities in the presence of `missing` values.
@@ -101,9 +96,8 @@ and as an optional second argument either a single column or a vector of columns
 By default, if you do not specify column(s), as the second positional argument,
 it will remove any observation (row) having `missing` values:
 
-```jl
-# no columns # hide
-sco("dropmissing(df_missing)"; process=without_caption_label)
+```julia
+dropmissing(df_missing)
 ```
 
 Since 3 out of 4 rows had at least one `missing` value, we get back a `DataFrame` with a single row as a result.
@@ -113,16 +107,14 @@ the resulting `DataFrame` will only drop rows that have `missing` values in the 
 
 Here's a single column with a `Symbol`:
 
-```jl
-# with column # hide
-sco("dropmissing(df_missing, :name)"; process=without_caption_label)
+```julia
+dropmissing(df_missing, :name)
 ```
 
 And now multiple columns with a vector of `Symbol`s:
 
-```jl
-# with columns # hide
-sco("dropmissing(df_missing, [:name, :age])"; process=without_caption_label)
+```julia
+dropmissing(df_missing, [:name, :age])
 ```
 
 > **_NOTE:_**
@@ -135,14 +127,12 @@ You can use negation `!` to use it both ways:
 - `ismissing` to just keep the `missing` values.
 - `!ismissing` to keep anything but the `missing` values
 
-```jl
-# no bang # hide
-sco("filter(:name => ismissing, df_missing)"; process=without_caption_label)
+```julia
+filter(:name => ismissing, df_missing)
 ```
 
-```jl
-# with bang # hide
-sco("filter(:name => !ismissing, df_missing)"; process=without_caption_label)
+```julia
+filter(:name => !ismissing, df_missing)
 ```
 
 ### Filling or Replacing Missing Values {#sec:missing_filling}
@@ -154,19 +144,16 @@ We often use it in a broadcasted way over an array to fill all `missing` values 
 
 Here's an example of a vector containing two `missing` values:
 
-```jl
-sco("""
-coalesce.([missing, \"some value\", missing], \"zero\")
-"""; process=without_caption_label)
+```julia
+coalesce.([missing, "some value", missing], "zero")
 ```
 
 You can see that `coalesce` replaces `missing` values with `"zero"`.
 
 We can definitely use it in a transform procedure (@sec:transform):
 
-```jl
-# missing coalesce # hide
-sco("""transform(df_missing, :name => ByRow(x -> coalesce(x, \"John Doe\")); renamecols=false)"""; process=without_caption_label)
+```julia
+transform(df_missing, :name => ByRow(x -> coalesce(x, "John Doe")); renamecols=false)
 ```
 
 ### Skipping over Missing Values {#sec:missing_skip}
@@ -175,22 +162,20 @@ As we saw on @sec:groupby_combine, we can use `combine` to apply summarizing fun
 However, as explained, **`missing` values propagate through most operations in Julia**.
 Suppose you want to calculate the mean of `:grade_2020` column in our `df_missing`:
 
-```jl
-# combine with missing # hide
-sco("""combine(df_missing, :grade_2020 => mean)"""; process=without_caption_label)
+```julia
+combine(df_missing, :grade_2020 => mean)
 ```
 
 You can skip missing values in any array or summarizing function by passing the `skipmissing` function:
 
-```jl
-# combine with skipmissing # hide
-sco("""combine(df_missing, :grade_2020 => mean ∘ skipmissing )"""; process=without_caption_label)
+```julia
+combine(df_missing, :grade_2020 => mean ∘ skipmissing )
 ```
 
 > **_NOTE:_**
 > We are using the function composition operator `∘` (which you can type with `\circ<TAB>`) to compose two functions into one.
 > It is just like the mathematical operator:
 >
-> \$\$f \\circ g (x) = f(g(x))\$\$
+> $$f \circ g (x) = f(g(x))$$
 >
 > Hence, `(mean ∘ skipmissing)(x)` becomes `mean(skipmissing(x))`.

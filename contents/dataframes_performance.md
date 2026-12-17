@@ -1,5 +1,13 @@
 ## Performance {#sec:df_performance}
 
+```julia (editor=false, output=false)
+using DataFrames
+using CSV
+using CategoricalArrays
+import JDS
+using JDS: responses
+```
+
 So far, we haven't thought about making our `DataFrames.jl` code **fast**.
 Like everything in Julia, `DataFrames.jl` can be really fast.
 In this section, we will give some performance tips and tricks.
@@ -21,50 +29,34 @@ If you want the highest speed and performance in your code, you should definitel
 Let's go back to the example of the `select` function in the beginning of @sec:select.
 Here is the responses `DataFrame`:
 
-```jl
-sco("responses()"; process=without_caption_label)
+```julia
+responses()
 ```
 
 Now, let's perform the selection with the `select` function, like we did before:
 
-```jl
-s = """
-    # allocating function # hide
-    select(responses(), :id, :q1)
-    """
-sco(s, process=without_caption_label)
+```julia
+select(responses(), :id, :q1)
 ```
 
 And here is the _in-place_ function:
 
-```jl
-s = """
-    # non allocating function # hide
-    select!(responses(), :id, :q1)
-    """
-sco(s; process=without_caption_label)
+```julia
+select!(responses(), :id, :q1)
 ```
 
 The `@allocated` macro tells us how much memory was allocated.
 In other words, **how much new information the computer had to store in its memory while running the code**.
 Let's see how they will perform:
 
-```jl
-s = """
-    # allocation # hide
-    df = responses()
-    @allocated select(df, :id, :q1)
-    """
-sco(s; process=string, post=plainblock)
+```julia (output=text)
+df = responses()
+@allocated select(df, :id, :q1)
 ```
 
-```jl
-s = """
-    # non allocation # hide
-    df = responses()
-    @allocated select!(df, :id, :q1)
-    """
-sco(s; process=string, post=plainblock)
+```julia (output=text)
+df = responses()
+@allocated select!(df, :id, :q1)
 ```
 
 As we can see, `select!` allocates less than `select`.
@@ -85,23 +77,15 @@ This kind of access **does copy** the column `col`, so beware that it may produc
 
 As before, let's try out these two ways to access a column in the responses `DataFrame`:
 
-```jl
-s = """
-    # allocation # hide
-    df = responses()
-    @allocated col = df[:, :id]
-    """
-sco(s; process=string, post=plainblock)
+```julia (output=text)
+df = responses()
+@allocated col = df[:, :id]
 ```
 
 
-```jl
-s = """
-    # non allocation # hide
-    df = responses()
-    @allocated col = df[!, :id]
-    """
-sco(s; process=string, post=plainblock)
+```julia (output=text)
+df = responses()
+@allocated col = df[!, :id]
 ```
 
 When we access a column without copying it we are making zero allocations and our code should be faster.
@@ -116,7 +100,7 @@ Instead, `CSV.read` will pass all the data to the second argument (known as the 
 
 So, something like this:
 
-```julia
+```julia (eval=false)
 df = CSV.read("file.csv", DataFrame)
 ```
 
@@ -126,13 +110,13 @@ For the case of **`CSV.File`, the default behavior is the opposite: it will make
 Also, the syntax is slightly different.
 We need to wrap anything that `CSV.File` returns in a `DataFrame` constructor function:
 
-```julia
+```julia (eval=false)
 df = DataFrame(CSV.File("file.csv"))
 ```
 
 Or, with the pipe `|>` operator:
 
-```julia
+```julia (eval=false)
 df = CSV.File("file.csv") |> DataFrame
 ```
 
@@ -148,7 +132,7 @@ Since version 0.9 of `CSV.jl` we can provide a vector of strings representing fi
 Before, we needed to perform some sort of multiple file reading and then concatenate vertically the results into a single `DataFrame`.
 To exemplify, the code below reads from multiple CSV files and then concatenates them vertically using `vcat` into a single `DataFrame` with the `reduce` function:
 
-```julia
+```julia (eval=false)
 files = filter(endswith(".csv"), readdir())
 df = reduce(vcat, CSV.read(file, DataFrame) for file in files)
 ```
@@ -157,7 +141,7 @@ One additional trait is that `reduce` will not parallelize because it needs to k
 
 With this functionality in `CSV.jl` we simply pass the `files` vector into the `CSV.read` function:
 
-```julia
+```julia (eval=false)
 files = filter(endswith(".csv"), readdir())
 df = CSV.read(files, DataFrame)
 ```
@@ -171,11 +155,8 @@ If you are handling data with a lot of categorical values, i.e. a lot of columns
 
 By default, **`CategoricalArrays.jl` will use an unsigned integer of size 32 bits `UInt32` to represent the underlying categories**:
 
-```jl
-s = """
-    typeof(categorical(["A", "B", "C"]))
-    """
-sco(s; process=string, post=plainblock)
+```julia (output=text)
+typeof(categorical(["A", "B", "C"]))
 ```
 
 This means that `CategoricalArrays.jl` can represent up to $2^{32}$ different categories in a given vector or column, which is a huge value (close to 4.3 billion).
@@ -186,11 +167,8 @@ For example, the previous `categorical` vector would be represented as an unsign
 
 [^bigdata]: also notice that regular data (up to 10 000 rows) is not big data (more than 100 000 rows). So, if you are dealing primarily with big data please exercise caution in capping your categorical values.
 
-```jl
-s = """
-    typeof(categorical(["A", "B", "C"]; compress=true))
-    """
-sco(s; process=string, post=plainblock)
+```julia (output=text)
+typeof(categorical(["A", "B", "C"]; compress=true))
 ```
 
 What does this all mean?
@@ -205,33 +183,24 @@ So let's quantify how much more memory we would need to have if we did not compr
 using Random
 ```
 
-```jl
-s = """
-    one_mi_vec = rand(["A", "B", "C", "D"], 1_000_000)
-    Base.summarysize(categorical(one_mi_vec))
-    """
-sco(s; process=string, post=plainblock)
+```julia (output=text)
+one_mi_vec = rand(["A", "B", "C", "D"], 1_000_000)
+Base.summarysize(categorical(one_mi_vec))
 ```
 
 4 million bytes, which is approximately 3.8 MB.
 Don't get us wrong, this is a good improvement over the raw string size:
 
-```jl
-s = """
-    Base.summarysize(one_mi_vec)
-    """
-sco(s; process=string, post=plainblock)
+```julia (output=text)
+Base.summarysize(one_mi_vec)
 ```
 
 We reduced 50% of the raw data size by using the default `CategoricalArrays.jl` underlying representation as `UInt32`.
 
 Now let's see how we would fare with compression:
 
-```jl
-s = """
-    Base.summarysize(categorical(one_mi_vec; compress=true))
-    """
-sco(s; process=string, post=plainblock)
+```julia (output=text)
+Base.summarysize(categorical(one_mi_vec; compress=true))
 ```
 
 We reduced the size to 25% (one quarter) of the original uncompressed vector size without losing information.

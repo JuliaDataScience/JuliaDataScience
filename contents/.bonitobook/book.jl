@@ -1,208 +1,489 @@
-using BonitoBook, Bonito, Dates, Markdown
-
-# Define the book structure and chapter ordering
-const BOOK_STRUCTURE = [
-    # Front matter
-    ("index", "Welcome"),
-    ("preface", "Preface"),
-    ("notation", "Notation"),
-
-    # Introduction
-    ("why_julia", "Why Julia?"),
-    ("julia_basics", "Julia Basics"),
-
-    # DataFrames
-    ("dataframes", "DataFrames.jl"),
-    ("dataframes_load_save", "Loading and Saving Files"),
-    ("dataframes_indexing", "Indexing"),
-    ("dataframes_select", "Select"),
-    ("dataframes_transform", "Transform"),
-    ("dataframes_groupby_combine", "Split-Apply-Combine"),
-    ("dataframes_join", "Joins"),
-    ("dataframes_missing", "Missing Data"),
-    ("dataframes_performance", "Performance Tips"),
-
-    # DataFramesMeta
-    ("dataframesmeta", "DataFramesMeta.jl"),
-    ("dataframesmeta_macros", "DataFramesMeta Macros"),
-    ("dataframesmeta_select", "DataFramesMeta Select"),
-    ("dataframesmeta_subset", "DataFramesMeta Subset"),
-    ("dataframesmeta_transform", "DataFramesMeta Transform"),
-    ("dataframesmeta_combine", "DataFramesMeta Combine"),
-    ("dataframesmeta_orderby", "DataFramesMeta Order By"),
-    ("dataframesmeta_chain", "DataFramesMeta Chain"),
-
-    # Statistics
-    ("stats", "Statistics"),
-    ("stats_distributions", "Probability Distributions"),
-    ("stats_vis", "Statistical Visualization"),
-
-    # Data Visualization - Makie
-    ("data_vis_makie", "Data Visualization with Makie.jl"),
-    ("data_vis_makie_create_figure", "Creating Figures"),
-    ("data_vis_makie_cairo", "CairoMakie.jl"),
-    ("data_vis_makie_glmakie", "GLMakie.jl"),
-    ("data_vis_makie_layouts", "Layouts"),
-    ("data_vis_makie_themes", "Themes"),
-    ("data_vis_makie_colors", "Colors"),
-    ("data_vis_makie_latex", "LaTeX"),
-    ("data_vis_makie_recipe", "Recipe"),
-
-    # Data Visualization - AlgebraOfGraphics
-    ("data_vis_aog", "Data Visualization with AlgebraOfGraphics.jl"),
-    ("data_vis_aog_custom", "Plot Customizations"),
-    ("data_vis_aog_layouts", "Layouts"),
-    ("data_vis_aog_stats", "Statistical Plotting"),
-    ("data_vis_aog_makie", "AlgebraOfGraphics and Makie"),
-
-    # Appendices
-    ("makie_cheat_sheets", "Makie Cheat Sheets"),
-    ("references", "References"),
-    ("appendix", "Appendix"),
-]
-
 """
-    JuliaDataScienceBook
+    JDSBook
 
-A specialized Book wrapper for the Julia Data Science book that provides:
-- Automatic cell execution on load
-- Julia-themed styling integration
+The Julia Data Science plugin for BonitoBook: it loads a chapter written in the book's
+format (`format.jl`) into a `BonitoBook.Book`, runs every cell in a fresh module, and
+renders the chapter as a static page with the book's navigation and no editing chrome.
 
-This struct wraps the standard BonitoBook.Book and adds book-specific features.
+`make.jl` drives it; see `contents/.bonitobook/README.md`.
 """
-struct JuliaDataScienceBook
+module JDSBook
+
+using BonitoBook
+using BonitoBook: Bonito
+using Bonito: DOM, App, DontEscape
+using Markdown
+using CommonMark
+using JuliaSyntaxHighlighting
+using StyledStrings
+using Makie
+using CairoMakie
+using WGLMakie
+
+include(joinpath(@__DIR__, "format.jl"))
+using .JDSFormat
+using .JDSFormat: Context, footnotes_html, caption_html, render_inline, bib_sortkey
+
+# ---------------------------------------------------------------------------
+# Site-wide information
+# ---------------------------------------------------------------------------
+
+struct TocEntry
+    name::String
+    title::String     # inline HTML of the first heading
+    number::String
+    level::Int
+    route::String
+end
+
+"Everything a page needs to know about the rest of the book."
+struct Site
+    title::String
+    subtitle::String
+    repo::String
+    license_html::String
+    index::BookIndex
+    bib::Dict{String,BibEntry}
+    toc::Vector{TocEntry}
+    outdir::String
+    bibliography_chapter::String
+end
+
+function Site(; title, subtitle, repo, license_html, index, bib, outdir, bibliography_chapter = "references")
+    toc = map(filter(in(index.built), index.chapters)) do name
+        hs = index.headings[name]
+        isempty(hs) && error("chapter $name has no heading")
+        h = hs[1]
+        TocEntry(name, render_inline(h.text), h.number, h.level, index.routes[name])
+    end
+    return Site(title, subtitle, repo, license_html, index, bib, toc, outdir, bibliography_chapter)
+end
+
+relroot(site::Site, name) = isempty(site.index.routes[name]) ? "" : "../"
+
+# ---------------------------------------------------------------------------
+# A chapter
+# ---------------------------------------------------------------------------
+
+"Outcome of running one cell."
+mutable struct CellResult
+    status::Symbol            # :ok, :expected_error, :not_run, :failed
+    value::Any
+    stdout::String
+    error::Any
+    message::String           # error text shown to the reader or the build log
+    figure::Union{Nothing,NamedTuple}   # static image written for a Makie figure
+    seconds::Float64
+end
+CellResult(status) = CellResult(status, nothing, "", nothing, "", nothing, 0.0)
+
+"A chapter: the BonitoBook `Book` plus what the book format adds to each cell."
+mutable struct ChapterBook <: BonitoBook.AbstractBook
+    name::String
+    source::String                 # path of the tracked chapter (for messages)
     book::BonitoBook.Book
+    chapter::Chapter
+    ctx::Context
+    blocks::Vector{Any}            # per BonitoBook cell: the Cell or the resolved prose
+    results::Dict{Int,CellResult}
+    mod::Module
 end
 
-function JuliaDataScienceBook(
-    filename::String;
-    auto_execute::Bool = true,
-    book_kwargs...
-)
-    # Create the underlying Book from the markdown file
-    folder = joinpath(dirname(filename), ".bonitobook")
-    book = BonitoBook.Book(filename; folder=folder, book_kwargs...)
-    book.runner.mod.eval(book.runner.mod, :(using ..JDS))
-    if auto_execute
-        # Execute all cells on load
-        for cell in book.cells
-            BonitoBook.run_sync!(cell.editor)
+"""
+    fence(content, lang, opts) -> String
+
+A fenced block that cannot be closed early by backticks inside `content`.
+"""
+function fence(content::AbstractString, info::AbstractString)
+    longest = maximum((length(m.match) for m in eachmatch(r"`+", content)); init = 0)
+    f = "`"^max(3, longest + 1)
+    return string(f, info, "\n", content, "\n", f, "\n")
+end
+
+"""
+    load_chapter(name, source, workdir, site) -> ChapterBook
+
+Read the tracked chapter at `source`, resolve its prose, write BonitoBook's markdown for
+it to `workdir/<name>.md` (BonitoBook rewrites that file when it loads it, which is why
+it is a scratch copy) and load it as a `BonitoBook.Book` that uses `workdir/.bonitobook`
+for its style.
+"""
+function load_chapter(name::String, source::String, workdir::String, site::Site)
+    chapter = parse_chapter(read(source, String))
+    ctx = Context(name, site.index, relroot(site, name); bib = site.bib)
+    blocks = Any[]
+    io = IOBuffer()
+    for b in chapter.blocks
+        id = length(blocks) + 1
+        if b isa Prose
+            md = JDSFormat.resolve_prose(ctx, b)
+            push!(blocks, md)
+            write(io, fence(md, "markdown (editor=false, logging=false, output=true, id=$id)"), "\n")
+        else
+            push!(blocks, b)
+            write(io, fence(b.code, "julia (editor=$(b.options.editor), logging=false, output=$(b.options.output != :none), id=$id)"), "\n")
         end
     end
-
-    return JuliaDataScienceBook(book)
-end
-
-"""
-Custom jsrender for JuliaDataScienceBook that renders the book with styling.
-"""
-function Bonito.jsrender(session::Session, jds_book::JuliaDataScienceBook)
-    book = jds_book.book
-    # Render the book with styling applied
-    return Bonito.jsrender(session, DOM.div(
-        book.style_eval.last_valid_output,
-        DOM.div(
-            book.cells,
-            class="book-cells-area"
-        ),
-        class="julia-data-science-chapter"
-    ))
-end
-
-# TOC and utility functions for the main book page
-
-"""
-Extract chapter information from markdown files.
-"""
-function get_chapter_info(filename)
-    filepath = joinpath(dirname(@__FILE__), "..", "$(filename).md")
-    if !isfile(filepath)
-        return nothing
+    if name == site.bibliography_chapter
+        push!(blocks, bibliography_html(site))
+        write(io, fence(blocks[end], "markdown (editor=false, logging=false, output=true, id=$(length(blocks)))"), "\n")
     end
-
-    content = read(filepath, String)
-    lines = split(content, '\n')
-
-    # Find the first heading
-    title = nothing
-    section_id = nothing
-
-    for line in lines
-        if startswith(line, "# ")
-            # Extract title and ID
-            if contains(line, "{#")
-                # Parse title with ID: # Title {#sec:id}
-                title_match = match(r"^# ([^{]+)\s*\{#([^}]+)\}", line)
-                if title_match !== nothing
-                    title = strip(title_match.captures[1])
-                    section_id = title_match.captures[2]
-                end
-            else
-                # Just title: # Title
-                title = strip(line[3:end])
-            end
-            break
-        end
+    notes = footnotes_html(ctx)
+    if !isempty(notes)
+        push!(blocks, notes)
+        write(io, fence(notes, "markdown (editor=false, logging=false, output=true, id=$(length(blocks)))"), "\n")
     end
+    path = joinpath(workdir, name * ".md")
+    write(path, take!(io))
+    book = BonitoBook.Book(path; folder = joinpath(workdir, ".bonitobook"))
+    length(book.cells) == length(blocks) ||
+        error("$name: BonitoBook read $(length(book.cells)) cells, expected $(length(blocks))")
+    for (cell, b) in zip(book.cells, blocks)
+        lang = cell.editor.language
+        (lang == "julia") == (b isa Cell) || error("$name: cell kinds out of step ($lang)")
+    end
+    style = book.style_eval.current_output[]
+    style isa Exception && error("contents/.bonitobook/style.jl failed: $(sprint(showerror, style))")
+    return ChapterBook(name, source, book, chapter, ctx, blocks, Dict{Int,CellResult}(), Module())
+end
 
-    return (title=title, section_id=section_id, filename=filename)
+"Stop the file watchers and the runner BonitoBook started for the chapter."
+function close_chapter(cb::ChapterBook)
+    watchers = filter(!isnothing, [cb.book.style_eval, cb.book.file_watcher])
+    for w in watchers
+        w.close[] = true
+    end
+    for w in watchers
+        isassigned(w.watcher_task) && wait(w.watcher_task[])
+    end
+    try
+        close(cb.book.runner)
+    catch
+    end
+    return nothing
+end
+
+function bibliography_html(site::Site)
+    cited = [site.bib[k] for k in site.index.citations]
+    isempty(cited) && return "<p class=\"jds-muted\">No work is cited in the chapters built so far.</p>"
+    items = join(JDSFormat.bib_html.(sort(cited; by = bib_sortkey)), "\n")
+    return "<ol class=\"jds-references\">\n$items\n</ol>"
+end
+
+# ---------------------------------------------------------------------------
+# Running cells
+# ---------------------------------------------------------------------------
+
+"A fresh module for a chapter, with `eval` and `include` like a top-level module."
+function chapter_module(name)
+    mod = Module(Symbol("Chapter_", name))
+    Core.eval(mod, :(eval(x) = Core.eval($mod, x)))
+    Core.eval(mod, :(include(path) = Base.include($mod, path)))
+    return mod
+end
+
+"Run `f()` with stdout sent to a string; returns `(value, output)` and rethrows errors after restoring stdout."
+function capture_stdout(f)
+    old = stdout
+    pipe = Pipe()
+    Base.link_pipe!(pipe; reader_supports_async = true, writer_supports_async = true)
+    reader = @async read(pipe.out, String)
+    redirect_stdout(pipe.in)
+    value = nothing
+    err = nothing
+    try
+        value = f()
+    catch e
+        err = (e, catch_backtrace())
+    finally
+        redirect_stdout(old)
+        close(pipe.in)
+    end
+    out = fetch(reader)
+    err === nothing || throw(CapturedError(err..., out))
+    return value, out
+end
+
+struct CapturedError <: Exception
+    error::Any
+    backtrace::Any
+    stdout::String
+end
+
+# AlgebraOfGraphics' `draw` returns a FigureGrid, which holds its Figure in `figure`.
+is_figure(x) = x isa Union{Makie.Figure,Makie.FigureAxisPlot,Makie.Scene} ||
+               (nameof(typeof(x)) == :FigureGrid && getfield(x, :figure) isa Makie.Figure)
+as_figure(x::Makie.FigureAxisPlot) = x.figure
+as_figure(x::Union{Makie.Figure,Makie.Scene}) = x
+as_figure(x) = x.figure
+
+"Save a figure with CairoMakie as a PNG at twice its size; returns its file and size in CSS pixels."
+function save_static_figure(cb::ChapterBook, site::Site, k::Int, fig)
+    dir = joinpath(site.outdir, "figures", cb.name)
+    mkpath(dir)
+    file = joinpath(dir, "cell-$k.png")
+    scene = Makie.get_scene(fig)
+    w, h = size(scene)
+    Makie.save(file, fig; backend = CairoMakie, px_per_unit = 2)
+    return (; file, url = relroot(site, cb.name) * "figures/$(cb.name)/cell-$k.png", width = round(Int, w), height = round(Int, h))
 end
 
 """
-Generate table of contents HTML from all chapters.
-"""
-function generate_toc()
-    toc_items = []
+    run!(cb, site) -> Vector{String}
 
-    for (i, (filename, fallback_title)) in enumerate(BOOK_STRUCTURE)
-        chapter_info = get_chapter_info(filename)
-        if chapter_info === nothing
+Run every cell of the chapter, in order, in a fresh module, with the working directory
+set to a scratch directory. Returns a description of every failure: a cell that threw
+without `error=true`, or one with `error=true` that did not throw.
+"""
+function run!(cb::ChapterBook, site::Site; workdir = mktempdir())
+    cb.mod = chapter_module(cb.name)
+    Makie.set_theme!()   # a chapter must not inherit another chapter's theme
+    failures = String[]
+    for (k, b) in enumerate(cb.blocks)
+        b isa Cell || continue
+        editor = cb.book.cells[k].editor
+        if !b.options.eval
+            cb.results[k] = CellResult(:not_run)
             continue
         end
-
-        title = chapter_info.title !== nothing ? chapter_info.title : fallback_title
-        link = i == 1 ? "/" : "/$(filename)"
-        # Create navigation link
-        toc_item = DOM.li(
-            DOM.a(
-                title,
-                href=Bonito.Link(link),
-                class="toc-link",
-            ),
-            class="toc-item"
-        )
-        push!(toc_items, toc_item)
+        code = b.code
+        t0 = time()
+        res = try
+            value, out = cd(workdir) do
+                capture_stdout() do
+                    v = Base.include_string(cb.mod, "\n"^b.line * code, cb.source)
+                    endswith(rstrip(JDSFormat.display_code(code)), ';') ? nothing : v
+                end
+            end
+            CellResult(:ok, value, out, nothing, "", nothing, 0.0)
+        catch e
+            e isa CapturedError || rethrow()
+            inner = e.error isa LoadError ? e.error.error : e.error
+            CellResult(:failed, nothing, e.stdout, inner, sprint(showerror, inner), nothing, 0.0)
+        end
+        res.seconds = time() - t0
+        where = "$(cb.source):$(b.line + 1) (cell $(count(x -> x isa Cell, cb.blocks[1:k])))"
+        if b.options.error
+            if res.status == :failed
+                res.status = :expected_error
+            else
+                push!(failures, "$where: expected an error (error=true) but the cell ran without one")
+            end
+        elseif res.status == :failed
+            first_line = first(split(res.message, '\n'))
+            push!(failures, "$where threw $first_line")
+        end
+        if res.status == :ok && b.options.output != :none && is_figure(res.value)
+            fig = as_figure(res.value)
+            if b.options.figure == :static
+                res.figure = save_static_figure(cb, site, k, fig)
+            end
+        end
+        editor.output[] = res.status in (:failed, :expected_error) ?
+            BonitoBook.InteractiveError(res.error, [], cb.book) : BonitoBook.book_display(res.value)
+        cb.results[k] = res
     end
-
-    return DOM.nav(
-        DOM.h2("Contents", class="toc-title"),
-        DOM.ul(toc_items..., class="toc-list"),
-        class="book-toc"
-    )
+    return failures
 end
 
+# ---------------------------------------------------------------------------
+# Rendering
+# ---------------------------------------------------------------------------
 
-function Page(book)
-    # Create sidebar with TOC
-    sidebar = DOM.div(
-        DOM.div(
-            DOM.h1("Julia Data Science", class="book-title"),
-            DOM.p("An Interactive Guide", class="book-subtitle"),
-            class="book-header"
-        ),
-        generate_toc(),
-        class="book-sidebar"
-    )
+const FACE_CLASS = Dict(
+    :julia_keyword => "kw", :julia_funcdef => "fd", :julia_funcall => "fc", :julia_type => "ty",
+    :julia_typedec => "op", :julia_comment => "cm", :julia_macro => "ma", :julia_string => "st",
+    :julia_string_delim => "st", :julia_char => "st", :julia_char_delim => "st", :julia_regex => "st",
+    :julia_backslash_literal => "st", :julia_cmdstring => "st", :julia_symbol => "sy", :julia_number => "nu",
+    :julia_bool => "nu", :julia_operator => "op", :julia_comparator => "op", :julia_assignment => "op",
+    :julia_broadcast => "op", :julia_builtin => "bi", :julia_error => "er", :julia_nothing => "nu",
+)
 
-    # Create main content area with the book
-    content = DOM.div(
-        book,
-        class="book-content"
-    )
+htmlesc(s) = replace(s, "&" => "&amp;", "<" => "&lt;", ">" => "&gt;")
 
+"HTML for Julia code, highlighted at build time with the JuliaSyntaxHighlighting stdlib."
+function highlight_julia(code::AbstractString)
+    code = String(code)
+    classes = fill("", ncodeunits(code))
+    try
+        for a in StyledStrings.annotations(JuliaSyntaxHighlighting.highlight(code))
+            a.label == :face || continue
+            cls = get(FACE_CLASS, a.value, "")
+            isempty(cls) && continue
+            classes[a.region] .= cls
+        end
+    catch
+        return htmlesc(code)
+    end
+    out = IOBuffer()
+    i = 1
+    n = ncodeunits(code)
+    while i <= n
+        cls = classes[i]
+        j = i
+        while j < n && classes[j + 1] == cls
+            j += 1
+        end
+        # keep runs on character boundaries
+        while j < n && !isvalid(code, j + 1)
+            j += 1
+        end
+        text = htmlesc(code[i:prevind(code, j + 1)])
+        print(out, isempty(cls) ? text : "<span class=\"$cls\">$text</span>")
+        i = j + 1
+    end
+    return String(take!(out))
+end
+
+function code_block(code::AbstractString, lang::AbstractString)
+    body = lang in ("julia", "jl") ? highlight_julia(code) : htmlesc(code)
+    langclass = isempty(lang) ? "" : " class=\"language-$(htmlesc(lang))\""
+    return DontEscape("<pre class=\"jds-code\"><code$langclass>$body</code></pre>")
+end
+
+const MARKDOWN_REPLACEMENTS = Dict{Any,Function}(
+    CommonMark.CodeBlock => node -> begin
+        info = strip(node.t.info)
+        lang = isempty(info) ? "" : first(split(info))
+        lang == "math" && return Bonito.KaTeX(node.literal; display = true)
+        code_block(rstrip(node.literal, '\n'), lang)
+    end,
+)
+
+"Render resolved prose through Bonito's CommonMark renderer (footnotes, tables, math, raw HTML)."
+render_prose(md::AbstractString) = Bonito.string_to_markdown(String(md), MARKDOWN_REPLACEMENTS)
+
+text_output(s) = DontEscape("<pre class=\"jds-output\">$(htmlesc(s))</pre>")
+
+function plain(value)
+    io = IOBuffer()
+    ctx = IOContext(io, :limit => true, :displaysize => (40, 88), :color => false)
+    show(ctx, MIME"text/plain"(), value)
+    return String(take!(io))
+end
+
+"The reader's view of a cell's result."
+function result_dom(cb::ChapterBook, k::Int, b::Cell, res::CellResult)
+    v = res.value
+    o = b.options
+    if res.status == :expected_error
+        return text_output("ERROR: " * res.message)
+    end
+    (o.output == :none || v === nothing) && return nothing
+    o.output == :text && return text_output(plain(v))
+    if res.figure !== nothing
+        f = res.figure
+        style = isempty(o.width) ? "" : " style=\"width: $(htmlesc(o.width))\""
+        alt = isempty(o.caption) ? "Figure" : htmlesc(replace(o.caption, r"[`*_]|@\w+:" => ""))
+        return DontEscape("<img class=\"jds-plot\" src=\"$(f.url)\" width=\"$(f.width)\" height=\"$(f.height)\" alt=\"$alt\" loading=\"lazy\" decoding=\"async\"$style>")
+    end
+    if is_figure(v)
+        # figure=webgl: WGLMakie draws it on a canvas
+        return DOM.div(as_figure(v); class = "jds-webgl")
+    end
+    v isa Union{Bonito.Hyperscript.Node,App,Bonito.Styles} && return v
+    v isa Markdown.MD && return DOM.div(DontEscape(Markdown.html(v)); class = "jds-doc")
+    if showable(MIME"text/html"(), v)
+        return DOM.div(DontEscape(repr(MIME"text/html"(), v)); class = "jds-html")
+    end
+    # images and anything else Bonito knows how to show
+    (showable(MIME"image/svg+xml"(), v) || showable(MIME"image/png"(), v)) && return v
+    return text_output(plain(v))
+end
+
+function cell_dom(cb::ChapterBook, k::Int, b::Cell)
+    res = get(cb.results, k, CellResult(:not_run))
+    o = b.options
+    parts = Any[]
+    shown = JDSFormat.display_code(b.code)
+    if o.editor && !isempty(strip(shown))
+        push!(parts, code_block(shown, "julia"))
+    end
+    isempty(res.stdout) || push!(parts, DontEscape("<pre class=\"jds-stdout\">$(htmlesc(rstrip(res.stdout)))</pre>"))
+    out = result_dom(cb, k, b, res)
+    if !isempty(o.label)
+        cap = DontEscape(caption_html(cb.ctx, o))
+        istable = startswith(o.label, "tbl:")
+        body = istable ? (DOM.figcaption(cap), DOM.div(out; class = "jds-scroll")) : (DOM.div(out; class = "jds-scroll"), DOM.figcaption(cap))
+        push!(parts, DOM.figure(body...; id = o.label, class = istable ? "jds-table" : "jds-figure"))
+    elseif out !== nothing
+        push!(parts, DOM.div(out; class = "jds-scroll jds-result"))
+    end
+    isempty(parts) && return nothing
+    return DOM.div(parts...; class = res.status == :expected_error ? "jds-cell jds-cell-error" : "jds-cell")
+end
+
+function toc_dom(site::Site, current::String)
+    rr = relroot(site, current)
+    items = map(site.toc) do e
+        cls = "jds-toc-l$(e.level)" * (e.name == current ? " jds-current" : "")
+        num = isempty(e.number) ? "" : "<span class=\"secnum\">$(e.number)</span> "
+        link = DontEscape("<a href=\"$(rr * (isempty(e.route) ? "./" : e.route))\"$(e.name == current ? " aria-current=\"page\"" : "")>$num$(e.title)</a>")
+        sub = Any[]
+        if e.name == current
+            hs = site.index.headings[current]
+            subs = filter(h -> h.level == hs[1].level + 1, hs[2:end])
+            if !isempty(subs)
+                push!(sub, DOM.ul(map(subs) do h
+                    n = isempty(h.number) ? "" : "<span class=\"secnum\">$(h.number)</span> "
+                    DOM.li(DontEscape("<a href=\"#$(h.id)\">$n$(render_inline(h.text))</a>"))
+                end...; class = "jds-toc-sections"))
+            end
+        end
+        DOM.li(link, sub...; class = cls)
+    end
+    return DOM.ul(items...; class = "jds-toc")
+end
+
+function prevnext_dom(site::Site, current::String)
+    names = [e.name for e in site.toc]
+    i = findfirst(==(current), names)
+    rr = relroot(site, current)
+    link(e, rel, label) = DontEscape("<a class=\"jds-$rel\" rel=\"$rel\" href=\"$(rr * (isempty(e.route) ? "./" : e.route))\"><span class=\"jds-dir\">$label</span><span class=\"jds-navtitle\">$(isempty(e.number) ? "" : e.number * " ")$(e.title)</span></a>")
+    prev = i > 1 ? link(site.toc[i - 1], "prev", "Previous") : DOM.span()
+    next = i < length(names) ? link(site.toc[i + 1], "next", "Next") : DOM.span()
+    return DOM.nav(prev, next; class = "jds-prevnext", var"aria-label" = "Chapters")
+end
+
+"""
+    page(cb, site) -> DOM
+
+The static page of a chapter: a top bar (narrow screens), the table of contents, the
+chapter and links to the previous and next chapters. The table of contents opens and
+closes with a CSS-only toggle, so the page needs no script for its navigation.
+"""
+function page(cb::ChapterBook, site::Site)
+    rr = relroot(site, cb.name)
+    body = Any[]
+    for (k, b) in enumerate(cb.blocks)
+        if b isa Cell
+            d = cell_dom(cb, k, b)
+            d === nothing || push!(body, d)
+        else
+            push!(body, render_prose(b))
+        end
+    end
+    style = cb.book.style_eval.last_valid_output[]
+    home = rr == "" ? "./" : rr
     return DOM.div(
-        sidebar,
-        content,
-        class="julia-data-science-book"
-    )
+        style,
+        DontEscape("<input type=\"checkbox\" id=\"jds-nav-toggle\" class=\"jds-nav-toggle\" aria-hidden=\"true\">"),
+        DOM.header(
+            DontEscape("<label for=\"jds-nav-toggle\" class=\"jds-menu-button\" aria-label=\"Table of contents\"><span></span><span></span><span></span></label>"),
+            DontEscape("<a class=\"jds-brand\" href=\"$home\">$(site.title)</a>");
+            class = "jds-topbar"),
+        DOM.nav(
+            DontEscape("<a class=\"jds-sidebar-title\" href=\"$home\">$(site.title)</a>"),
+            DOM.p(site.subtitle; class = "jds-sidebar-subtitle"),
+            toc_dom(site, cb.name);
+            class = "jds-sidebar", var"aria-label" = "Table of contents"),
+        DontEscape("<label for=\"jds-nav-toggle\" class=\"jds-scrim\" aria-hidden=\"true\"></label>"),
+        DOM.main(
+            DOM.article(body...; class = "jds-chapter"),
+            prevnext_dom(site, cb.name),
+            DOM.footer(DontEscape(site.license_html); class = "jds-footer");
+            class = "jds-main");
+        class = "jds-book")
 end
+
+end # module

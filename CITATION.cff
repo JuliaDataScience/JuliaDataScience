@@ -18,7 +18,7 @@ authors: &authors
 
 identifiers:
   - type: url
-    value: "https://juliadatascience.github.io/JuliaDataScience/"
+    value: "https://juliadatascience.com/"
 
 keywords:
   - "Julia language"
@@ -29,7 +29,7 @@ keywords:
 
 license: "CC-BY-NC-SA-4.0"
 repository-code: "https://github.com/JuliaDataScience/JuliaDataScience"
-url: "https://juliadatascience.github.io/JuliaDataScience"
+url: "https://juliadatascience.com"
 
 # The repository holds a book, so this is the entry citation tools should use.
 preferred-citation:
@@ -39,5 +39,5 @@ preferred-citation:
   edition: "2"
   year: 2026
   isbn: "9798489859165"
-  url: "https://juliadatascience.github.io/JuliaDataScience"
+  url: "https://juliadatascience.com"
   license: "CC-BY-NC-SA-4.0"

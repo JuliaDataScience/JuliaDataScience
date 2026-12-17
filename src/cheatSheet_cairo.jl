@@ -8,7 +8,7 @@ end
 function cheatsheet_footer(packages)
     versions = join([dep_version(x) for x in packages], ", ")
     rich("Learn more at ",
-        rich("juliadatascience.github.io/JuliaDataScience", color=:dodgerblue, font=:bold),
+        rich("juliadatascience.com", color=:dodgerblue, font=:bold),
         " and docs.makie.org. Drawn with $versions on $(today()).";
         fontsize=14)
 end

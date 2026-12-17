@@ -1,5 +1,20 @@
 ## Makie.jl and AlgebraOfGraphics.jl {#sec:aog_makie}
 
+```julia (editor=false, output=false)
+using AlgebraOfGraphics
+using CairoMakie
+using DataFramesMeta
+using JDS: all_grades
+using Random: seed!
+
+# The data from the earlier sections of this chapter.
+df = @transform all_grades() :year = ["2020", "2020", "2020", "2020", "2021", "2021", "2021"]
+seed!(123)
+x = rand(1:5, 100)
+y = x + rand(100) .* 2
+synthetic_df = DataFrame(; x, y)
+```
+
 Since `AlgebraOfGraphics.jl` uses **`Makie.jl` as a backend**,
 most of **advanced customizations** such as layouts are only possible by interacting directly with `Makie.jl`.
 `Makie.jl` layouts uses `Figure`, `Axis` and other types (see @sec:makie_layouts).
@@ -12,7 +27,7 @@ such as axis labels and axis tick labels,
 to the underlying visualization.
 If you pass an `Axis` to `draw!` these attributes need to be specified again as keyword arguments inside `Axis`:
 
-```julia
+```julia (eval=false)
 fig = Figure()
 
 # preferable
@@ -26,58 +41,49 @@ draw!(ax, plt)
 As an example, let's create an advanced layout by combining `Makie.jl` with `AlgebraOfGraphics.jl`.
 We'll use visualizations that had been already covered in this chapter:
 
-```jl
-s = """
-    # aog_makie # hide
-    CairoMakie.activate!() # hide
-    # Figure
-    fig = Figure()
+```julia (label="fig:aog_makie", caption="AlgebraOfGraphics custom layout with Makie.", width="60%")
+# Figure
+fig = Figure()
 
-    # First Axis
-    plt_barplot = data(df) *
-        mapping(
-            :name,
-            :grade;
-            color=:year,
-            dodge=:year) *
-    visual(BarPlot)
-    subfig1 = draw!(fig[1, 1], plt_barplot)
+# First Axis
+plt_barplot = data(df) *
+    mapping(
+        :name,
+        :grade;
+        color=:year,
+        dodge=:year) *
+visual(BarPlot)
+subfig1 = draw!(fig[1, 1], plt_barplot)
 
-    # Second Axis
-    plt_custom = data(synthetic_df) *
-        mapping(:x, :y) *
-        (
-            visual(Scatter; color=:steelblue, marker=:cross)
-            + (
-                linear() *
-                    subvisual(:prediction; color=:red, linestyle=:dot, linewidth=5) *
-                    subvisual(:ci; color=(:red, 0.15))
-            )
+# Second Axis
+plt_custom = data(synthetic_df) *
+    mapping(:x, :y) *
+    (
+        visual(Scatter; color=:steelblue, marker=:cross)
+        + (
+            linear() *
+                subvisual(:prediction; color=:red, linestyle=:dot, linewidth=5) *
+                subvisual(:ci; color=(:red, 0.15))
         )
-    subfig2 = draw!(fig[2, 1:2], plt_custom)
-
-    # Third Axis
-    plt_expectation = data(df) *
-        mapping(:name, :grade) *
-        expectation()
-    subfig3 = draw!(fig[1, 2], plt_expectation)
-
-    # Insert the legend
-    legend!(
-        fig[end+1, 1:2],
-        subfig1;
-        orientation=:horizontal,
-        tellheight=true
     )
+subfig2 = draw!(fig[2, 1:2], plt_custom)
 
-    # Recover the Figure
-    fig
-    label = "aog_makie" # hide
-    caption = "AlgebraOfGraphics custom layout with Makie." # hide
-    link_attributes = "width=60%" # hide
-    Options(fig; filename=label, caption, label, link_attributes) # hide
-    """
-sco(s)
+# Third Axis
+plt_expectation = data(df) *
+    mapping(:name, :grade) *
+    expectation()
+subfig3 = draw!(fig[1, 2], plt_expectation)
+
+# Insert the legend
+legend!(
+    fig[end+1, 1:2],
+    subfig1;
+    orientation=:horizontal,
+    tellheight=true
+)
+
+# Recover the Figure
+fig
 ```
 
 Here, we are instantiating a `Figure` called `fig`.

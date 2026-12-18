@@ -11,7 +11,7 @@ with a small plugin for this book. The chapters are plain markdown files in
 | `contents/references.bib` | The bibliography. |
 | `contents/.bonitobook/format.jl` | Parses a chapter and resolves references, citations and footnotes. Tested by `test/runtests.jl`. |
 | `contents/.bonitobook/book.jl` | Runs the cells and lays out a page: table of contents, previous and next links, figures. |
-| `contents/.bonitobook/style.jl` | The style sheet. It follows the reader's light or dark system setting. |
+| `contents/.bonitobook/style.jl` | The style sheet. It follows the reader's light or dark system setting, or the theme they chose with the button on the page. |
 | `make.jl` | Builds the site, or serves a built one. |
 | `images/` | Images used by the chapters, and the favicon. Copied to the site. |
 
@@ -265,3 +265,7 @@ for its cells with `figure:` in its front matter. Which Makie backend a cell act
 not decide how its figure appears on the site.
 
 In dark mode, figures keep their own background and are dimmed slightly.
+
+A page follows the reader's system setting. The button with the moon or the sun shows the
+other theme, and the browser remembers that choice for the whole book. A choice that is the
+same as the system setting is not kept, so that reader follows the system again.

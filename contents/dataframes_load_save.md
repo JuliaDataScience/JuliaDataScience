@@ -22,7 +22,7 @@ CSV files have two advantages over other data storage files.
 First, they do exactly what the name indicates they do, namely storing values by separating them using commas `,`.
 This acronym is also used as the file extension.
 So, be sure that you save your files using the `.csv` extension such as `myfile.csv`.
-To demonstrate how a CSV file looks, we can add the [`CSV.jl`](https://csv.juliadata.org/v0.10/) package using the `Pkg` REPL mode (@sec:project_management_creating):
+To demonstrate how a CSV file looks, we can add the [`CSV.jl`](https://csv.juliadata.org/stable/) package using the `Pkg` REPL mode (@sec:project_management_creating):
 
 ```julia-repl
 julia> ]
@@ -130,23 +130,28 @@ path = write_grades_csv()
 df = CSV.read(path, DataFrame)
 ```
 
-The `:name` column has type `String7` instead of `String`.
-`CSV.jl` stores short text in compact string types, such as `String7` for text of at most 7 bytes, because they use less memory.
+The `:name` column has type `DataString` instead of `String`; the table header shortens the name to `DataStri…`.
+`CSV.jl` stores text in this compact string type, which comes from the [`DataStrings.jl`](https://github.com/JuliaData/DataStrings.jl) package.
+A `DataString` works like any other string, and `String(x)` converts one for a function that insists on a `String`.
+If you want `String` columns from the start, pass `stringtype=String` to `CSV.read`.
 
 It works even for far more complex data:
 
 ```julia (output=text)
 my_data = """
     a,b,c,d,e
-    Kim,2018-02-03,3,4.0,2018-02-03T10:00
+    Kim,2018-02-03,3,4.0,2018-02-03T10:00:00
     """
 path = "my_data.csv"
 write(path, my_data)
 df = CSV.read(path, DataFrame)
 ```
 
+Column `:e` holds a date with a time.
+`CSV.jl` reads it as a `Timestamp` from the [`Durations.jl`](https://github.com/JuliaData/Durations.jl) package, and `DateTime(x)` converts one to the `DateTime` type that we saw in @sec:dates_types.
+
 These CSV basics should cover most use cases.
-For more information, see the [`CSV.jl` documentation](https://csv.juliadata.org/v0.10/) and especially the [`CSV.read` docstring](https://csv.juliadata.org/v0.10/reading.html#CSV.read).
+For more information, see the [`CSV.jl` documentation](https://csv.juliadata.org/stable/) and especially the [`CSV.read` docstring](https://csv.juliadata.org/stable/reference/#CSV.read).
 
 ### Excel {#sec:excel}
 

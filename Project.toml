@@ -36,13 +36,13 @@ WGLMakie = "276b4fcb-3e11-5398-bf8b-a0c2d153d008"
 XLSX = "fdbf4ff8-1666-58a4-91e7-1b58723a45e0"
 
 [sources]
-BonitoBook = {rev = "e7b40c1f89b22b18a4d3aa8dbbb0e0621923ae9e", url = "https://github.com/SimonDanisch/BonitoBook.jl"}
+BonitoBook = {rev = "f9893d14ced61ee570fe0bcf0cd09e9e410b8bda", url = "https://github.com/SimonDanisch/BonitoBook.jl"}
 
 [compat]
 AlgebraOfGraphics = "0.13"
 Bonito = "5.3"
 BonitoBook = "0.2"
-CSV = "0.10"
+CSV = "1"
 CairoMakie = "0.15"
 CategoricalArrays = "1"
 ColorSchemes = "3"

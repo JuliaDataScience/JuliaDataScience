@@ -46,6 +46,11 @@ Each chapter's cells run in order, in a fresh module, with a fresh Makie theme a
 temporary working directory. Pages link to each other and to their assets with
 relative paths, so the site works at `/` and under any prefix.
 
+A pull request from a branch of this repository also gets a preview of the whole site at
+`https://pr-<number>.juliadatascience.pages.dev`. GitHub links to it from the pull request
+as a deployment. A pull request from a fork has the built site as the `site` artifact of
+its CI run instead.
+
 The build fails, printing every problem and exiting with status 1, when
 
 - a cell throws and is not marked `error=true`, or is marked `error=true` and does not throw

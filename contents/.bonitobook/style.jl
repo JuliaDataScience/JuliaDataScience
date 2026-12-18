@@ -1,9 +1,47 @@
 # The book's style sheet. BonitoBook evaluates this file in each chapter's book and puts
 # the value of its last expression on the page; here that is one <style> element.
-# Light and dark colours follow the reader's system setting (prefers-color-scheme).
-DOM.style(raw"""
+#
+# Light and dark colors follow the reader's system setting (prefers-color-scheme), unless
+# the reader chose the other theme with the button on the page: then <html> carries
+# data-theme="light" or data-theme="dark" (see THEME_HEAD and THEME_BUTTON in book.jl).
+# The dark colors are written once here and put under both conditions.
+#
+# The --bonito-widget-* values and accent-color are Bonito's own, for its widgets. Bonito
+# sets them on every page from the system setting alone, so they are repeated here to
+# follow the button. No chapter has a widget today; this keeps one right if it is added.
+let dark = raw"""
+  color-scheme: dark;
+  accent-color: #6ea8e0;
+  --bg: #17181b;
+  --bg-side: #1d1f23;
+  --fg: #e3e1dc;
+  --muted: #9ba1aa;
+  --rule: #34373d;
+  --accent: #c792ea;
+  --accent-soft: rgba(199, 146, 234, 0.10);
+  --link: #8ab4f8;
+  --code-bg: #212328;
+  --code-fg: #dcdfe4;
+  --out-rule: #4a4e56;
+  --note-bg: #1f1d26;
+  --hl-kw: #c678dd; --hl-fd: #61afef; --hl-fc: #61afef; --hl-ty: #e5c07b;
+  --hl-cm: #7f848e; --hl-ma: #e06c9f; --hl-st: #98c379; --hl-sy: #d19a66;
+  --hl-nu: #d19a66; --hl-op: #a8b0bc; --hl-bi: #56b6c2; --hl-er: #e06c75;
+  --bonito-widget-bg: #2a2a2e; --bonito-widget-fg: #e8e8ea; --bonito-widget-border: #52525b;
+  --bonito-widget-hover-bg: #3a3a40; --bonito-widget-muted-bg: #36363c; --bonito-widget-accent: #6ea8e0;
+  --plot-filter: brightness(0.92);
+  --show-moon: none; --show-sun: block;
+"""
+    DOM.style(raw"""
 :root {
   color-scheme: light dark;
+  --font-text: Charter, "Bitstream Charter", "Sitka Text", Cambria, "Iowan Old Style", Georgia, "DejaVu Serif", serif;
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-code: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --side-width: 17.5rem;
+}
+:root, :root[data-theme="light"] {
+  accent-color: #3182bb;
   --bg: #fdfcfa;
   --bg-side: #f5f3ef;
   --fg: #1f2328;
@@ -19,30 +57,18 @@ DOM.style(raw"""
   --hl-kw: #a626a4; --hl-fd: #4078f2; --hl-fc: #4078f2; --hl-ty: #b35c00;
   --hl-cm: #7c8189; --hl-ma: #b8418c; --hl-st: #3a7d2a; --hl-sy: #986801;
   --hl-nu: #986801; --hl-op: #56606b; --hl-bi: #0e7c86; --hl-er: #c0392b;
-  --font-text: Charter, "Bitstream Charter", "Sitka Text", Cambria, "Iowan Old Style", Georgia, "DejaVu Serif", serif;
-  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-code: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
-  --side-width: 17.5rem;
+  --bonito-widget-bg: #ffffff; --bonito-widget-fg: #1a1a1a; --bonito-widget-border: #9ca3af;
+  --bonito-widget-hover-bg: #f3f4f6; --bonito-widget-muted-bg: #f3f4f6; --bonito-widget-accent: #3182bb;
+  --plot-filter: none;
+  --show-moon: block; --show-sun: none;
 }
+:root[data-theme="light"] { color-scheme: light; }
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #17181b;
-    --bg-side: #1d1f23;
-    --fg: #e3e1dc;
-    --muted: #9ba1aa;
-    --rule: #34373d;
-    --accent: #c792ea;
-    --accent-soft: rgba(199, 146, 234, 0.10);
-    --link: #8ab4f8;
-    --code-bg: #212328;
-    --code-fg: #dcdfe4;
-    --out-rule: #4a4e56;
-    --note-bg: #1f1d26;
-    --hl-kw: #c678dd; --hl-fd: #61afef; --hl-fc: #61afef; --hl-ty: #e5c07b;
-    --hl-cm: #7f848e; --hl-ma: #e06c9f; --hl-st: #98c379; --hl-sy: #d19a66;
-    --hl-nu: #d19a66; --hl-op: #a8b0bc; --hl-bi: #56b6c2; --hl-er: #e06c75;
-  }
+  :root:not([data-theme="light"]) {
+""" * dark * raw"""  }
 }
+:root[data-theme="dark"] {
+""" * dark * raw"""}
 
 html { background: var(--bg); -webkit-text-size-adjust: 100%; }
 body {
@@ -67,6 +93,23 @@ a:hover { text-decoration-thickness: 0.12em; }
 .jds-chapter, .jds-prevnext, .jds-footer { max-width: 44rem; margin: 0 auto; }
 .jds-chapter { padding: 2.5rem 0 1rem; overflow-wrap: break-word; }
 .jds-topbar { display: none; }
+.jds-sidebar-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
+.jds-theme-button {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 2.25rem; height: 2.25rem; margin: -0.4rem -0.4rem 0 0; padding: 0;
+  border: none; border-radius: 0.4rem; background: none; color: var(--muted); cursor: pointer;
+}
+/* shown by the script that makes it work, so a reader without scripts sees no dead button */
+.jds-theme-button[hidden] { display: none; }
+/* a touch screen keeps :hover on the button after a tap, so only a pointer gets it */
+@media (hover: hover) {
+  .jds-theme-button:hover { background: var(--accent-soft); color: var(--fg); }
+}
+.jds-theme-button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.jds-theme-button svg { width: 1.2rem; height: 1.2rem; }
+/* the icon names the theme a click switches to */
+.jds-theme-button .jds-moon { display: var(--show-moon); }
+.jds-theme-button .jds-sun { display: var(--show-sun); }
 .jds-scrim { display: none; }
 
 @media (max-width: 1023px) {
@@ -79,6 +122,9 @@ a:hover { text-decoration-thickness: 0.12em; }
     font-family: var(--font-ui);
   }
   .jds-brand { color: var(--fg); text-decoration: none; font-weight: 600; font-size: 1rem; }
+  .jds-topbar .jds-theme-button { margin: 0 0 0 auto; }
+  /* the top bar has the button on a narrow screen */
+  .jds-sidebar .jds-theme-button { display: none; }
   .jds-menu-button {
     display: inline-flex; flex-direction: column; justify-content: center; gap: 4px;
     width: 2.5rem; height: 2.5rem; cursor: pointer; padding: 0 0.55rem; box-sizing: border-box;
@@ -194,9 +240,8 @@ img.jds-plot, .jds-figure img { max-width: 100%; height: auto; border-radius: 0.
 .jds-webgl { display: inline-block; max-width: 100%; border-radius: 0.3rem; overflow: hidden; }
 /* WGLMakie sizes its canvas in pixels; let it shrink on a phone, keeping its shape. */
 .jds-chapter canvas { max-width: 100%; height: auto !important; }
-@media (prefers-color-scheme: dark) {
-  img.jds-plot, .jds-figure img, .jds-webgl { filter: brightness(0.92); }
-}
+/* plots keep their white background; the dark theme dims them a little */
+img.jds-plot, .jds-figure img, .jds-webgl { filter: var(--plot-filter); }
 
 /* tables, including the HTML that DataFrames.jl prints */
 .jds-chapter table {
@@ -237,7 +282,8 @@ img.jds-plot, .jds-figure img { max-width: 100%; height: auto; border-radius: 0.
   img.jds-plot, .jds-figure img { width: auto !important; }
 }
 @media print {
-  .jds-sidebar, .jds-topbar, .jds-prevnext { display: none; }
+  .jds-sidebar, .jds-topbar, .jds-prevnext, .jds-theme-button { display: none; }
   .jds-main { margin: 0; }
 }
 """)
+end

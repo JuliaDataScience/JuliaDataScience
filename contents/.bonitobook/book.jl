@@ -541,11 +541,78 @@ document.addEventListener("keydown", function (e) {
 </script>"""
 
 """
+The name under which the browser keeps a reader's choice of theme. It is kept only while
+the choice differs from the system setting, so a reader who has not chosen, or who chose
+what their system says, follows the system.
+"""
+const THEME_KEY = "jds-theme"
+
+"""
+Goes in the `<head>` of every page: it puts a stored choice on `<html>` as `data-theme`
+before the page is drawn, so a page never shows in one theme and then changes to the other.
+`style.jl` has the colors for each value.
+"""
+const THEME_HEAD = """<script>try{var t=localStorage.getItem("$THEME_KEY");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>"""
+
+"""
+The button that switches between the light and the dark theme. It is in the page twice,
+in the top bar for a narrow screen and in the table of contents for a wide one, and
+starts hidden: `THEME_SCRIPT` shows it, so a reader without scripts sees no dead button.
+"""
+const THEME_BUTTON = let svg = "viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'"
+    """<button type="button" class="jds-theme-button" hidden aria-label="Switch between light and dark mode">""" *
+    """<svg class="jds-moon" $svg><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>""" *
+    """<svg class="jds-sun" $svg><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>""" *
+    """</button>"""
+end
+
+"""
+A click on the button shows the other theme. If that is the theme of the reader's system,
+the stored choice is removed and the page follows the system again; otherwise the choice
+is stored. Other open pages of the book follow through the `storage` event.
+"""
+const THEME_SCRIPT = """<script>
+(function () {
+  var root = document.documentElement, key = "$THEME_KEY";
+  var buttons = Array.prototype.slice.call(document.querySelectorAll(".jds-theme-button"));
+  var dark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  function system() { return dark && dark.matches ? "dark" : "light"; }
+  function shown() { return root.getAttribute("data-theme") || system(); }
+  function label() {
+    var text = "Switch to " + (shown() === "dark" ? "light" : "dark") + " mode";
+    buttons.forEach(function (b) { b.setAttribute("aria-label", text); b.title = text; });
+  }
+  function show(theme) {
+    if (theme === "light" || theme === "dark") root.setAttribute("data-theme", theme);
+    else root.removeAttribute("data-theme");
+    label();
+  }
+  buttons.forEach(function (b) {
+    b.hidden = false;
+    b.addEventListener("click", function () {
+      var theme = shown() === "dark" ? "light" : "dark", follows = theme === system();
+      try {
+        if (follows) localStorage.removeItem(key); else localStorage.setItem(key, theme);
+      } catch (e) {}
+      show(follows ? null : theme);
+    });
+  });
+  if (dark && dark.addEventListener) dark.addEventListener("change", label);
+  window.addEventListener("storage", function (e) {
+    if (e.key === key || e.key === null) show(e.newValue);
+  });
+  label();
+})();
+</script>"""
+
+"""
     page(cb, site) -> DOM
 
 The static page of a chapter: a top bar (narrow screens), the table of contents, the
 chapter and links to the previous and next chapters. The table of contents opens and
-closes with a CSS-only toggle, so the navigation works without a script.
+closes with a CSS-only toggle, so the navigation works without a script. The page follows
+the system's light or dark setting without a script too; the button that overrides it
+needs one.
 """
 function page(cb::ChapterBook, site::Site)
     rr = relroot(site, cb.name)
@@ -584,10 +651,11 @@ function page(cb::ChapterBook, site::Site)
         DontEscape("<input type=\"checkbox\" id=\"jds-nav-toggle\" class=\"jds-nav-toggle\" aria-hidden=\"true\">"),
         DOM.header(
             DontEscape("<label for=\"jds-nav-toggle\" class=\"jds-menu-button\" aria-label=\"Table of contents\"><span></span><span></span><span></span></label>"),
-            DontEscape("<a class=\"jds-brand\" href=\"$home\">$(site.title)</a>");
+            DontEscape("<a class=\"jds-brand\" href=\"$home\">$(site.title)</a>"),
+            DontEscape(THEME_BUTTON);
             class = "jds-topbar"),
         DOM.nav(
-            DontEscape("<a class=\"jds-sidebar-title\" href=\"$home\">$(site.title)</a>"),
+            DontEscape("<div class=\"jds-sidebar-head\"><a class=\"jds-sidebar-title\" href=\"$home\">$(site.title)</a>$THEME_BUTTON</div>"),
             DOM.p(site.subtitle; class = "jds-sidebar-subtitle"),
             toc_dom(site, cb.name);
             class = "jds-sidebar", var"aria-label" = "Table of contents"),
@@ -597,7 +665,8 @@ function page(cb::ChapterBook, site::Site)
             prevnext_dom(site, cb.name),
             DOM.footer(DontEscape(site.license_html); class = "jds-footer");
             class = "jds-main"),
-        DontEscape(ARROW_KEYS);
+        DontEscape(ARROW_KEYS),
+        DontEscape(THEME_SCRIPT);
         class = "jds-book")
 end
 

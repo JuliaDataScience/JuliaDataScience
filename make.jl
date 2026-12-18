@@ -157,10 +157,11 @@ function export_page(dom, title, description, outdir, route, favicon)
     end
     html = read(file, String)
     occursin("<html", html) || push!(errors, "the page has no <html> element")
-    # Bonito writes a bare <html> and <head>; give the page its language and a description.
+    # Bonito writes a bare <html> and <head>; give the page its language, a description and
+    # the script that applies the reader's choice of theme before the page is drawn.
     html = replace(html, r"<html(?![^>]*\blang=)" => "<html lang=\"en\""; count = 1)
     esc = replace(description, "&" => "&amp;", "\"" => "&quot;", "<" => "&lt;")
-    html = replace(html, "<head>" => "<head><meta name=\"description\" content=\"$esc\"><meta name=\"color-scheme\" content=\"light dark\">"; count = 1)
+    html = replace(html, "<head>" => "<head><meta name=\"description\" content=\"$esc\"><meta name=\"color-scheme\" content=\"light dark\">$(JDSBook.THEME_HEAD)"; count = 1)
     write(file, html)
     return errors
 end
@@ -214,13 +215,15 @@ end
 
 """
 The page GitHub Pages shows for an address that does not exist. It can be served from any
-depth, so it finds the site's root from its own address.
+depth, so it finds the site's root from its own address. It has the browser's own light or
+dark colors, in the theme the reader chose in the book if they chose one.
 """
 function write_404(outdir, title)
     write(joinpath(outdir, "404.html"), """
         <!DOCTYPE html>
         <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="color-scheme" content="light dark"><meta name="robots" content="noindex"><title>Page not found · $title</title>
+        <script>try{var t=localStorage.getItem("$(JDSBook.THEME_KEY)");if(t==="light"||t==="dark")document.documentElement.style.colorScheme=t}catch(e){}</script>
         <style>body { font-family: system-ui, sans-serif; max-width: 34rem; margin: 20vh auto; padding: 0 1.25rem; line-height: 1.6; }</style></head>
         <body><h1>Page not found</h1>
         <p>There is no page at this address. The <a id="home" href="/">table of contents</a> lists every chapter of $title.</p>

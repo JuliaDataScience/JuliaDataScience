@@ -86,14 +86,21 @@ a:hover { text-decoration-thickness: 0.12em; }
   position: fixed; top: 0; bottom: 0; left: 0; width: var(--side-width);
   overflow-y: auto; overscroll-behavior: contain;
   background: var(--bg-side); border-right: 1px solid var(--rule);
-  padding: 1.75rem 1.25rem 3rem; box-sizing: border-box;
+  padding: 0 1.25rem 3rem; box-sizing: border-box;
   font-family: var(--font-ui); font-size: 0.9rem; line-height: 1.4;
 }
 .jds-main { margin-left: var(--side-width); padding: 0 2.5rem; }
 .jds-chapter, .jds-prevnext, .jds-footer { max-width: 44rem; margin: 0 auto; }
 .jds-chapter { padding: 2.5rem 0 1rem; overflow-wrap: break-word; }
 .jds-topbar { display: none; }
-.jds-sidebar-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
+.jds-sidebar-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem;
+  /* The table of contents opens scrolled to the current chapter; the title and the theme
+     button stay in view above it. The sidebar has no padding at the top, this row has it,
+     so nothing shows above the row once it is pinned. */
+  position: sticky; top: 0; z-index: 1;
+  margin: 0 -1.25rem; padding: 1.75rem 1.25rem 0.4rem; background: var(--bg-side);
+}
 .jds-theme-button {
   display: inline-flex; align-items: center; justify-content: center; flex: none;
   width: 2.25rem; height: 2.25rem; margin: -0.4rem -0.4rem 0 0; padding: 0;

@@ -150,8 +150,9 @@ files = filter(endswith(".csv"), readdir())
 df = CSV.read(files, DataFrame)
 ```
 
-`CSV.jl` parses each file in a separate thread, when Julia is started with more than one thread, and lazily concatenates the results into a `DataFrame`.
-So we have the **additional benefit of multithreading** that we don't have with the `reduce` option.
+When Julia is started with more than one thread, `CSV.jl` spreads the work over them: many files are parsed several at a time, and a few big files are each split into chunks that are parsed at the same time.
+The results are then concatenated into a single `DataFrame`.
+So, with many files, we have the **additional benefit of reading several of them at the same time**, which we don't have with the `reduce` option.
 
 ### CategoricalArrays.jl Compression {#sec:df_performance_categorical_compression}
 

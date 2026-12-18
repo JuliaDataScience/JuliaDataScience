@@ -103,6 +103,85 @@ jobs:
         with:
           path: build/
 
+  # A pull request from a branch of this repository gets its own copy of the site at
+  # https://pr-<number>.juliadatascience.pages.dev, shown on the pull request as the
+  # deployment of the `preview` environment. It is the `site` artifact, uploaded to
+  # Cloudflare Pages; the published book stays on GitHub Pages (the Deploy job).
+  # Pull requests from forks and from Dependabot get no secrets, so they are skipped
+  # and keep the artifact only.
+  Preview:
+    name: Preview
+    needs: BuildAndDeploy
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: {}
+    environment:
+      name: preview
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      PAGES_PROJECT: juliadatascience
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Download the site
+        uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: site
+
+      - name: Upload the site to Cloudflare Pages
+        id: deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
+            echo "::warning title=Preview skipped::The CLOUDFLARE_PAGES_API_TOKEN secret is not set, so no preview was uploaded."
+            exit 0
+          fi
+          if [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
+            echo "::warning title=Preview skipped::The CLOUDFLARE_ACCOUNT_ID variable is not set, so no preview was uploaded."
+            exit 0
+          fi
+
+          # The branch names the preview. It is never `main`, the project's production
+          # branch, so the project's own address stays empty.
+          branch="pr-${PR_NUMBER}"
+          url="https://${branch}.${PAGES_PROJECT}.pages.dev"
+
+          npx --yes wrangler@4 pages deploy site \
+            --project-name="${PAGES_PROJECT}" \
+            --branch="${branch}" \
+            --commit-hash="${HEAD_SHA}" \
+            --commit-message="Pull request ${PR_NUMBER}" \
+            --commit-dirty=true
+
+          # The build stamp tells whether the address serves this build yet.
+          want="$(head -c 64 site/build.txt | tr -d '[:space:]')"
+          fresh=false
+          got=""
+          for _ in $(seq 1 12); do
+            got="$(curl --silent --fail --max-time 10 "${url}/build.txt" | head -c 64 | tr -d '[:space:]')" || got=""
+            if [ -n "$want" ] && [ "$got" = "$want" ]; then
+              fresh=true
+              break
+            fi
+            sleep 5
+          done
+          if [ "$fresh" != true ]; then
+            echo "::warning title=Preview not confirmed::${url} did not serve this build within a minute (last saw '${got:-nothing}')."
+          fi
+
+          echo "url=${url}" >> "$GITHUB_OUTPUT"
+          echo "Preview of this pull request: ${url}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Uploaded the site to ${url}."
+
   Deploy:
     needs: BuildAndDeploy
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')

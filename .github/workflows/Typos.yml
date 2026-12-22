@@ -21,3 +21,7 @@ jobs:
 
     - name: Check spelling
       uses: crate-ci/typos@v1.53.0
+
+    # The action above leaves its `typos` program in the runner's temporary directory.
+    - name: Check that every entry of .typos.toml is used
+      run: .github/scripts/unused-typos-entries.sh "$RUNNER_TEMP/typos"

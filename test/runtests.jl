@@ -1,4 +1,4 @@
-# Tests of the chapter format (contents/.bonitobook/format.jl).
+# Tests of the chapter format (contents/.bonitobook/format.jl) and of the document around a page.
 # Run with `julia --project test/runtests.jl` or `julia --project -e 'using Pkg; Pkg.test()'`.
 using Test
 
@@ -376,4 +376,21 @@ end
         end
     end
     @test pinned == String[]
+end
+
+include(joinpath(@__DIR__, "..", "contents", ".bonitobook", "book.jl"))
+using .JDSBook: JDSBook, Bonito
+
+@testset "the document around a page" begin
+    app = JDSBook.document(Bonito.DOM.p("The text."), "A & B", "Says \"a < b\"", nothing)
+    html = sprint(io -> Bonito.export_static(io, app; asset_server = Bonito.NoServer(), connection = Bonito.NoConnection()))
+    html = replace(html, r"base64,[^\"]*" => "")   # Bonito's own scripts
+    @test occursin(r"<html[^>]* lang=\"en\"", html)
+    @test count("<head", html) == count("<body", html) == 1
+    @test occursin(r"<title[^>]*>A &#38; B</title>", html)
+    @test occursin("name=\"description\" content=\"Says &#34;a &#60; b&#34;\"", html)
+    # the reader's theme is set before the page is drawn
+    theme = findfirst(JDSBook.THEME_HEAD, html)
+    @test theme !== nothing && last(theme) < first(findfirst("</head>", html))
+    @test occursin("The text.", last(split(html, "<body"; limit = 2)))
 end

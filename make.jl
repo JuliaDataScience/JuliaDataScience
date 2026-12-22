@@ -142,7 +142,7 @@ function export_page(dom, title, description, outdir, route, favicon)
     dir = joinpath(outdir, route)
     mkpath(dir)
     file = joinpath(dir, "index.html")
-    app = Bonito.App(dom; title, favicon = Bonito.Asset(favicon))
+    app = JDSBook.document(dom, title, description, Bonito.Asset(favicon))
     session = Bonito.Session(Bonito.NoConnection(); asset_server = Bonito.AssetFolder(outdir, dir))
     errors = String[]
     logger = RecordingLogger(current_logger(), errors)
@@ -155,14 +155,6 @@ function export_page(dom, title, description, outdir, route, favicon)
     finally
         close(session)
     end
-    html = read(file, String)
-    occursin("<html", html) || push!(errors, "the page has no <html> element")
-    # Bonito writes a bare <html> and <head>; give the page its language, a description and
-    # the script that applies the reader's choice of theme before the page is drawn.
-    html = replace(html, r"<html(?![^>]*\blang=)" => "<html lang=\"en\""; count = 1)
-    esc = replace(description, "&" => "&amp;", "\"" => "&quot;", "<" => "&lt;")
-    html = replace(html, "<head>" => "<head><meta name=\"description\" content=\"$esc\"><meta name=\"color-scheme\" content=\"light dark\">$(JDSBook.THEME_HEAD)"; count = 1)
-    write(file, html)
     return errors
 end
 

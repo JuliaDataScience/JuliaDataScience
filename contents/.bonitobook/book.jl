@@ -670,4 +670,24 @@ function page(cb::ChapterBook, site::Site)
         class = "jds-book")
 end
 
+"""
+    document(dom, title, description, favicon) -> App
+
+The whole HTML document around the `dom` of a page. Bonito adds its scripts and styles to
+the `<head>` given here.
+"""
+function document(dom, title, description, favicon)
+    return App(; title, favicon) do session
+        head = DOM.head(
+            DOM.meta(; charset = "UTF-8"),
+            DOM.meta(; name = "viewport", content = "width=device-width, initial-scale=1.0"),
+            DOM.title(title),
+            DOM.meta(; name = "description", content = description),
+            DOM.meta(; name = "color-scheme", content = "light dark"),
+            DontEscape(THEME_HEAD))
+        # Bonito's script finds the page by the session's id
+        return DOM.html(head, DOM.body(DOM.div(dom; id = session.id)); lang = "en")
+    end
+end
+
 end # module

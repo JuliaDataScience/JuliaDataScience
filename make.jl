@@ -166,8 +166,9 @@ function export_page(dom, title, description, outdir, route, favicon)
     return errors
 end
 
-# Bonito ships KaTeX's stylesheet but not its fonts; load them from the matching release.
-const KATEX_FONTS = "https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/fonts/"
+# Bonito ships KaTeX's stylesheet but not its fonts; load them from the same release.
+const KATEX_VERSION = only(eachmatch(r"\bversion: \"([0-9.]+)\"", read(Bonito.dependency_path("katex.mjs"), String)))[1]
+const KATEX_FONTS = "https://cdn.jsdelivr.net/npm/katex@$KATEX_VERSION/dist/fonts/"
 
 function katex_fonts(outdir)
     dir = joinpath(outdir, "bonito", "css")

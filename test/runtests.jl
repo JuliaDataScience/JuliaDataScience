@@ -282,6 +282,14 @@ end
     @test strip(resolve_prose(ctx, later)) == ""
 end
 
+@testset "values that belong to Bonito are read from it" begin
+    # A copy goes stale without an error when Bonito is updated.
+    copied(file, pattern, fix) = ["$file: $fix instead of `$(m.match)`" for m in
+        eachmatch(pattern, read(joinpath(@__DIR__, "..", file), String))]
+    @test copied("contents/.bonitobook/style.jl", r"--bonito-widget-[a-z-]+\s*:[^;]*", "use widget_colors") == String[]
+    @test copied("make.jl", r"katex@\d[\d.]*", "use KATEX_VERSION") == String[]
+end
+
 @testset "comments, examples and odd input" begin
     bib = parse_bibtex(BIB)
     # a cell inside an HTML comment does not run, and a comment that never ends is an error

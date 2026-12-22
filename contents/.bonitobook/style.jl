@@ -7,11 +7,15 @@
 # The dark colors are written once here and put under both conditions.
 #
 # The --bonito-widget-* values and accent-color are Bonito's own, for its widgets. Bonito
-# sets them on every page from the system setting alone, so they are repeated here to
-# follow the button. No chapter has a widget today; this keeps one right if it is added.
-let dark = raw"""
+# sets them on every page from the system setting alone, so they are read from Bonito and
+# put under the same conditions, to follow the button. No chapter has a widget today; this
+# keeps one right if it is added.
+widget_colors(theme) = join("  $name: $value;\n" for (name, value) in
+    BonitoBook.Bonito.BONITO_WIDGET_THEME.styles["@media (prefers-color-scheme: $theme)"].attributes[":root"].attributes
+    if name != "color-scheme")
+
+let dark = widget_colors("dark") * raw"""
   color-scheme: dark;
-  accent-color: #6ea8e0;
   --bg: #17181b;
   --bg-side: #1d1f23;
   --fg: #e3e1dc;
@@ -27,8 +31,6 @@ let dark = raw"""
   --hl-kw: #c678dd; --hl-fd: #61afef; --hl-fc: #61afef; --hl-ty: #e5c07b;
   --hl-cm: #7f848e; --hl-ma: #e06c9f; --hl-st: #98c379; --hl-sy: #d19a66;
   --hl-nu: #d19a66; --hl-op: #a8b0bc; --hl-bi: #56b6c2; --hl-er: #e06c75;
-  --bonito-widget-bg: #2a2a2e; --bonito-widget-fg: #e8e8ea; --bonito-widget-border: #52525b;
-  --bonito-widget-hover-bg: #3a3a40; --bonito-widget-muted-bg: #36363c; --bonito-widget-accent: #6ea8e0;
   --plot-filter: brightness(0.92);
   --show-moon: none; --show-sun: block;
 """
@@ -41,7 +43,7 @@ let dark = raw"""
   --side-width: 17.5rem;
 }
 :root, :root[data-theme="light"] {
-  accent-color: #3182bb;
+""" * widget_colors("light") * raw"""
   --bg: #fdfcfa;
   --bg-side: #f5f3ef;
   --fg: #1f2328;
@@ -57,8 +59,6 @@ let dark = raw"""
   --hl-kw: #a626a4; --hl-fd: #4078f2; --hl-fc: #4078f2; --hl-ty: #b35c00;
   --hl-cm: #7c8189; --hl-ma: #b8418c; --hl-st: #3a7d2a; --hl-sy: #986801;
   --hl-nu: #986801; --hl-op: #56606b; --hl-bi: #0e7c86; --hl-er: #c0392b;
-  --bonito-widget-bg: #ffffff; --bonito-widget-fg: #1a1a1a; --bonito-widget-border: #9ca3af;
-  --bonito-widget-hover-bg: #f3f4f6; --bonito-widget-muted-bg: #f3f4f6; --bonito-widget-accent: #3182bb;
   --plot-filter: none;
   --show-moon: block; --show-sun: none;
 }

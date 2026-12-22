@@ -193,4 +193,4 @@ DataFrame(eachtablerow(sheet))
 ```
 
 Notice that we cover just the basics of `XLSX.jl`, but more powerful usage and customizations are available.
-For more information and options, see the [`XLSX.jl` documentation](https://juliadata.org/XLSX.jl/v0.13/).
+For more information and options, see the [`XLSX.jl` documentation](https://juliadata.org/XLSX.jl/stable/).

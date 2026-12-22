@@ -365,3 +365,15 @@ end
     @test length(real) == 20
     @test all(e -> !isempty(get(e.fields, "title", "")), values(real))
 end
+
+@testset "documentation links do not name a release" begin
+    # A link to `/v0.10/` goes stale when the package is updated. Link to `/stable/` instead.
+    contents = joinpath(@__DIR__, "..", "contents")
+    pinned = String[]
+    for file in filter(endswith(".md"), readdir(contents)), (n, line) in enumerate(eachline(joinpath(contents, file)))
+        for m in eachmatch(r"https?://[^\s)>\"]*/v\d+\.\d+[^\s)>\"]*", line)
+            push!(pinned, "contents/$file:$n: link to /stable/ instead of $(m.match)")
+        end
+    end
+    @test pinned == String[]
+end
